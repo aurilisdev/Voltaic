@@ -181,6 +181,7 @@
   "voltaic.configuration.allowExternalPowerSources": "Allow External Power Sources",
   "voltaic.configuration.backgroundRadiationDissipation": "Background Radiation Dissipation",
   "voltaic.configuration.common": "Common",
+  "voltaic.configuration.compatibility": "Compatibility",
   "voltaic.configuration.dispenseGuidebook": "Dispense Guidebook",
   "voltaic.configuration.iodineRadreduction": "Iodine Rad Reduction",
   "voltaic.configuration.iodineResistanceThreshold": "Iodine Resistance Threshold",

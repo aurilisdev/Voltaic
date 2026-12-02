@@ -133,7 +133,7 @@ public class RadiationEmitterHandler {
 	    return;
 	BlockPos pos = be.getBlockPos();
 	EmitterId id = EmitterId.container(pos);
-	if ((be instanceof RandomizableContainer randomizable && randomizable.getLootTable() != null)
+	if (be instanceof RandomizableContainer randomizable && randomizable.getLootTable() != null
 		|| container.isEmpty()) {
 	    manager(level).clearEmitter(id, level);
 	    return;
