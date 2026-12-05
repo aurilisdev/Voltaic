@@ -339,20 +339,24 @@ public class ComponentInventory implements IComponent, WorldlyContainer {
 
     @Override
     public boolean canPlaceItemThroughFace(int index, ItemStack itemStackIn, @Nullable Direction direction) {
-	ArrayList<Integer> test = new ArrayList<>();
-	for (int i : getSlotsForFace(direction)) {
-	    test.add(i);
+	int[] slots = getSlotsForFace(direction);
+	for (int slot : slots) {
+	    if (slot == index) {
+		return canPlaceItem(index, itemStackIn);
+	    }
 	}
-	return test.contains(index) && canPlaceItem(index, itemStackIn);
+	return false;
     }
 
     @Override
     public boolean canTakeItemThroughFace(int index, ItemStack stack, Direction direction) {
-	ArrayList<Integer> test = new ArrayList<>();
-	for (int i : getSlotsForFace(direction)) {
-	    test.add(i);
+	int[] slots = getSlotsForFace(direction);
+	for (int slot : slots) {
+	    if (slot == index) {
+		return true;
+	    }
 	}
-	return test.contains(index);
+	return false;
     }
 
     public NonNullList<ItemStack> getItems() {
