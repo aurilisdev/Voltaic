@@ -5,7 +5,7 @@ import java.util.Arrays;
 import java.util.List;
 
 import mezz.jei.api.helpers.IGuiHelper;
-import mezz.jei.api.recipe.RecipeType;
+import mezz.jei.api.recipe.types.IRecipeType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.capabilities.Capabilities;
@@ -27,7 +27,7 @@ public abstract class Item2ItemRecipeCategory<T extends Item2ItemRecipe> extends
      */
 
     public Item2ItemRecipeCategory(IGuiHelper guiHelper, Component title, ItemStack inputMachine,
-	    BackgroundObject bWrap, RecipeType<T> recipeType, int animTime) {
+	    BackgroundObject bWrap, IRecipeType<T> recipeType, int animTime) {
 	super(guiHelper, title, inputMachine, bWrap, recipeType, animTime);
     }
 

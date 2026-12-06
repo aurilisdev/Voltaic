@@ -8,7 +8,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -213,7 +212,7 @@ public class TileMultiblockSlave extends TileReplaceable {
     }
 
     @Override
-    public ItemInteractionResult useWithItem(Level level, ItemStack used, Player player, InteractionHand hand,
+    public InteractionResult useWithItem(Level level, ItemStack used, Player player, InteractionHand hand,
 	    BlockHitResult hit) {
 	TileMultiblockController controller = getController();
 	if (controller != null)

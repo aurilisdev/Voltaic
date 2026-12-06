@@ -8,6 +8,7 @@ import javax.annotation.Nullable;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
 import voltaic.Voltaic;
@@ -40,10 +41,10 @@ public class ScreenComponentCountdown extends AbstractScreenComponentInfo {
 	super.renderBackground(graphics, xAxis, yAxis, guiWidth, guiHeight);
 	CountdownTextures countdownBarDefault = CountdownTextures.COUNTDOWN_BAR_DEFAULT;
 	int lengthBar = (int) (progressInfoHandler.getAsDouble() * countdownBarDefault.textureWidth());
-	graphics.blit(CountdownTextures.BACKGROUND_DEFAULT.getLocation(), guiWidth + xLocation + 1,
-		guiHeight + yLocation + 1, countdownBarDefault.textureU(), countdownBarDefault.textureV(), lengthBar,
-		countdownBarDefault.textureHeight(), countdownBarDefault.imageWidth(),
-		countdownBarDefault.imageHeight());
+	graphics.blit(RenderType.GUI_TEXTURED, CountdownTextures.BACKGROUND_DEFAULT.getLocation(),
+		guiWidth + xLocation + 1, guiHeight + yLocation + 1, countdownBarDefault.textureU(),
+		countdownBarDefault.textureV(), lengthBar, countdownBarDefault.textureHeight(),
+		countdownBarDefault.imageWidth(), countdownBarDefault.imageHeight());
 
     }
 

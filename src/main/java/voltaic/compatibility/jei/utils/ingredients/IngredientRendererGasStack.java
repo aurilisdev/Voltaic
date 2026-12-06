@@ -9,6 +9,7 @@ import mezz.jei.api.gui.builder.ITooltipBuilder;
 import mezz.jei.api.ingredients.IIngredientRenderer;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.TooltipFlag;
 import voltaic.api.electricity.formatting.ChatFormatter;
@@ -26,7 +27,8 @@ public class IngredientRendererGasStack implements IIngredientRenderer<GasStack>
 	@Override
 	public void render(GuiGraphics graphics, GasStack ingredient) {
 	    RenderingUtils.setShaderColor(ingredient.getGas().getColor());
-	    graphics.blit(0, 0, 0, 16, 16, VoltaicClientRegister.getSprite(VoltaicClientRegister.TEXTURE_GAS));
+	    graphics.blitSprite(RenderType.GUI_TEXTURED,
+		    VoltaicClientRegister.getSprite(VoltaicClientRegister.TEXTURE_GAS), 0, 0, 16, 16);
 	    RenderingUtils.resetShaderColor();
 	}
 
@@ -81,8 +83,9 @@ public class IngredientRendererGasStack implements IIngredientRenderer<GasStack>
 
 	ScreenComponentGasGauge.renderMercuryTexture(graphics, 0, mercuryOffset, ratio);
 
-	graphics.blit(bars.getLocation(), bars.getXOffset(), mercuryOffset + bars.getYOffset(), bars.textureU(),
-		bars.textureV(), bars.textureWidth(), bars.textureHeight(), bars.imageWidth(), bars.imageHeight());
+	graphics.blit(RenderType.GUI_TEXTURED, bars.getLocation(), bars.getXOffset(), mercuryOffset + bars.getYOffset(),
+		bars.textureU(), bars.textureV(), bars.textureWidth(), bars.textureHeight(), bars.imageWidth(),
+		bars.imageHeight());
 
 	stack.popPose();
     }

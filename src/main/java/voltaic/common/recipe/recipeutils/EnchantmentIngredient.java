@@ -1,6 +1,5 @@
 package voltaic.common.recipe.recipeutils;
 
-import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Stream;
 
@@ -12,9 +11,11 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
+import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.enchantment.Enchantment;
@@ -75,8 +76,8 @@ public class EnchantmentIngredient implements ICustomIngredient {
     }
 
     @Override
-    public Stream<ItemStack> getItems() {
-	return Stream.of(ingredient.getItems());
+    public Stream<Holder<Item>> items() {
+	return ingredient.items();
     }
 
     @Override
@@ -91,7 +92,7 @@ public class EnchantmentIngredient implements ICustomIngredient {
 
     @Override
     public String toString() {
-	return "items: " + Arrays.toString(ingredient.getItems()) + ", enchants: "
+	return "items: " + ingredient.items().map(Holder::value).toList() + ", enchants: "
 		+ StringUtils.join(enchantments.iterator(), ", ") + ", is strict: " + isStrict;
     }
 

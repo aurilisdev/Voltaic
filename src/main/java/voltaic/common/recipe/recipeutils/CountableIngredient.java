@@ -10,9 +10,11 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
+import net.minecraft.core.Holder;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.neoforged.neoforge.common.crafting.ICustomIngredient;
@@ -25,7 +27,7 @@ public class CountableIngredient implements ICustomIngredient {
 	    //
 	    instance -> instance.group(
 		    //
-		    Ingredient.CODEC_NONEMPTY.fieldOf("ingredient").forGetter(instance0 -> instance0.ingredient),
+		    Ingredient.CODEC.fieldOf("ingredient").forGetter(instance0 -> instance0.ingredient),
 		    //
 		    Codec.INT.fieldOf("count").forGetter(instance0 -> instance0.stackSize)
 
@@ -70,7 +72,7 @@ public class CountableIngredient implements ICustomIngredient {
     private ItemStack[] countedItems = {};
 
     public CountableIngredient(ItemStack stack) {
-	this(Ingredient.of(stack), stack.getCount());
+	this(Ingredient.of(stack.getItem()), stack.getCount());
     }
 
     public CountableIngredient(Ingredient ingredient, int stackSize) {
@@ -85,20 +87,14 @@ public class CountableIngredient implements ICustomIngredient {
     }
 
     @Override
-    public Stream<ItemStack> getItems() {
-	if (countedItems.length == 0) {
-	    ItemStack[] items = ingredient.getItems().clone();
-	    for (ItemStack item : items) {
-		item.setCount(stackSize);
-	    }
-	    countedItems = items;
-	}
-	return Stream.of(countedItems);
+    public Stream<Holder<Item>> items() {
+	return ingredient.items();
     }
 
     public ItemStack[] getItemsArray() {
 	if (countedItems.length == 0) {
-	    ItemStack[] items = ingredient.getItems().clone();
+	    ItemStack[] items = ingredient.items().map(holder -> new ItemStack(holder.value()))
+		    .toArray(ItemStack[]::new);
 	    for (ItemStack item : items) {
 		item.setCount(stackSize);
 	    }

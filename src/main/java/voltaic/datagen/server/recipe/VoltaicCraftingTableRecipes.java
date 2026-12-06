@@ -2,6 +2,7 @@ package voltaic.datagen.server.recipe;
 
 import com.google.common.collect.Lists;
 
+import net.minecraft.core.HolderLookup;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -22,11 +23,11 @@ public class VoltaicCraftingTableRecipes extends AbstractRecipeGenerator {
     public static final String ELECTRODYNAMICS_ID = "electrodynamics";
 
     @Override
-    public void addRecipes(RecipeOutput output) {
+    public void addRecipes(RecipeOutput output, HolderLookup.Provider registries) {
 
-	addGear(output);
+	addGear(output, registries);
 
-	ShapedCraftingRecipeBuilder.start(VoltaicItems.ITEMS_UPGRADE.getValue(SubtypeItemUpgrade.advancedcapacity), 1)
+	ShapedCraftingRecipeBuilder.start(VoltaicItems.ITEMS_UPGRADE.getValue(SubtypeItemUpgrade.advancedcapacity), 1, registries)
 		//
 		.addPattern("PBP")
 		//
@@ -46,7 +47,7 @@ public class VoltaicCraftingTableRecipes extends AbstractRecipeGenerator {
 		//
 		.complete(Voltaic.ID, "upgrade_advanced_capacity_noelectro", output);
 
-	ShapedCraftingRecipeBuilder.start(VoltaicItems.ITEMS_UPGRADE.getValue(SubtypeItemUpgrade.advancedspeed), 1)
+	ShapedCraftingRecipeBuilder.start(VoltaicItems.ITEMS_UPGRADE.getValue(SubtypeItemUpgrade.advancedspeed), 1, registries)
 		//
 		.addPattern("PGP")
 		//
@@ -68,7 +69,7 @@ public class VoltaicCraftingTableRecipes extends AbstractRecipeGenerator {
 		//
 		.complete(Voltaic.ID, "upgrade_advanced_speed_noelectro", output);
 
-	ShapedCraftingRecipeBuilder.start(VoltaicItems.ITEMS_UPGRADE.getValue(SubtypeItemUpgrade.basiccapacity), 1)
+	ShapedCraftingRecipeBuilder.start(VoltaicItems.ITEMS_UPGRADE.getValue(SubtypeItemUpgrade.basiccapacity), 1, registries)
 		//
 		.addPattern("PBP")
 		//
@@ -88,7 +89,7 @@ public class VoltaicCraftingTableRecipes extends AbstractRecipeGenerator {
 		//
 		.complete(Voltaic.ID, "upgrade_basic_capacity_noelectro", output);
 
-	ShapedCraftingRecipeBuilder.start(VoltaicItems.ITEMS_UPGRADE.getValue(SubtypeItemUpgrade.basicspeed), 1)
+	ShapedCraftingRecipeBuilder.start(VoltaicItems.ITEMS_UPGRADE.getValue(SubtypeItemUpgrade.basicspeed), 1, registries)
 		//
 		.addPattern("PGP")
 		//
@@ -108,7 +109,7 @@ public class VoltaicCraftingTableRecipes extends AbstractRecipeGenerator {
 		//
 		.complete(Voltaic.ID, "upgrade_basic_speed_noelectro", output);
 
-	ShapedCraftingRecipeBuilder.start(VoltaicItems.ITEMS_UPGRADE.getValue(SubtypeItemUpgrade.experience), 1)
+	ShapedCraftingRecipeBuilder.start(VoltaicItems.ITEMS_UPGRADE.getValue(SubtypeItemUpgrade.experience), 1, registries)
 		//
 		.addPattern("PBP")
 		//
@@ -126,7 +127,7 @@ public class VoltaicCraftingTableRecipes extends AbstractRecipeGenerator {
 		//
 		.complete(Voltaic.ID, "upgrade_experience_noelectro", output);
 
-	ShapedCraftingRecipeBuilder.start(VoltaicItems.ITEMS_UPGRADE.getValue(SubtypeItemUpgrade.fortune), 1)
+	ShapedCraftingRecipeBuilder.start(VoltaicItems.ITEMS_UPGRADE.getValue(SubtypeItemUpgrade.fortune), 1, registries)
 		//
 		.addPattern("PCP")
 		//
@@ -146,7 +147,7 @@ public class VoltaicCraftingTableRecipes extends AbstractRecipeGenerator {
 		//
 		.complete(Voltaic.ID, "upgrade_fortune_noelectro", output);
 
-	ShapedCraftingRecipeBuilder.start(VoltaicItems.ITEMS_UPGRADE.getValue(SubtypeItemUpgrade.improvedsolarcell), 1)
+	ShapedCraftingRecipeBuilder.start(VoltaicItems.ITEMS_UPGRADE.getValue(SubtypeItemUpgrade.improvedsolarcell), 1, registries)
 		//
 		.addPattern("PPP")
 		//
@@ -166,7 +167,7 @@ public class VoltaicCraftingTableRecipes extends AbstractRecipeGenerator {
 		//
 		.complete(Voltaic.ID, "upgrade_improved_solar_cell_noelectro", output);
 
-	ShapedCraftingRecipeBuilder.start(VoltaicItems.ITEMS_UPGRADE.getValue(SubtypeItemUpgrade.iteminput), 1)
+	ShapedCraftingRecipeBuilder.start(VoltaicItems.ITEMS_UPGRADE.getValue(SubtypeItemUpgrade.iteminput), 1, registries)
 		//
 		.addPattern("C")
 		//
@@ -184,7 +185,7 @@ public class VoltaicCraftingTableRecipes extends AbstractRecipeGenerator {
 		//
 		.complete(Voltaic.ID, "upgrade_item_input_noelectro", output);
 
-	ShapedCraftingRecipeBuilder.start(VoltaicItems.ITEMS_UPGRADE.getValue(SubtypeItemUpgrade.itemoutput), 1)
+	ShapedCraftingRecipeBuilder.start(VoltaicItems.ITEMS_UPGRADE.getValue(SubtypeItemUpgrade.itemoutput), 1, registries)
 		//
 		.addPattern("C")
 		//
@@ -202,7 +203,7 @@ public class VoltaicCraftingTableRecipes extends AbstractRecipeGenerator {
 		//
 		.complete(Voltaic.ID, "upgrade_item_output_noelectro", output);
 
-	ShapedCraftingRecipeBuilder.start(VoltaicItems.ITEMS_UPGRADE.getValue(SubtypeItemUpgrade.itemvoid), 1)
+	ShapedCraftingRecipeBuilder.start(VoltaicItems.ITEMS_UPGRADE.getValue(SubtypeItemUpgrade.itemvoid), 1, registries)
 		//
 		.addPattern("C")
 		//
@@ -220,7 +221,7 @@ public class VoltaicCraftingTableRecipes extends AbstractRecipeGenerator {
 		//
 		.complete(Voltaic.ID, "upgrade_item_void_noelectro", output);
 
-	ShapedCraftingRecipeBuilder.start(VoltaicItems.ITEMS_UPGRADE.getValue(SubtypeItemUpgrade.range), 1)
+	ShapedCraftingRecipeBuilder.start(VoltaicItems.ITEMS_UPGRADE.getValue(SubtypeItemUpgrade.range), 1, registries)
 		//
 		.addPattern("PWP")
 		//
@@ -238,7 +239,7 @@ public class VoltaicCraftingTableRecipes extends AbstractRecipeGenerator {
 		//
 		.complete(Voltaic.ID, "upgrade_range_noelectro", output);
 
-	ShapedCraftingRecipeBuilder.start(VoltaicItems.ITEMS_UPGRADE.getValue(SubtypeItemUpgrade.silktouch), 1)
+	ShapedCraftingRecipeBuilder.start(VoltaicItems.ITEMS_UPGRADE.getValue(SubtypeItemUpgrade.silktouch), 1, registries)
 		//
 		.addPattern("PCP")
 		//
@@ -258,7 +259,7 @@ public class VoltaicCraftingTableRecipes extends AbstractRecipeGenerator {
 		//
 		.complete(Voltaic.ID, "upgrade_silk_touch_noelectro", output);
 
-	ShapedCraftingRecipeBuilder.start(VoltaicItems.ITEMS_UPGRADE.getValue(SubtypeItemUpgrade.stator), 1)
+	ShapedCraftingRecipeBuilder.start(VoltaicItems.ITEMS_UPGRADE.getValue(SubtypeItemUpgrade.stator), 1, registries)
 		//
 		.addPattern("PCP")
 		//
@@ -276,7 +277,7 @@ public class VoltaicCraftingTableRecipes extends AbstractRecipeGenerator {
 		//
 		.complete(Voltaic.ID, "upgrade_stator_noelectro", output);
 
-	ShapedCraftingRecipeBuilder.start(VoltaicItems.ITEMS_UPGRADE.getValue(SubtypeItemUpgrade.unbreaking), 1)
+	ShapedCraftingRecipeBuilder.start(VoltaicItems.ITEMS_UPGRADE.getValue(SubtypeItemUpgrade.unbreaking), 1, registries)
 		//
 		.addPattern("PCP")
 		//
@@ -296,7 +297,7 @@ public class VoltaicCraftingTableRecipes extends AbstractRecipeGenerator {
 		//
 		.complete(Voltaic.ID, "upgrade_unbreaking_noelectro", output);
 
-	ShapelessCraftingRecipeBuilder.start(VoltaicItems.ITEMS_UPGRADE.getValue(SubtypeItemUpgrade.itemoutput), 1)
+	ShapelessCraftingRecipeBuilder.start(VoltaicItems.ITEMS_UPGRADE.getValue(SubtypeItemUpgrade.itemoutput), 1, registries)
 		//
 		.addIngredient(VoltaicItems.ITEMS_UPGRADE.getValue(SubtypeItemUpgrade.itemoutput))
 		//
@@ -304,7 +305,7 @@ public class VoltaicCraftingTableRecipes extends AbstractRecipeGenerator {
 		//
 		.complete(Voltaic.ID, "upgrade_item_output_reset", output);
 
-	ShapelessCraftingRecipeBuilder.start(VoltaicItems.ITEMS_UPGRADE.getValue(SubtypeItemUpgrade.iteminput), 1)
+	ShapelessCraftingRecipeBuilder.start(VoltaicItems.ITEMS_UPGRADE.getValue(SubtypeItemUpgrade.iteminput), 1, registries)
 		//
 		.addIngredient(VoltaicItems.ITEMS_UPGRADE.getValue(SubtypeItemUpgrade.iteminput))
 		//
@@ -313,12 +314,12 @@ public class VoltaicCraftingTableRecipes extends AbstractRecipeGenerator {
 		.complete(Voltaic.ID, "upgrade_item_input_reset", output);
 	/*
 	 * 
-	 * ShapelessCraftingRecipeBuilder.start(VoltaicItems.ITEM_ANTIDOTE.get(), 3) //
+	 * ShapelessCraftingRecipeBuilder.start(VoltaicItems.ITEM_ANTIDOTE.get(), 3, registries) //
 	 * .addIngredient(Items.GLASS_BOTTLE) // .addIngredient(Items.GLASS_BOTTLE) //
 	 * .addIngredient(Items.GLASS_BOTTLE) // .addIngredient(ItemTags.FISHES) //
 	 * .complete(Voltaic.ID, "antidote", output);
 	 * 
-	 * ShapelessCraftingRecipeBuilder.start(VoltaicItems.ITEM_IODINETABLET.get(), 3)
+	 * ShapelessCraftingRecipeBuilder.start(VoltaicItems.ITEM_IODINETABLET.get(), 3, registries)
 	 * // .addIngredient(Tags.Items.GEMS_AMETHYST) //
 	 * .addIngredient(Tags.Items.GEMS_AMETHYST) //
 	 * .addIngredient(Tags.Items.GEMS_AMETHYST) // .addIngredient(ItemTags.FISHES)
@@ -330,9 +331,9 @@ public class VoltaicCraftingTableRecipes extends AbstractRecipeGenerator {
 
     }
 
-    private static void addGear(RecipeOutput output) {
+    private static void addGear(RecipeOutput output, HolderLookup.Provider registries) {
 
-	ShapelessCraftingRecipeBuilder.start(VoltaicItems.GUIDEBOOK.get(), 1)
+	ShapelessCraftingRecipeBuilder.start(VoltaicItems.GUIDEBOOK.get(), 1, registries)
 		//
 		.addIngredient(Items.BOOK)
 		//
@@ -340,7 +341,7 @@ public class VoltaicCraftingTableRecipes extends AbstractRecipeGenerator {
 		//
 		.complete(Voltaic.ID, "guidebook", output);
 
-	ShapedCraftingRecipeBuilder.start(VoltaicItems.ITEM_WRENCH.get(), 1)
+	ShapedCraftingRecipeBuilder.start(VoltaicItems.ITEM_WRENCH.get(), 1, registries)
 		//
 		.addPattern(" S ")
 		//

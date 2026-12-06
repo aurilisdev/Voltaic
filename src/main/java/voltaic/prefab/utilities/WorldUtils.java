@@ -86,7 +86,7 @@ public class WorldUtils {
 	    int jMax = radius;
 	    int jMin = -radius;
 	    for (Direction dir : Direction.values()) {
-		Vec3i orientation = dir.getNormal();
+		Vec3i orientation = dir.getUnitVec3i();
 		for (int i = iMin; i < iMax; i++) {
 		    for (int j = jMin; j < jMax; j++) {
 			int x = 0, y = 0, z = 0;
@@ -143,7 +143,7 @@ public class WorldUtils {
     public static void clearChunkCache() {
 	for (LevelChunk chunk : chunkCache.values()) {
 	    ServerLevel level = (ServerLevel) chunk.getLevel();
-	    chunk.setUnsaved(true);
+	    chunk.markUnsaved();
 	    LevelLightEngine lightManager = level.getLightEngine();
 	    lightManager.setLightEnabled(chunk.getPos(), false);
 
@@ -208,7 +208,7 @@ public class WorldUtils {
 
     public static @Nullable Direction getDirectionFromPosDelta(BlockPos from, BlockPos to) {
 	BlockPos delta = to.subtract(from);
-	return Direction.fromDelta(delta.getX(), delta.getY(), delta.getZ());
+	return Direction.getNearest(delta.getX(), delta.getY(), delta.getZ(), null);
     }
 
     public static boolean shouldUpdateFromRedstoneChange(Level world, BlockPos ourPos, BlockPos neighborPos) {

@@ -11,15 +11,9 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "B": {
-      "tag": "c:ingots/gold"
-    },
-    "P": {
-      "tag": "c:ingots/iron"
-    },
-    "W": {
-      "tag": "c:ingots/copper"
-    }
+    "B": "#c:ingots/gold",
+    "P": "#c:ingots/iron",
+    "W": "#c:ingots/copper"
   },
   "pattern": [
     "PWP",

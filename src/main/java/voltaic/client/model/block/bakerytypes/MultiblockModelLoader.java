@@ -1,8 +1,6 @@
 package voltaic.client.model.block.bakerytypes;
 
 import java.util.List;
-import java.util.Set;
-import java.util.function.Function;
 
 import javax.annotation.Nullable;
 
@@ -13,41 +11,48 @@ import com.google.gson.JsonParseException;
 
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.block.model.BakedQuad;
-import net.minecraft.client.renderer.block.model.BlockModel;
-import net.minecraft.client.renderer.block.model.ItemOverrides;
+import net.minecraft.client.renderer.block.model.ItemTransforms;
+import net.minecraft.client.renderer.block.model.TextureSlots;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.BakedModel;
-import net.minecraft.client.resources.model.Material;
 import net.minecraft.client.resources.model.ModelBaker;
 import net.minecraft.client.resources.model.ModelState;
 import net.minecraft.client.resources.model.UnbakedModel;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.context.ContextMap;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.client.ChunkRenderTypeSet;
 import net.neoforged.neoforge.client.NamedRenderTypeManager;
-import net.neoforged.neoforge.client.model.ExtendedBlockModelDeserializer;
+import net.neoforged.neoforge.client.model.AbstractUnbakedModel;
 import net.neoforged.neoforge.client.model.IDynamicBakedModel;
+import net.neoforged.neoforge.client.model.StandardModelParameters;
+import net.neoforged.neoforge.client.model.UnbakedModelLoader;
 import net.neoforged.neoforge.client.model.data.ModelData;
-import net.neoforged.neoforge.client.model.geometry.IGeometryBakingContext;
-import net.neoforged.neoforge.client.model.geometry.IGeometryLoader;
-import net.neoforged.neoforge.client.model.geometry.IUnbakedGeometry;
 import voltaic.Voltaic;
 import voltaic.api.multiblock.assemblybased.MultiblockSlaveNode;
 import voltaic.client.model.block.ModelStateRotation;
 import voltaic.client.model.block.modelproperties.ModelPropertySlaveNode;
 
-public class MultiblockModelLoader implements IGeometryLoader<MultiblockModelLoader.MultiblockModelGeometry> {
+/**
+ * Loader for multiblock slave models.
+ * <p>
+ * Ported from the removed {@code IGeometryLoader}/{@code IUnbakedGeometry} API
+ * to the MC 1.21.4 / NeoForge 21.4 {@link UnbakedModelLoader} +
+ * {@link AbstractUnbakedModel} API. The former
+ * {@code ExtendedBlockModelDeserializer} is replaced by
+ * {@code context.deserialize(json, UnbakedModel.class)}, which dispatches on
+ * the {@code loader} field itself.
+ */
+public class MultiblockModelLoader implements UnbakedModelLoader<MultiblockModelLoader.MultiblockModelUnbaked> {
 
     public static final ResourceLocation ID = Voltaic.rl("voltaicmultiblockmodelloader");
 
     public static final MultiblockModelLoader INSTANCE = new MultiblockModelLoader();
 
-    private static final ExtendedBlockModelDeserializer DESERIALIZER = new ExtendedBlockModelDeserializer();
-
     @Override
-    public MultiblockModelGeometry read(JsonObject json, JsonDeserializationContext context) throws JsonParseException {
+    public MultiblockModelUnbaked read(JsonObject json, JsonDeserializationContext context) throws JsonParseException {
 
 	json.remove("loader");
 	if (json.has("modelloader")) {
@@ -61,23 +66,33 @@ public class MultiblockModelLoader implements IGeometryLoader<MultiblockModelLoa
 	    loc = ResourceLocation.parse(json.get("render_type").getAsString());
 	}
 
-	return new MultiblockModelGeometry(DESERIALIZER.deserialize(json, null, context), loc);
+	StandardModelParameters parameters = StandardModelParameters.parse(json, context);
+	UnbakedModel model = context.deserialize(json, UnbakedModel.class);
+
+	return new MultiblockModelUnbaked(model, loc, parameters);
     }
 
-    public static class MultiblockModelGeometry implements IUnbakedGeometry<MultiblockModelGeometry> {
+    /**
+     * The unbaked multiblock model. Bakes one rotated variant of the wrapped model
+     * per {@link Direction} and selects between them at render time using the slave
+     * node data.
+     */
+    public static class MultiblockModelUnbaked extends AbstractUnbakedModel {
 
-	private final BlockModel model;
+	private final UnbakedModel model;
 	@Nullable
 	private final ResourceLocation renderType;
 
-	public MultiblockModelGeometry(BlockModel model, @Nullable ResourceLocation renderType) {
+	public MultiblockModelUnbaked(UnbakedModel model, @Nullable ResourceLocation renderType,
+		StandardModelParameters parameters) {
+	    super(parameters);
 	    this.model = model;
 	    this.renderType = renderType;
 	}
 
 	@Override
-	public BakedModel bake(IGeometryBakingContext context, ModelBaker baker,
-		Function<Material, TextureAtlasSprite> spriteGetter, ModelState modelState, ItemOverrides overrides) {
+	public BakedModel bake(TextureSlots slots, ModelBaker baker, ModelState state, boolean useAmbientOcclusion,
+		boolean usesBlockLight, ItemTransforms transforms, ContextMap additionalProperties) {
 
 	    BakedModel[] models = new BakedModel[6];
 
@@ -85,28 +100,19 @@ public class MultiblockModelLoader implements IGeometryLoader<MultiblockModelLoa
 
 		ModelState transform = ModelStateRotation.ROTATIONS.get(dir);
 
-		if (model.customData.getCustomGeometry() != null) {
-		    models[dir.ordinal()] = model.customData.getCustomGeometry().bake(context, baker, spriteGetter,
-			    transform, overrides);
-		} else {
-		    models[dir.ordinal()] = model.bake(baker, model, spriteGetter, transform, context.isGui3d());
-		}
+		models[dir.ordinal()] = UnbakedModel.bakeWithTopModelValues(model, baker, transform);
 
 	    }
 
-	    return new MultiblockModelLoader.MultiblockModel(models,
-		    renderType == null ? null : ChunkRenderTypeSet.of(NamedRenderTypeManager.get(renderType).block()));
+	    return new MultiblockModel(models,
+		    renderType == null ? null : ChunkRenderTypeSet.of(NamedRenderTypeManager.get(renderType).block()),
+		    transforms);
 	}
 
 	@Override
-	public void resolveParents(Function<ResourceLocation, UnbakedModel> modelGetter,
-		IGeometryBakingContext context) {
-	    model.resolveParents(modelGetter);
-	}
-
-	@Override
-	public Set<String> getConfigurableComponentNames() {
-	    return IUnbakedGeometry.super.getConfigurableComponentNames();
+	public void resolveDependencies(Resolver resolver) {
+	    super.resolveDependencies(resolver);
+	    model.resolveDependencies(resolver);
 	}
 
     }
@@ -118,10 +124,13 @@ public class MultiblockModelLoader implements IGeometryLoader<MultiblockModelLoa
 	private final BakedModel[] models;
 	@Nullable
 	private final ChunkRenderTypeSet renderType;
+	private final ItemTransforms transforms;
 
-	public MultiblockModel(BakedModel[] models, @Nullable ChunkRenderTypeSet renderType) {
+	public MultiblockModel(BakedModel[] models, @Nullable ChunkRenderTypeSet renderType,
+		ItemTransforms transforms) {
 	    this.models = models;
 	    this.renderType = renderType;
+	    this.transforms = transforms;
 	}
 
 	@Override
@@ -140,18 +149,13 @@ public class MultiblockModelLoader implements IGeometryLoader<MultiblockModelLoa
 	}
 
 	@Override
-	public boolean isCustomRenderer() {
-	    return models[0].isCustomRenderer();
-	}
-
-	@Override
 	public TextureAtlasSprite getParticleIcon() {
 	    return models[0].getParticleIcon();
 	}
 
 	@Override
-	public ItemOverrides getOverrides() {
-	    return models[0].getOverrides();
+	public ItemTransforms getTransforms() {
+	    return transforms;
 	}
 
 	@Override

@@ -3,6 +3,7 @@ package voltaic.prefab.screen.component;
 import javax.annotation.Nullable;
 
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.renderer.RenderType;
 import voltaic.api.screen.ITexture;
 import voltaic.api.screen.ITexture.Textures;
 import voltaic.prefab.screen.component.utils.AbstractScreenComponent;
@@ -58,16 +59,16 @@ public class ScreenComponentGeneric extends AbstractScreenComponent {
 	if (!isVisible())
 	    return;
 	RenderingUtils.setShaderColor(color);
-	graphics.blit(texture.getLocation(), guiWidth + xLocation, guiHeight + yLocation, texture.textureU(),
-		texture.textureV(), texture.textureWidth(), texture.textureHeight(), texture.imageWidth(),
-		texture.imageHeight());
+	graphics.blit(RenderType.GUI_TEXTURED, texture.getLocation(), guiWidth + xLocation, guiHeight + yLocation,
+		texture.textureU(), texture.textureV(), texture.textureWidth(), texture.textureHeight(),
+		texture.imageWidth(), texture.imageHeight());
 	ITexture icon = this.icon;
 	if (icon != null) {
 	    int xOffset = (texture.imageWidth() - icon.imageWidth()) / 2;
 	    int yOffset = (texture.imageHeight() - icon.imageHeight()) / 2;
-	    graphics.blit(icon.getLocation(), guiWidth + xLocation + xOffset, guiHeight + yLocation + yOffset,
-		    icon.textureU(), icon.textureV(), icon.textureWidth(), icon.textureHeight(), icon.imageWidth(),
-		    icon.imageHeight());
+	    graphics.blit(RenderType.GUI_TEXTURED, icon.getLocation(), guiWidth + xLocation + xOffset,
+		    guiHeight + yLocation + yOffset, icon.textureU(), icon.textureV(), icon.textureWidth(),
+		    icon.textureHeight(), icon.imageWidth(), icon.imageHeight());
 	}
 	RenderingUtils.resetShaderColor();
     }

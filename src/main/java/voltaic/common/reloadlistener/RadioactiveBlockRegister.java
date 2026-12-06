@@ -130,7 +130,7 @@ public class RadioactiveBlockRegister extends SimplePreparableReloadListener<Jso
 
 	    } else {
 
-		radioactiveBlockMap.put(BuiltInRegistries.BLOCK.get(ResourceLocation.parse(key)), value);
+		radioactiveBlockMap.put(BuiltInRegistries.BLOCK.getValue(ResourceLocation.parse(key)), value);
 
 	    }
 
@@ -141,7 +141,7 @@ public class RadioactiveBlockRegister extends SimplePreparableReloadListener<Jso
     public void generateTagValues() {
 
 	tags.forEach((tag, value) -> {
-	    BuiltInRegistries.BLOCK.getTag(tag).get().forEach(gas -> {
+	    BuiltInRegistries.BLOCK.getOrThrow(tag).forEach(gas -> {
 
 		radioactiveBlockMap.put(gas.value(), value);
 

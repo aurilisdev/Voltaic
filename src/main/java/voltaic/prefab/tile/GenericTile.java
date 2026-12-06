@@ -17,7 +17,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.Nameable;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -299,7 +298,7 @@ public abstract class GenericTile extends BlockEntity implements Nameable, IProp
 	return InteractionResult.PASS;
     }
 
-    public ItemInteractionResult useWithItem(Level level, ItemStack used, Player player, InteractionHand hand,
+    public InteractionResult useWithItem(Level level, ItemStack used, Player player, InteractionHand hand,
 	    BlockHitResult hit) {
 	if (used.getItem() instanceof ItemUpgrade upgrade && hasComponent(IComponentType.Inventory)) {
 	    ComponentInventory inv = this.<ComponentInventory>getComponent(IComponentType.Inventory).get();
@@ -314,7 +313,7 @@ public abstract class GenericTile extends BlockEntity implements Nameable, IProp
 				inv.setItem(upgradeIndex + i, used.copy());
 				used.shrink(used.getCount());
 			    }
-			    return ItemInteractionResult.CONSUME;
+			    return InteractionResult.CONSUME;
 			}
 			if (ItemUtils.testItems(upgrade, upgradeStack.getItem())) {
 			    int room = upgradeStack.getMaxStackSize() - upgradeStack.getCount();
@@ -324,7 +323,7 @@ public abstract class GenericTile extends BlockEntity implements Nameable, IProp
 				    upgradeStack.grow(accepted);
 				    used.shrink(accepted);
 				}
-				return ItemInteractionResult.CONSUME;
+				return InteractionResult.CONSUME;
 			    }
 			}
 		    }
@@ -334,10 +333,13 @@ public abstract class GenericTile extends BlockEntity implements Nameable, IProp
 	} else if (used.getItem() instanceof IWrenchItem) {
 	    InteractionResult result = used.getItem().useOn(new UseOnContext(level, player, hand, used, hit));
 	    if (result.consumesAction()) {
-		return ItemInteractionResult.CONSUME;
+		return InteractionResult.CONSUME;
 	    }
 	}
-	return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+	// 1.21.4: only TRY_WITH_EMPTY_HAND makes ServerPlayerGameMode fall through to
+	// useWithoutItem (which opens the menu); a plain PASS would silently swallow
+	// the click
+	return InteractionResult.TRY_WITH_EMPTY_HAND;
     }
 
     public void onBlockDestroyed(Level level) {

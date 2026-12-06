@@ -11,18 +11,10 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "B": {
-      "tag": "c:dusts/redstone"
-    },
-    "C": {
-      "tag": "c:ingots/gold"
-    },
-    "P": {
-      "tag": "c:glass_panes"
-    },
-    "S": {
-      "tag": "c:ingots/iron"
-    }
+    "B": "#c:dusts/redstone",
+    "C": "#c:ingots/gold",
+    "P": "#c:glass_panes",
+    "S": "#c:ingots/iron"
   },
   "pattern": [
     "PPP",

@@ -6,7 +6,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -94,9 +93,11 @@ public interface IMultiblockParentTile {
 	return InteractionResult.FAIL;
     }
 
-    default ItemInteractionResult onSubnodeUseWithItem(Level level, ItemStack used, Player player, InteractionHand hand,
+    default InteractionResult onSubnodeUseWithItem(Level level, ItemStack used, Player player, InteractionHand hand,
 	    BlockHitResult hit, TileMultiSubnode subnode) {
-	return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+	// must be TRY_WITH_EMPTY_HAND so the block interaction falls through to
+	// useWithoutItem (1.21.4)
+	return InteractionResult.TRY_WITH_EMPTY_HAND;
     }
 
     default void onSubnodePlace(TileMultiSubnode subnode, Level level, BlockState oldSubnodeState,

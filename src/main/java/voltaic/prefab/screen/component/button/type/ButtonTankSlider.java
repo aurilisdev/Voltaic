@@ -1,6 +1,7 @@
 package voltaic.prefab.screen.component.button.type;
 
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.resources.ResourceLocation;
 import voltaic.Voltaic;
 import voltaic.api.screen.ITexture;
@@ -21,8 +22,9 @@ public class ButtonTankSlider extends ScreenComponentButton<ButtonTankSlider> {
 	if (isVisible() && isHovered()) {
 	    RenderingUtils.setShaderColor(color);
 	    ITexture on = pair.on;
-	    graphics.blit(on.getLocation(), guiWidth + xLocation, guiHeight + yLocation, on.textureU(), on.textureV(),
-		    on.textureWidth(), on.textureHeight(), on.imageWidth(), on.imageHeight());
+	    graphics.blit(RenderType.GUI_TEXTURED, on.getLocation(), guiWidth + xLocation, guiHeight + yLocation,
+		    on.textureU(), on.textureV(), on.textureWidth(), on.textureHeight(), on.imageWidth(),
+		    on.imageHeight());
 	    RenderingUtils.resetShaderColor();
 	} else {
 	    super.renderBackground(graphics, xAxis, yAxis, guiWidth, guiHeight);

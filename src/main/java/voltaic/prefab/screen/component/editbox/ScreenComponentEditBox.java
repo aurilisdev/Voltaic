@@ -655,11 +655,15 @@ public class ScreenComponentEditBox extends ScreenComponentGeneric {
 
     public static void drawExpandedBox(GuiGraphics graphics, ResourceLocation texture, int x, int y, int boxWidth,
 	    int boxHeight) {
+	// 1.21.4: the blit overload takes (x, y, u, v, width, height, regionWidth,
+	// regionHeight, textureWidth, textureHeight) - u/v come before the sizes,
+	// unlike 1.21.1's (x, y, width, height, u, v, ...).
 	if (boxWidth < 18) {
 	    if (boxHeight < 18) {
-		graphics.blit(texture, x, y, boxWidth, boxHeight, 0, 0, boxWidth, boxHeight, boxWidth, boxHeight);
+		graphics.blit(RenderType.GUI_TEXTURED, texture, x, y, 0, 0, boxWidth, boxHeight, boxWidth, boxHeight,
+			boxWidth, boxHeight);
 	    } else {
-		graphics.blit(texture, x, y, boxWidth, 7, 0, 0, boxWidth, 7, boxWidth, 18);
+		graphics.blit(RenderType.GUI_TEXTURED, texture, x, y, 0, 0, boxWidth, 7, boxWidth, 7, boxWidth, 18);
 
 		int sectionHeight = boxHeight - 14;
 		int heightIterations = sectionHeight / 4;
@@ -667,16 +671,18 @@ public class ScreenComponentEditBox extends ScreenComponentGeneric {
 
 		int heightOffset = 7;
 		for (int i = 0; i < heightIterations; i++) {
-		    graphics.blit(texture, x, y + heightOffset, boxWidth, 4, 0, 7, boxWidth, 4, boxWidth, 18);
+		    graphics.blit(RenderType.GUI_TEXTURED, texture, x, y + heightOffset, 0, 7, boxWidth, 4, boxWidth, 4,
+			    boxWidth, 18);
 		    heightOffset += 4;
 		}
-		graphics.blit(texture, x, y + heightOffset, boxWidth, remainderHeight, 0, 7, boxWidth, remainderHeight,
-			boxWidth, 18);
+		graphics.blit(RenderType.GUI_TEXTURED, texture, x, y + heightOffset, 0, 7, boxWidth, remainderHeight,
+			boxWidth, remainderHeight, boxWidth, 18);
 
-		graphics.blit(texture, x, y + boxHeight - 7, boxWidth, 7, 0, 11, boxWidth, 7, boxWidth, 18);
+		graphics.blit(RenderType.GUI_TEXTURED, texture, x, y + boxHeight - 7, 0, 11, boxWidth, 7, boxWidth, 7,
+			boxWidth, 18);
 	    }
 	} else if (boxHeight < 18) {
-	    graphics.blit(texture, x, y, 7, boxHeight, 0, 0, 7, boxHeight, 18, boxHeight);
+	    graphics.blit(RenderType.GUI_TEXTURED, texture, x, y, 0, 0, 7, boxHeight, 7, boxHeight, 18, boxHeight);
 
 	    int sectionWidth = boxWidth - 14;
 	    int widthIterations = sectionWidth / 4;
@@ -684,13 +690,15 @@ public class ScreenComponentEditBox extends ScreenComponentGeneric {
 
 	    int widthOffset = 7;
 	    for (int i = 0; i < widthIterations; i++) {
-		graphics.blit(texture, x + widthOffset, y, 4, boxHeight, 7, 0, 4, boxHeight, 18, boxHeight);
+		graphics.blit(RenderType.GUI_TEXTURED, texture, x + widthOffset, y, 7, 0, 4, boxHeight, 4, boxHeight,
+			18, boxHeight);
 		widthOffset += 4;
 	    }
-	    graphics.blit(texture, x + widthOffset, y, remainderWidth, boxHeight, 7, 0, remainderWidth, boxHeight, 18,
-		    boxHeight);
+	    graphics.blit(RenderType.GUI_TEXTURED, texture, x + widthOffset, y, 7, 0, remainderWidth, boxHeight,
+		    remainderWidth, boxHeight, 18, boxHeight);
 
-	    graphics.blit(texture, x + boxWidth - 7, y, 7, boxHeight, 11, 0, 7, boxHeight, 18, boxHeight);
+	    graphics.blit(RenderType.GUI_TEXTURED, texture, x + boxWidth - 7, y, 11, 0, 7, boxHeight, 7, boxHeight, 18,
+		    boxHeight);
 	} else {
 	    // the button is >= 18x18 at this point
 
@@ -778,8 +786,8 @@ public class ScreenComponentEditBox extends ScreenComponentGeneric {
 
     private static void draw(GuiGraphics graphics, ResourceLocation texture, int x, int y, int widthOffset,
 	    int heightOffset, int textXOffset, int textYOffset, int width, int height) {
-	graphics.blit(texture, x + widthOffset, y + heightOffset, width, height, textXOffset, textYOffset, width,
-		height, 18, 18);
+	graphics.blit(RenderType.GUI_TEXTURED, texture, x + widthOffset, y + heightOffset, textXOffset, textYOffset,
+		width, height, width, height, 18, 18);
     }
 
     public static Predicate<String> getValidator(char[] validChars) {

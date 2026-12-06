@@ -16,7 +16,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.neoforge.common.conditions.WithConditions;
-import net.neoforged.neoforge.common.data.ExistingFileHelper;
 import net.neoforged.neoforge.common.data.JsonCodecProvider;
 import voltaic.Voltaic;
 import voltaic.api.multiblock.assemblybased.Multiblock;
@@ -26,9 +25,11 @@ import voltaic.common.block.states.VoltaicBlockStates;
 public abstract class BaseMultiblockProvider extends JsonCodecProvider<Multiblock> {
 
     public BaseMultiblockProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider,
-	    ExistingFileHelper existingFileHelper, String modid) {
-	super(output, PackOutput.Target.DATA_PACK, Voltaic.ID + "/" + Multiblock.FOLDER, PackType.SERVER_DATA,
-		Multiblock.CODEC, lookupProvider, modid, existingFileHelper);
+	    String modid) {
+	// 1.21.4: JsonCodecProvider no longer takes a PackType (the target folder implies it)
+	// or an ExistingFileHelper.
+	super(output, PackOutput.Target.DATA_PACK, Voltaic.ID + "/" + Multiblock.FOLDER,
+		Multiblock.CODEC, lookupProvider, modid);
     }
 
     public void addMultiblock(ResourceLocation id, List<MultiblockSlaveNode> northFacingNodes) {

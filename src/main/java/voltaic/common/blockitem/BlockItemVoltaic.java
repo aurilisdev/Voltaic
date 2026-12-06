@@ -5,6 +5,9 @@ import java.util.List;
 import javax.annotation.Nullable;
 
 import net.minecraft.core.Holder;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -29,7 +32,16 @@ public class BlockItemVoltaic extends BlockItem implements CreativeTabSupplier {
     private final Holder<CreativeModeTab> creativeTab;
 
     public BlockItemVoltaic(Block block, Properties properties, @Nullable Holder<CreativeModeTab> creativeTab) {
-	super(block, properties);
+	// MC 1.21.4: Item.Properties require the registry key for default description
+	// id and model location.
+	// Block items conventionally share their registration path with their block,
+	// and blocks are always
+	// registered before items, so the block's key doubles as this item's key. The
+	// block description prefix
+	// matches NeoForge's registerSimpleBlockItem and keeps lang keys resolving
+	// against block.* entries.
+	super(block, properties.setId(ResourceKey.create(Registries.ITEM, BuiltInRegistries.BLOCK.getKey(block)))
+		.useBlockDescriptionPrefix());
 	this.creativeTab = creativeTab;
     }
 

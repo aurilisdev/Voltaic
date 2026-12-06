@@ -2,9 +2,11 @@ package voltaic.common.item.gear;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
@@ -18,8 +20,16 @@ import voltaic.prefab.tile.IWrenchable;
 
 public class ItemWrench extends ItemVoltaic implements IWrenchItem {
 
-    public ItemWrench(Properties properties, Holder<CreativeModeTab> creativeTab) {
-	super(properties, creativeTab);
+    /**
+     * 1.21.4 derives the item's description id and default model lazily through
+     * {@code Properties.effectiveDescriptionId()} and
+     * {@code Properties.effectiveModel()}, and both require {@code Properties.id}
+     * to be set before the item is constructed. NeoForge only injects it in
+     * {@code DeferredRegister.Items#registerItem}, so the key is taken from the
+     * registration location instead.
+     */
+    public ItemWrench(Properties properties, Holder<CreativeModeTab> creativeTab, ResourceLocation id) {
+	super(properties.setId(ResourceKey.create(Registries.ITEM, id)), creativeTab);
     }
 
     @Override
@@ -62,8 +72,8 @@ public class ItemWrench extends ItemVoltaic implements IWrenchItem {
     }
 
     @Override
-    public InteractionResultHolder<ItemStack> use(Level pLevel, Player pPlayer, InteractionHand pUsedHand) {
-	return InteractionResultHolder.fail(pPlayer.getItemInHand(pUsedHand));
+    public InteractionResult use(Level pLevel, Player pPlayer, InteractionHand pUsedHand) {
+	return InteractionResult.FAIL;
     }
 
     @Override

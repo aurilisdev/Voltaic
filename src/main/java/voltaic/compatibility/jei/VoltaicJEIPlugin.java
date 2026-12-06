@@ -5,7 +5,7 @@ import java.util.List;
 
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
-import mezz.jei.api.recipe.RecipeType;
+import mezz.jei.api.recipe.types.IRecipeType;
 import mezz.jei.api.registration.IExtraIngredientRegistration;
 import mezz.jei.api.registration.IGuiHandlerRegistration;
 import mezz.jei.api.registration.IModIngredientRegistration;
@@ -32,8 +32,8 @@ public class VoltaicJEIPlugin implements IModPlugin {
 
     public static final ResourceLocation ID = Voltaic.rl("jei");
 
-    private static final List<RecipeType<?>> O2O_CLICK_AREAS = new ArrayList<>();
-    private static final List<RecipeType<?>> DO2O_CLICK_AREAS = new ArrayList<>();
+    private static final List<IRecipeType<?>> O2O_CLICK_AREAS = new ArrayList<>();
+    private static final List<IRecipeType<?>> DO2O_CLICK_AREAS = new ArrayList<>();
 
     @Override
     public ResourceLocation getPluginUid() {
@@ -51,13 +51,13 @@ public class VoltaicJEIPlugin implements IModPlugin {
 	registry.addGenericGuiContainerHandler(ScreenGuidebook.class, new ScreenHandlerGuidebook());
 	registry.addGenericGuiContainerHandler(GenericMaterialScreen.class, new ScreenHandlerMaterialScreen());
 	registry.addRecipeClickArea(ScreenO2OProcessor.class, 48, 35, 22, 15,
-		O2O_CLICK_AREAS.toArray(new RecipeType[O2O_CLICK_AREAS.size()]));
+		O2O_CLICK_AREAS.toArray(new IRecipeType[O2O_CLICK_AREAS.size()]));
 	registry.addRecipeClickArea(ScreenO2OProcessorDouble.class, 48, 25, 22, 35,
-		O2O_CLICK_AREAS.toArray(new RecipeType[O2O_CLICK_AREAS.size()]));
+		O2O_CLICK_AREAS.toArray(new IRecipeType[O2O_CLICK_AREAS.size()]));
 	registry.addRecipeClickArea(ScreenO2OProcessorTriple.class, 48, 25, 22, 55,
-		O2O_CLICK_AREAS.toArray(new RecipeType[O2O_CLICK_AREAS.size()]));
+		O2O_CLICK_AREAS.toArray(new IRecipeType[O2O_CLICK_AREAS.size()]));
 	registry.addRecipeClickArea(ScreenDO2OProcessor.class, 48, 35, 22, 15,
-		DO2O_CLICK_AREAS.toArray(new RecipeType[DO2O_CLICK_AREAS.size()]));
+		DO2O_CLICK_AREAS.toArray(new IRecipeType[DO2O_CLICK_AREAS.size()]));
     }
 
     @Override
@@ -74,11 +74,11 @@ public class VoltaicJEIPlugin implements IModPlugin {
 	registration.addExtraIngredients(VoltaicJeiTypes.GAS_STACK, gases);
     }
 
-    public static void addO2OCategory(RecipeType<?> category) {
+    public static void addO2OCategory(IRecipeType<?> category) {
 	O2O_CLICK_AREAS.add(category);
     }
 
-    public static void addDO2OCategory(RecipeType<?> category) {
+    public static void addDO2OCategory(IRecipeType<?> category) {
 	DO2O_CLICK_AREAS.add(category);
     }
 

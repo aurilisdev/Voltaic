@@ -3,12 +3,15 @@ package voltaic.datagen.utils.server.recipe;
 import javax.annotation.Nullable;
 
 import net.minecraft.advancements.Criterion;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.data.recipes.RecipeBuilder;
 import net.minecraft.data.recipes.RecipeOutput;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.SingleItemRecipe;
 import net.minecraft.world.item.crafting.SingleItemRecipe.Factory;
 import net.minecraft.world.item.crafting.StonecutterRecipe;
@@ -30,7 +33,7 @@ public class SingleItemRecipeBuilder implements RecipeBuilder {
     private final SingleItemRecipe.Factory<?> factory;
     private ICondition[] conditions = {};
 
-    private @Nullable ResourceLocation id;
+    private @Nullable ResourceKey<Recipe<?>> id;
 
     public SingleItemRecipeBuilder(Factory<?> factory, Ingredient ing, Item result, int count) {
 	this.factory = factory;
@@ -44,7 +47,7 @@ public class SingleItemRecipeBuilder implements RecipeBuilder {
     }
 
     public SingleItemRecipeBuilder complete(String parent, String name) {
-	id = ResourceLocation.fromNamespaceAndPath(parent, name);
+	id = ResourceKey.create(Registries.RECIPE, ResourceLocation.fromNamespaceAndPath(parent, name));
 	return this;
     }
 
@@ -70,16 +73,15 @@ public class SingleItemRecipeBuilder implements RecipeBuilder {
     }
 
     @Override
-    public void save(RecipeOutput output, ResourceLocation id) {
-	if (conditions.length > 0)
-	    output = output.withConditions(conditions);
-	output.accept(id, factory.create(group, ingredient, new ItemStack(result, count)), null);
+    public void save(RecipeOutput output, ResourceKey<Recipe<?>> key) {
+	RecipeOutput target = conditions.length > 0 ? output.withConditions(conditions) : output;
+	target.accept(key, factory.create(group, ingredient, new ItemStack(result, count)), null);
 
     }
 
     @Override
     public void save(RecipeOutput output) {
-	ResourceLocation recipeId = id;
+	ResourceKey<Recipe<?>> recipeId = id;
 	if (recipeId == null)
 	    throw new IllegalStateException("Recipe ID has not been set");
 	save(output, recipeId);
@@ -87,7 +89,7 @@ public class SingleItemRecipeBuilder implements RecipeBuilder {
 
     @Override
     public void save(RecipeOutput output, String name) {
-	save(output, ResourceLocation.parse(name));
+	save(output, ResourceKey.create(Registries.RECIPE, ResourceLocation.parse(name)));
     }
 
 }

@@ -8,15 +8,18 @@ import java.util.Map;
 import javax.annotation.Nullable;
 
 import net.minecraft.advancements.Criterion;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.recipes.RecipeBuilder;
 import net.minecraft.data.recipes.RecipeOutput;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingBookCategory;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.ShapedRecipe;
 import net.minecraft.world.item.crafting.ShapedRecipePattern;
 import net.neoforged.neoforge.common.conditions.ICondition;
@@ -29,18 +32,25 @@ public class ShapedCraftingRecipeBuilder implements RecipeBuilder {
     private final List<String> patterns = new ArrayList<>();
     private final Map<Character, Ingredient> keys = new HashMap<>();
 
+    /**
+     * MC 1.21.4 removed Ingredient.of(TagKey). A tag ingredient can only be built from a
+     * resolved HolderSet, which needs a registry lookup - hence this is threaded in.
+     */
+    private final HolderLookup.Provider registries;
+
     private ICondition[] recipeConditions = {};
     private String group = "";
 
-    private @Nullable ResourceLocation id;
+    private @Nullable ResourceKey<Recipe<?>> id;
 
-    private ShapedCraftingRecipeBuilder(Item item, int count) {
+    private ShapedCraftingRecipeBuilder(Item item, int count, HolderLookup.Provider registries) {
 	this.item = item;
 	this.count = count;
+	this.registries = registries;
     }
 
-    public static ShapedCraftingRecipeBuilder start(Item item, int count) {
-	return new ShapedCraftingRecipeBuilder(item, count);
+    public static ShapedCraftingRecipeBuilder start(Item item, int count, HolderLookup.Provider registries) {
+	return new ShapedCraftingRecipeBuilder(item, count, registries);
     }
 
     public ShapedCraftingRecipeBuilder addPattern(String pattern) {
@@ -64,13 +74,12 @@ public class ShapedCraftingRecipeBuilder implements RecipeBuilder {
     }
 
     public ShapedCraftingRecipeBuilder addKey(Character key, TagKey<Item> ing) {
-	keys.put(key, Ingredient.of(ing));
+	keys.put(key, VoltaicRecipeIngredients.ofTag(ing, registries));
 	return this;
     }
 
     public ShapedCraftingRecipeBuilder addKey(Character key, String parent, String tag) {
-	keys.put(key, Ingredient.of(itemTag(ResourceLocation.fromNamespaceAndPath(parent, tag))));
-	return this;
+	return addKey(key, itemTag(ResourceLocation.fromNamespaceAndPath(parent, tag)));
     }
 
     public ShapedCraftingRecipeBuilder addKey(Character key, Item item) {
@@ -78,7 +87,7 @@ public class ShapedCraftingRecipeBuilder implements RecipeBuilder {
     }
 
     public ShapedCraftingRecipeBuilder addKey(Character key, ItemStack item) {
-	keys.put(key, Ingredient.of(item));
+	keys.put(key, VoltaicRecipeIngredients.ofStack(item));
 	return this;
     }
 
@@ -92,7 +101,7 @@ public class ShapedCraftingRecipeBuilder implements RecipeBuilder {
 	    if (isKeyNotUsed(character))
 		throw new UnsupportedOperationException("The key " + character + " is defined by never used!");
 	}
-	id = ResourceLocation.fromNamespaceAndPath(parent, name);
+	id = ResourceKey.create(Registries.RECIPE, ResourceLocation.fromNamespaceAndPath(parent, name));
 	save(output);
 	return this;
     }
@@ -129,16 +138,15 @@ public class ShapedCraftingRecipeBuilder implements RecipeBuilder {
     }
 
     @Override
-    public void save(RecipeOutput output, ResourceLocation id) {
-	if (recipeConditions.length > 0)
-	    output = output.withConditions(recipeConditions);
-	output.accept(id, new ShapedRecipe(group, CraftingBookCategory.MISC, ShapedRecipePattern.of(keys, patterns),
+    public void save(RecipeOutput output, ResourceKey<Recipe<?>> key) {
+	RecipeOutput target = recipeConditions.length > 0 ? output.withConditions(recipeConditions) : output;
+	target.accept(key, new ShapedRecipe(group, CraftingBookCategory.MISC, ShapedRecipePattern.of(keys, patterns),
 		new ItemStack(item, count)), null);
     }
 
     @Override
     public void save(RecipeOutput output) {
-	ResourceLocation recipeId = id;
+	ResourceKey<Recipe<?>> recipeId = id;
 	if (recipeId == null)
 	    throw new IllegalStateException("Recipe ID has not been set");
 
@@ -147,6 +155,6 @@ public class ShapedCraftingRecipeBuilder implements RecipeBuilder {
 
     @Override
     public void save(RecipeOutput output, String name) {
-	save(output, ResourceLocation.parse(name));
+	save(output, ResourceKey.create(Registries.RECIPE, ResourceLocation.parse(name)));
     }
 }

@@ -2,7 +2,6 @@ package voltaic.client.model.block.bakerytypes;
 
 import java.util.HashMap;
 import java.util.List;
-import java.util.function.Function;
 
 import com.google.common.collect.ImmutableList;
 import com.google.gson.JsonDeserializationContext;
@@ -12,25 +11,25 @@ import com.google.gson.JsonParseException;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.block.model.BakedQuad;
-import net.minecraft.client.renderer.block.model.ItemOverrides;
+import net.minecraft.client.renderer.block.model.ItemTransforms;
+import net.minecraft.client.renderer.block.model.TextureSlots;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.BakedModel;
-import net.minecraft.client.resources.model.Material;
 import net.minecraft.client.resources.model.ModelBaker;
-import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.client.resources.model.ModelState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.context.ContextMap;
 import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.client.ChunkRenderTypeSet;
+import net.neoforged.neoforge.client.model.AbstractUnbakedModel;
 import net.neoforged.neoforge.client.model.IDynamicBakedModel;
+import net.neoforged.neoforge.client.model.StandardModelParameters;
+import net.neoforged.neoforge.client.model.UnbakedModelLoader;
 import net.neoforged.neoforge.client.model.data.ModelData;
-import net.neoforged.neoforge.client.model.geometry.IGeometryBakingContext;
-import net.neoforged.neoforge.client.model.geometry.IGeometryLoader;
-import net.neoforged.neoforge.client.model.geometry.IUnbakedGeometry;
 import voltaic.Voltaic;
 import voltaic.api.multiblock.assemblybased.MultiblockSlaveNode;
 import voltaic.api.multiblock.assemblybased.TileMultiblockSlave;
@@ -38,30 +37,34 @@ import voltaic.client.VoltaicClientRegister;
 import voltaic.client.model.block.modelproperties.ModelPropertySlaveNode;
 
 /**
- * @author skip999
+ * Loader for multiblock slave nodes.
+ * <p>
+ * Ported from the removed {@code IGeometryLoader}/{@code IUnbakedGeometry} API
+ * to the MC 1.21.4 / NeoForge 21.4 {@link UnbakedModelLoader} +
+ * {@link AbstractUnbakedModel} API.
  */
-public class SlaveNodeModelLoader implements IGeometryLoader<SlaveNodeModelLoader.SlaveNodeGeometry> {
+public class SlaveNodeModelLoader implements UnbakedModelLoader<SlaveNodeModelLoader.SlaveNodeModelUnbaked> {
 
     public static final ResourceLocation ID = Voltaic.rl("volltaicslavenodeloader");
 
     public static final SlaveNodeModelLoader INSTANCE = new SlaveNodeModelLoader();
 
     @Override
-    public SlaveNodeGeometry read(JsonObject json, JsonDeserializationContext context) throws JsonParseException {
+    public SlaveNodeModelUnbaked read(JsonObject json, JsonDeserializationContext context) throws JsonParseException {
 
-	return new SlaveNodeGeometry();
+	return new SlaveNodeModelUnbaked(StandardModelParameters.parse(json, context));
     }
 
-    public static class SlaveNodeGeometry implements IUnbakedGeometry<SlaveNodeGeometry> {
+    public static class SlaveNodeModelUnbaked extends AbstractUnbakedModel {
 
-	public SlaveNodeGeometry() {
+	public SlaveNodeModelUnbaked(StandardModelParameters parameters) {
+	    super(parameters);
 	}
 
 	@Override
-	public BakedModel bake(IGeometryBakingContext context, ModelBaker baker,
-		Function<Material, TextureAtlasSprite> spriteGetter, ModelState modelState, ItemOverrides overrides) {
-	    return new SlaveNodeModelLoader.SlaveNodeModel(context.useAmbientOcclusion(), context.isGui3d(),
-		    context.useBlockLight());
+	public BakedModel bake(TextureSlots slots, ModelBaker baker, ModelState state, boolean useAmbientOcclusion,
+		boolean usesBlockLight, ItemTransforms transforms, ContextMap additionalProperties) {
+	    return new SlaveNodeModel(useAmbientOcclusion, true, usesBlockLight, transforms);
 	}
 
     }
@@ -75,11 +78,14 @@ public class SlaveNodeModelLoader implements IGeometryLoader<SlaveNodeModelLoade
 	private final boolean useAmbientOcclusion;
 	private final boolean isGui3d;
 	private final boolean usesBlockLight;
+	private final ItemTransforms transforms;
 
-	public SlaveNodeModel(boolean useAmbientOcclusion, boolean isGui3d, boolean usesBlockLight) {
+	public SlaveNodeModel(boolean useAmbientOcclusion, boolean isGui3d, boolean usesBlockLight,
+		ItemTransforms transforms) {
 	    this.useAmbientOcclusion = useAmbientOcclusion;
 	    this.isGui3d = isGui3d;
 	    this.usesBlockLight = usesBlockLight;
+	    this.transforms = transforms;
 	}
 
 	@Override
@@ -98,18 +104,13 @@ public class SlaveNodeModelLoader implements IGeometryLoader<SlaveNodeModelLoade
 	}
 
 	@Override
-	public boolean isCustomRenderer() {
-	    return false;
-	}
-
-	@Override
 	public TextureAtlasSprite getParticleIcon() {
 	    return VoltaicClientRegister.getSprite(VoltaicClientRegister.TEXTURE_MULTISUBNODE);
 	}
 
 	@Override
-	public ItemOverrides getOverrides() {
-	    return ItemOverrides.EMPTY;
+	public ItemTransforms getTransforms() {
+	    return transforms;
 	}
 
 	@Override
@@ -140,8 +141,8 @@ public class SlaveNodeModelLoader implements IGeometryLoader<SlaveNodeModelLoade
 	    if (level.getBlockEntity(pos) instanceof TileMultiblockSlave slave
 		    && MultiblockSlaveNode.hasModel(slave.renderModel.getValue())) {
 		if (modelMap.get(slave.renderModel.getValue()) == null) {
-		    modelMap.put(slave.renderModel.getValue(), Minecraft.getInstance().getModelManager()
-			    .getModel(ModelResourceLocation.standalone(slave.renderModel.getValue())));
+		    modelMap.put(slave.renderModel.getValue(),
+			    Minecraft.getInstance().getModelManager().getStandaloneModel(slave.renderModel.getValue()));
 		}
 		return slave.getModelData();
 	    }

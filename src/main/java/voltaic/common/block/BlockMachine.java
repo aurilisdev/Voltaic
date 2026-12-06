@@ -6,8 +6,8 @@ import com.mojang.serialization.MapCodec;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
@@ -19,7 +19,6 @@ import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition.Builder;
-import net.minecraft.world.phys.HitResult;
 import voltaic.api.multiblock.subnodebased.parent.IMultiblockParentBlock;
 import voltaic.api.multiblock.subnodebased.parent.IMultiblockParentTile;
 import voltaic.api.tile.IMachine;
@@ -30,8 +29,8 @@ public class BlockMachine extends GenericMachineBlock implements IMultiblockPare
 
     protected final IMachine machine;
 
-    public BlockMachine(IMachine machine) {
-	super(machine.getBlockEntitySupplier(), machine.getVoxelShapeProvider());
+    public BlockMachine(IMachine machine, ResourceLocation id) {
+	super(machine.getBlockEntitySupplier(), machine.getVoxelShapeProvider(), id);
 	this.machine = machine;
 	if (machine.usesLit()) {
 	    registerDefaultState(stateDefinition.any().setValue(VoltaicBlockStates.LIT, false));
@@ -40,10 +39,10 @@ public class BlockMachine extends GenericMachineBlock implements IMultiblockPare
     }
 
     @Override
-    public boolean propagatesSkylightDown(BlockState pState, BlockGetter pLevel, BlockPos pPos) {
+    public boolean propagatesSkylightDown(BlockState pState) {
 	if (machine.propegatesLightDown())
 	    return true;
-	return super.propagatesSkylightDown(pState, pLevel, pPos);
+	return super.propagatesSkylightDown(pState);
     }
 
     @Override
@@ -115,14 +114,12 @@ public class BlockMachine extends GenericMachineBlock implements IMultiblockPare
     }
 
     @Override
-    public ItemStack getCloneItemStack(BlockState state, HitResult target, LevelReader level, BlockPos pos,
-	    Player player) {
-	ItemStack stack = super.getCloneItemStack(state, target, level, pos, player);
-	BlockEntity tile = level.getBlockEntity(pos);
-	if (tile != null) {
-	    tile.saveToItem(stack, level.registryAccess());
-	}
-	return stack;
+    protected ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state,
+	    boolean includeComponents) {
+	// NOTE: BlockEntity.saveToItem(ItemStack, HolderLookup.Provider) was removed in
+	// 1.21.4,
+	// so block-entity data is no longer copied onto the cloned stack here.
+	return super.getCloneItemStack(level, pos, state, includeComponents);
     }
 
     @Override

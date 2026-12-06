@@ -11,15 +11,9 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "B": {
-      "tag": "c:ingots/gold"
-    },
-    "C": {
-      "item": "minecraft:cactus"
-    },
-    "P": {
-      "tag": "c:ingots/iron"
-    }
+    "B": "#c:ingots/gold",
+    "C": "minecraft:cactus",
+    "P": "#c:ingots/iron"
   },
   "pattern": [
     "C",

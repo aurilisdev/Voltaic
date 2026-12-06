@@ -130,7 +130,7 @@ public class RadiationShieldingRegister extends SimplePreparableReloadListener<J
 
 	    } else {
 
-		radiationShieldingMap.put(BuiltInRegistries.BLOCK.get(ResourceLocation.parse(key)), value);
+		radiationShieldingMap.put(BuiltInRegistries.BLOCK.getValue(ResourceLocation.parse(key)), value);
 
 	    }
 
@@ -141,7 +141,7 @@ public class RadiationShieldingRegister extends SimplePreparableReloadListener<J
     public void generateTagValues() {
 
 	tags.forEach((tag, value) -> {
-	    BuiltInRegistries.BLOCK.getTag(tag).get().forEach(block -> {
+	    BuiltInRegistries.BLOCK.getOrThrow(tag).forEach(block -> {
 
 		radiationShieldingMap.put(block.value(), value);
 

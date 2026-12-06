@@ -8,10 +8,10 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.LivingEntity;
 
-public abstract class GenericArmorModel<T extends LivingEntity> extends HumanoidModel<T> {
+public abstract class GenericArmorModel<T extends HumanoidRenderState> extends HumanoidModel<T> {
 
     protected final ModelPart parentHat;
     protected final ModelPart parentHead;

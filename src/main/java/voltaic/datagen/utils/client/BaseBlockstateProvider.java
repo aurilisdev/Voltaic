@@ -9,262 +9,238 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.PressurePlateBlock;
 import net.minecraft.world.level.block.SnowyDirtBlock;
-import net.neoforged.neoforge.client.model.generators.BlockModelBuilder;
-import net.neoforged.neoforge.client.model.generators.BlockStateProvider;
-import net.neoforged.neoforge.client.model.generators.ConfiguredModel;
-import net.neoforged.neoforge.client.model.generators.ItemModelBuilder;
-import net.neoforged.neoforge.client.model.generators.ModelFile;
-import net.neoforged.neoforge.client.model.generators.ModelFile.ExistingModelFile;
-import net.neoforged.neoforge.client.model.generators.loaders.ObjModelBuilder;
-import net.neoforged.neoforge.common.data.ExistingFileHelper;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import voltaic.Voltaic;
 import voltaic.common.block.states.VoltaicBlockStates;
+import voltaic.datagen.utils.client.model.ModelFile;
+import voltaic.datagen.utils.client.model.ModelWriter;
 import voltaic.datagen.utils.client.model.SlaveNodeModelBuilder;
 import voltaic.datagen.utils.client.model.WireModelBuilder;
 import voltaic.registers.VoltaicBlocks;
 
-public abstract class BaseBlockstateProvider extends BlockStateProvider {
+/**
+ * Block-state and block-model generation for a Voltaic-family mod.
+ *
+ * <p>
+ * MC 1.21.4 deleted NeoForge's {@code BlockStateProvider} and its builder DSL, so
+ * this now derives from {@link BaseModelProvider} and writes JSON through
+ * {@link voltaic.datagen.utils.client.model.ModelWriter}. The helper surface is
+ * unchanged, so call sites keep working apart from the renamed return type
+ * ({@code ItemModelBuilder} -> {@link ModelFile}) and the dropped
+ * {@code ExistingFileHelper} parameter.
+ *
+ * <p>
+ * Known deviations from 1.21.1, all deliberate:
+ * <ul>
+ * <li>Texture existence is no longer asserted - {@code ExistingFileHelper} is gone.
+ * A missing texture now surfaces in game rather than as a datagen failure.</li>
+ * <li>1.21.1 asserted that a blockstate covers every possible block state. That
+ * check is not reproduced; see {@link voltaic.datagen.utils.client.model.BlockstateBuilder}.</li>
+ * </ul>
+ */
+public abstract class BaseBlockstateProvider extends BaseModelProvider {
 
-    public final String modID;
-
-    public BaseBlockstateProvider(PackOutput output, ExistingFileHelper exFileHelper, String modID) {
-	super(output, modID, exFileHelper);
-	this.modID = modID;
+    public BaseBlockstateProvider(PackOutput output, String modID) {
+	super(output, modID);
     }
 
-    public @Nullable ItemModelBuilder simpleBlock(DeferredHolder<Block, ? extends Block> block, ModelFile file,
+    // ---------------------------------------------------------------- primitives
+
+    /**
+     * Point a block's property-less blockstate at a model.
+     */
+    public void simpleBlock(Block block, ModelFile file) {
+	models.blockstate(block).variant().model(file).end();
+    }
+
+    public @Nullable ModelFile simpleBlock(DeferredHolder<Block, ? extends Block> block, ModelFile file,
 	    boolean registerItem) {
 	return simpleBlock(block.get(), file, registerItem);
     }
 
-    public @Nullable ItemModelBuilder simpleBlock(Block block, ModelFile file, boolean registerItem) {
+    public @Nullable ModelFile simpleBlock(Block block, ModelFile file, boolean registerItem) {
 	simpleBlock(block, file);
 	if (registerItem)
 	    return blockItem(block, file);
 	return null;
     }
 
-    public @Nullable ItemModelBuilder simpleBlock(DeferredHolder<Block, ? extends Block> block,
-	    ResourceLocation texture, boolean registerItem) {
+    public @Nullable ModelFile simpleBlock(DeferredHolder<Block, ? extends Block> block, ResourceLocation texture,
+	    boolean registerItem) {
 	return simpleBlock(block.get(), texture, registerItem);
     }
 
-    public @Nullable ItemModelBuilder simpleBlock(Block block, ResourceLocation texture, boolean registerItem) {
-	return simpleBlock(block, models().cubeAll(name(block), texture), registerItem);
+    public @Nullable ModelFile simpleBlock(Block block, ResourceLocation texture, boolean registerItem) {
+	return simpleBlock(block, models.cubeAll(name(block), texture), registerItem);
     }
 
-    public @Nullable ItemModelBuilder glassBlock(DeferredHolder<Block, ? extends Block> block, ResourceLocation texture,
+    public @Nullable ModelFile glassBlock(DeferredHolder<Block, ? extends Block> block, ResourceLocation texture,
 	    boolean registerItem) {
 	return glassBlock(block.get(), texture, registerItem);
     }
 
-    public @Nullable ItemModelBuilder glassBlock(Block block, ResourceLocation texture, boolean registerItem) {
+    public @Nullable ModelFile glassBlock(Block block, ResourceLocation texture, boolean registerItem) {
 	return simpleBlockCustomRenderType(block, texture, Voltaic.vanillarl("cutout"), registerItem);
     }
 
-    public @Nullable ItemModelBuilder simpleBlockCustomRenderType(Block block, ResourceLocation texture,
+    public @Nullable ModelFile simpleBlockCustomRenderType(Block block, ResourceLocation texture,
 	    ResourceLocation renderType, boolean registerItem) {
-	BlockModelBuilder builder = models().cubeAll(name(block), texture).renderType(renderType);
-	getVariantBuilder(block).partialState().setModels(new ConfiguredModel(builder));
+	ModelFile builder = models.cubeAll(name(block), texture).renderType(renderType);
+	simpleBlock(block, builder);
 	if (registerItem)
 	    return blockItem(block, builder);
 	return null;
     }
 
-    public @Nullable ItemModelBuilder simpleBlockCustomRenderType(DeferredHolder<Block, ? extends Block> block,
+    public @Nullable ModelFile simpleBlockCustomRenderType(DeferredHolder<Block, ? extends Block> block,
 	    ResourceLocation texture, ResourceLocation renderType, boolean registerItem) {
 	return simpleBlockCustomRenderType(block.get(), texture, renderType, registerItem);
     }
 
-    public @Nullable ItemModelBuilder airBlock(DeferredHolder<Block, ? extends Block> block, String particleTexture,
+    public @Nullable ModelFile airBlock(DeferredHolder<Block, ? extends Block> block, String particleTexture,
 	    boolean registerItem) {
 	return airBlock(block.get(), particleTexture, registerItem);
     }
 
-    public @Nullable ItemModelBuilder airBlock(Block block, String particleTexture, boolean registerItem) {
-	BlockModelBuilder builder = models().getBuilder(name(block)).texture("particle", modLoc(particleTexture))
+    public @Nullable ModelFile airBlock(Block block, String particleTexture, boolean registerItem) {
+	ModelFile builder = models.getBuilder(name(block)).texture("particle", modLoc(particleTexture))
 		.renderType("cutout");
-	getVariantBuilder(block).partialState().setModels(new ConfiguredModel(builder));
+	simpleBlock(block, builder);
 	if (registerItem)
 	    return blockItem(block, builder);
 	return null;
     }
 
-    public @Nullable ItemModelBuilder bottomSlabBlock(DeferredHolder<Block, ? extends Block> block,
-	    ResourceLocation side, ResourceLocation bottom, ResourceLocation top, boolean registerItem) {
+    public @Nullable ModelFile bottomSlabBlock(DeferredHolder<Block, ? extends Block> block, ResourceLocation side,
+	    ResourceLocation bottom, ResourceLocation top, boolean registerItem) {
 	return bottomSlabBlock(block.get(), side, bottom, top, registerItem);
     }
 
-    public @Nullable ItemModelBuilder bottomSlabBlock(Block block, ResourceLocation side, ResourceLocation bottom,
+    public @Nullable ModelFile bottomSlabBlock(Block block, ResourceLocation side, ResourceLocation bottom,
 	    ResourceLocation top, boolean registerItem) {
-	BlockModelBuilder builder = models().slab(name(block), side, bottom, top);
-	getVariantBuilder(block).partialState().setModels(new ConfiguredModel(builder));
+	ModelFile builder = models.slab(name(block), side, bottom, top);
+	simpleBlock(block, builder);
 	if (registerItem)
 	    return blockItem(block, builder);
 	return null;
     }
 
-    public @Nullable ItemModelBuilder horrRotatedBlock(DeferredHolder<Block, ? extends Block> block,
-	    ModelFile modelFile, boolean registerItem) {
+    public @Nullable ModelFile horrRotatedBlock(DeferredHolder<Block, ? extends Block> block, ModelFile modelFile,
+	    boolean registerItem) {
 	return horrRotatedBlock(block, modelFile, 0, 0, registerItem);
     }
 
-    public @Nullable ItemModelBuilder horrRotatedBlock(DeferredHolder<Block, ? extends Block> block,
-	    ModelFile modelFile, int yRotationOffset, int xRotation, boolean registerItem) {
+    public @Nullable ModelFile horrRotatedBlock(DeferredHolder<Block, ? extends Block> block, ModelFile modelFile,
+	    int yRotationOffset, int xRotation, boolean registerItem) {
 	return horrRotatedBlock(block.get(), modelFile, yRotationOffset, xRotation, registerItem);
     }
 
-    public @Nullable ItemModelBuilder horrRotatedBlock(Block block, ModelFile file, boolean registerItem) {
+    public @Nullable ModelFile horrRotatedBlock(Block block, ModelFile file, boolean registerItem) {
 	return horrRotatedBlock(block, file, 0, 0, registerItem);
     }
 
-    public @Nullable ItemModelBuilder horrRotatedBlock(Block block, ModelFile file, int yRotationOffset, int xRotation,
+    public @Nullable ModelFile horrRotatedBlock(Block block, ModelFile file, int yRotationOffset, int xRotation,
 	    boolean registerItem) {
-	getVariantBuilder(block)//
-		.partialState().with(VoltaicBlockStates.FACING, Direction.NORTH).modelForState().modelFile(file)
-		.rotationY((270 + yRotationOffset) % 360).rotationX(xRotation).addModel()//
-		.partialState().with(VoltaicBlockStates.FACING, Direction.EAST).modelForState().modelFile(file)
-		.rotationY((0 + yRotationOffset) % 360).rotationX(xRotation).addModel()//
-		.partialState().with(VoltaicBlockStates.FACING, Direction.SOUTH).modelForState().modelFile(file)
-		.rotationY((90 + yRotationOffset) % 360).rotationX(xRotation).addModel()//
-		.partialState().with(VoltaicBlockStates.FACING, Direction.WEST).modelForState().modelFile(file)
-		.rotationY((180 + yRotationOffset) % 360).rotationX(xRotation).addModel();
+	models.blockstate(block)
+		.variant().with(VoltaicBlockStates.FACING, Direction.NORTH).model(file)
+		.rotationY((270 + yRotationOffset) % 360).rotationX(xRotation).end()
+		.variant().with(VoltaicBlockStates.FACING, Direction.EAST).model(file)
+		.rotationY((0 + yRotationOffset) % 360).rotationX(xRotation).end()
+		.variant().with(VoltaicBlockStates.FACING, Direction.SOUTH).model(file)
+		.rotationY((90 + yRotationOffset) % 360).rotationX(xRotation).end()
+		.variant().with(VoltaicBlockStates.FACING, Direction.WEST).model(file)
+		.rotationY((180 + yRotationOffset) % 360).rotationX(xRotation).end();
+
 	if (registerItem)
 	    return blockItem(block, file);
 	return null;
     }
 
-    public @Nullable ItemModelBuilder horrRotatedLitBlock(DeferredHolder<Block, ? extends Block> block, ModelFile off,
+    public @Nullable ModelFile horrRotatedLitBlock(DeferredHolder<Block, ? extends Block> block, ModelFile off,
 	    ModelFile on, boolean registerItem) {
 	return horrRotatedLitBlock(block, off, on, 0, 0, registerItem);
     }
 
-    public @Nullable ItemModelBuilder horrRotatedLitBlock(DeferredHolder<Block, ? extends Block> block, ModelFile off,
+    public @Nullable ModelFile horrRotatedLitBlock(DeferredHolder<Block, ? extends Block> block, ModelFile off,
 	    ModelFile on, int yRotationOffset, int xRotation, boolean registerItem) {
 	return horrRotatedLitBlock(block.get(), off, on, yRotationOffset, xRotation, registerItem);
     }
 
-    public @Nullable ItemModelBuilder horrRotatedLitBlock(Block block, ModelFile off, ModelFile on,
-	    boolean registerItem) {
+    public @Nullable ModelFile horrRotatedLitBlock(Block block, ModelFile off, ModelFile on, boolean registerItem) {
 	return horrRotatedLitBlock(block, off, on, 0, 0, registerItem);
     }
 
-    public @Nullable ItemModelBuilder horrRotatedLitBlock(Block block, ModelFile off, ModelFile on, int yRotationOffset,
+    public @Nullable ModelFile horrRotatedLitBlock(Block block, ModelFile off, ModelFile on, int yRotationOffset,
 	    int xRotation, boolean registerItem) {
-	getVariantBuilder(block)//
-		.partialState().with(VoltaicBlockStates.FACING, Direction.NORTH).with(VoltaicBlockStates.LIT, false)
-		.modelForState().modelFile(off).rotationY((270 + yRotationOffset) % 360).rotationX(xRotation).addModel()//
-		.partialState().with(VoltaicBlockStates.FACING, Direction.EAST).with(VoltaicBlockStates.LIT, false)
-		.modelForState().modelFile(off).rotationY((0 + yRotationOffset) % 360).rotationX(xRotation).addModel()//
-		.partialState().with(VoltaicBlockStates.FACING, Direction.SOUTH).with(VoltaicBlockStates.LIT, false)
-		.modelForState().modelFile(off).rotationY((90 + yRotationOffset) % 360).rotationX(xRotation).addModel()//
-		.partialState().with(VoltaicBlockStates.FACING, Direction.WEST).with(VoltaicBlockStates.LIT, false)
-		.modelForState().modelFile(off).rotationY((180 + yRotationOffset) % 360).rotationX(xRotation).addModel()//
-		.partialState().with(VoltaicBlockStates.FACING, Direction.NORTH).with(VoltaicBlockStates.LIT, true)
-		.modelForState().modelFile(on).rotationY((270 + yRotationOffset) % 360).rotationX(xRotation).addModel()//
-		.partialState().with(VoltaicBlockStates.FACING, Direction.EAST).with(VoltaicBlockStates.LIT, true)
-		.modelForState().modelFile(on).rotationY((0 + yRotationOffset) % 360).rotationX(xRotation).addModel()//
-		.partialState().with(VoltaicBlockStates.FACING, Direction.SOUTH).with(VoltaicBlockStates.LIT, true)
-		.modelForState().modelFile(on).rotationY((90 + yRotationOffset) % 360).rotationX(xRotation).addModel()//
-		.partialState().with(VoltaicBlockStates.FACING, Direction.WEST).with(VoltaicBlockStates.LIT, true)
-		.modelForState().modelFile(on).rotationY((180 + yRotationOffset) % 360).rotationX(xRotation).addModel();
+	for (Direction facing : new Direction[] { Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST }) {
+	    int base = switch (facing) {
+	    case NORTH -> 270;
+	    case EAST -> 0;
+	    case SOUTH -> 90;
+	    case WEST -> 180;
+	    default -> throw new IllegalArgumentException(facing.toString());
+	    };
+
+	    models.blockstate(block).variant().with(VoltaicBlockStates.FACING, facing)
+		    .with(VoltaicBlockStates.LIT, false).model(off)
+		    .rotationY((base + yRotationOffset) % 360).rotationX(xRotation).end();
+
+	    models.blockstate(block).variant().with(VoltaicBlockStates.FACING, facing)
+		    .with(VoltaicBlockStates.LIT, true).model(on)
+		    .rotationY((base + yRotationOffset) % 360).rotationX(xRotation).end();
+	}
+
 	if (registerItem)
 	    return blockItem(block, off);
 	return null;
-
     }
 
-    public @Nullable ItemModelBuilder redstoneToggleBlock(DeferredHolder<Block, ? extends Block> block, ModelFile off,
+    public @Nullable ModelFile redstoneToggleBlock(DeferredHolder<Block, ? extends Block> block, ModelFile off,
 	    ModelFile on, boolean registerItem) {
 	return redstoneToggleBlock(block.get(), off, on, registerItem);
     }
 
-    public @Nullable ItemModelBuilder redstoneToggleBlock(Block block, ModelFile off, ModelFile on,
-	    boolean registerItem) {
-	getVariantBuilder(block).partialState().with(VoltaicBlockStates.LIT, false).modelForState().modelFile(off)
-		.addModel().partialState().with(VoltaicBlockStates.LIT, true).modelForState().modelFile(on).addModel();
+    public @Nullable ModelFile redstoneToggleBlock(Block block, ModelFile off, ModelFile on, boolean registerItem) {
+	models.blockstate(block)
+		.variant().with(VoltaicBlockStates.LIT, false).model(off).end()
+		.variant().with(VoltaicBlockStates.LIT, true).model(on).end();
+
 	if (registerItem)
 	    return blockItem(block, off);
 	return null;
-
     }
 
-    /*
-     * private void omniDirBlock(DeferredHolder<Block, Block> block, ModelFile
-     * model, boolean registerItem) {
-     * getVariantBuilder(block.get()).partialState().with(ElectrodynamicsBlockStates
-     * .FACING, Direction.NORTH) .with(OverdriveBlockStates.VERTICAL_FACING,
-     * VerticalFacing.NONE).modelForState().modelFile(model)
-     * .rotationY(0).addModel().partialState().with(ElectrodynamicsBlockStates.
-     * FACING, Direction.EAST) .with(OverdriveBlockStates.VERTICAL_FACING,
-     * VerticalFacing.NONE).modelForState().modelFile(model)
-     * .rotationY(90).addModel().partialState().with(ElectrodynamicsBlockStates.
-     * FACING, Direction.SOUTH) .with(OverdriveBlockStates.VERTICAL_FACING,
-     * VerticalFacing.NONE).modelForState().modelFile(model)
-     * .rotationY(180).addModel().partialState().with(ElectrodynamicsBlockStates.
-     * FACING, Direction.WEST) .with(OverdriveBlockStates.VERTICAL_FACING,
-     * VerticalFacing.NONE).modelForState().modelFile(model)
-     * .rotationY(270).addModel().partialState().with(ElectrodynamicsBlockStates.
-     * FACING, Direction.NORTH) .with(OverdriveBlockStates.VERTICAL_FACING,
-     * VerticalFacing.UP).modelForState().modelFile(model)
-     * .rotationY(0).rotationX(270).addModel().partialState().with(
-     * ElectrodynamicsBlockStates.FACING, Direction.EAST)
-     * .with(OverdriveBlockStates.VERTICAL_FACING,
-     * VerticalFacing.UP).modelForState().modelFile(model)
-     * .rotationY(90).rotationX(270).addModel().partialState().with(
-     * ElectrodynamicsBlockStates.FACING, Direction.SOUTH)
-     * .with(OverdriveBlockStates.VERTICAL_FACING,
-     * VerticalFacing.UP).modelForState().modelFile(model)
-     * .rotationY(180).rotationX(270).addModel().partialState().with(
-     * ElectrodynamicsBlockStates.FACING, Direction.WEST)
-     * .with(OverdriveBlockStates.VERTICAL_FACING,
-     * VerticalFacing.UP).modelForState().modelFile(model)
-     * .rotationY(270).rotationX(270).addModel().partialState()
-     * .with(ElectrodynamicsBlockStates.FACING, Direction.NORTH)
-     * .with(OverdriveBlockStates.VERTICAL_FACING,
-     * VerticalFacing.DOWN).modelForState().modelFile(model)
-     * .rotationY(0).rotationX(90).addModel().partialState().with(
-     * ElectrodynamicsBlockStates.FACING, Direction.EAST)
-     * .with(OverdriveBlockStates.VERTICAL_FACING,
-     * VerticalFacing.DOWN).modelForState().modelFile(model)
-     * .rotationY(90).rotationX(90).addModel().partialState().with(
-     * ElectrodynamicsBlockStates.FACING, Direction.SOUTH)
-     * .with(OverdriveBlockStates.VERTICAL_FACING,
-     * VerticalFacing.DOWN).modelForState().modelFile(model)
-     * .rotationY(180).rotationX(90).addModel().partialState().with(
-     * ElectrodynamicsBlockStates.FACING, Direction.WEST)
-     * .with(OverdriveBlockStates.VERTICAL_FACING,
-     * VerticalFacing.DOWN).modelForState().modelFile(model)
-     * .rotationY(270).rotationX(90).addModel(); if (registerItem)
-     * simpleBlockItem(block.get(), model); }
+    /**
+     * A cable/wire block, rendered through {@link WireModelBuilder}.
      *
+     * <p>
+     * The bare {@code minecraft:cube} parent is resolved to the real
+     * {@code minecraft:block/cube} by {@code getExistingFile}, exactly as 1.21.1's
+     * {@code extendWithFolder} did, so no special casing is needed here.
      */
     public void wire(Block block, ModelFile none, ModelFile side, boolean registerItem) {
-	ModelFile model = models().withExistingParent(name(block), Voltaic.vanillarl("cube"))
-		.customLoader(WireModelBuilder::begin).models(none, side, side).end()
-		.renderType(Voltaic.vanillarl("cutout"));
+	ModelFile model = models.withExistingParent(name(block), Voltaic.vanillarl("cube"));
+	WireModelBuilder.apply(model, none, side, side);
+	model.renderType(Voltaic.vanillarl("cutout"));
 
-	getVariantBuilder(block).partialState().addModels(new ConfiguredModel(model));
+	simpleBlock(block, model);
 
 	if (registerItem) {
 	    simpleBlockItem(block, none);
 	}
-
     }
 
     public void slaveNode(Block block, String particleTexture) {
-	BlockModelBuilder builder = models().getBuilder(name(block)).customLoader(SlaveNodeModelBuilder::begin)
-		.model(existingBlock(VoltaicBlocks.BLOCK_MULTISUBNODE.get())).end()
-		.texture("particle", modLoc(particleTexture)).renderType("cutout");
-	getVariantBuilder(block).partialState().setModels(new ConfiguredModel(builder));
+	ModelFile builder = models.getBuilder(name(block));
+	SlaveNodeModelBuilder.apply(builder, existingBlock(VoltaicBlocks.BLOCK_MULTISUBNODE.get()));
+	builder.texture("particle", modLoc(particleTexture)).renderType("cutout");
+	simpleBlock(block, builder);
     }
 
-    public @Nullable ItemModelBuilder snowyBlock(Block block, ModelFile noSnow, ModelFile withSnow,
-	    boolean registerItem) {
-	getVariantBuilder(block).partialState().with(SnowyDirtBlock.SNOWY, false).modelForState().modelFile(noSnow)
-		.addModel().partialState().with(SnowyDirtBlock.SNOWY, true).modelForState().modelFile(withSnow)
-		.rotationY(0).addModel();
+    public @Nullable ModelFile snowyBlock(Block block, ModelFile noSnow, ModelFile withSnow, boolean registerItem) {
+	models.blockstate(block)
+		.variant().with(SnowyDirtBlock.SNOWY, false).model(noSnow).end()
+		.variant().with(SnowyDirtBlock.SNOWY, true).model(withSnow).rotationY(0).end();
 
 	if (registerItem)
 	    return blockItem(block, noSnow);
@@ -272,98 +248,99 @@ public abstract class BaseBlockstateProvider extends BlockStateProvider {
     }
 
     // gotta love dealing with mojank
-    public @Nullable ItemModelBuilder pressurePlateBlock(PressurePlateBlock block, ResourceLocation texture,
+    public @Nullable ModelFile pressurePlateBlock(PressurePlateBlock block, ResourceLocation texture,
 	    @Nullable ResourceLocation renderType, boolean registerItem) {
-	ModelFile pressurePlate = models().pressurePlate(name(block), texture);
-	ModelFile pressurePlateDown = models().pressurePlateDown(name(block) + "_down", texture);
+	ModelFile pressurePlate = models.pressurePlate(name(block), texture);
+	ModelFile pressurePlateDown = models.pressurePlateDown(name(block) + "_down", texture);
 	if (renderType != null) {
-	    pressurePlate = models().pressurePlate(name(block), texture).renderType(renderType);
-	    pressurePlateDown = models().pressurePlateDown(name(block) + "_down", texture).renderType(renderType);
+	    pressurePlate = models.pressurePlate(name(block), texture).renderType(renderType);
+	    pressurePlateDown = models.pressurePlateDown(name(block) + "_down", texture).renderType(renderType);
 	}
 	return pressurePlateBlock(block, pressurePlate, pressurePlateDown, renderType, registerItem);
     }
 
-    public @Nullable ItemModelBuilder pressurePlateBlock(PressurePlateBlock block, ModelFile pressurePlate,
+    public @Nullable ModelFile pressurePlateBlock(PressurePlateBlock block, ModelFile pressurePlate,
 	    ModelFile pressurePlateDown, @Nullable ResourceLocation renderType, boolean registerItem) {
-	getVariantBuilder(block).partialState().with(PressurePlateBlock.POWERED, true)
-		.addModels(new ConfiguredModel(pressurePlateDown)).partialState()
-		.with(PressurePlateBlock.POWERED, false).addModels(new ConfiguredModel(pressurePlate));
+	models.blockstate(block)
+		.variant().with(PressurePlateBlock.POWERED, true).model(pressurePlateDown).end()
+		.variant().with(PressurePlateBlock.POWERED, false).model(pressurePlate).end();
+
 	if (registerItem)
 	    return blockItem(block, pressurePlate);
 	return null;
     }
 
-    public @Nullable ItemModelBuilder simpleColumnBlock(Block block, ResourceLocation side, ResourceLocation top,
+    public @Nullable ModelFile simpleColumnBlock(Block block, ResourceLocation side, ResourceLocation top,
 	    boolean registerItem) {
-	BlockModelBuilder builder = models().cubeColumn(name(block), side, top);
-	getVariantBuilder(block).partialState().setModels(new ConfiguredModel(builder));
+	ModelFile builder = models.cubeColumn(name(block), side, top);
+	simpleBlock(block, builder);
 	if (registerItem)
 	    return blockItem(block, builder);
 	return null;
     }
 
-    public @Nullable ItemModelBuilder crossBlock(DeferredHolder<Block, ? extends Block> block, ResourceLocation texture,
+    public @Nullable ModelFile crossBlock(DeferredHolder<Block, ? extends Block> block, ResourceLocation texture,
 	    @Nullable ResourceLocation renderType, boolean registerItem) {
 	return crossBlock(block.get(), texture, renderType, registerItem);
     }
 
-    public @Nullable ItemModelBuilder crossBlock(Block block, ResourceLocation texture,
+    public @Nullable ModelFile crossBlock(Block block, ResourceLocation texture,
 	    @Nullable ResourceLocation renderType, boolean registerItem) {
 	ModelFile cross;
 	if (renderType == null) {
-	    cross = models().cross(name(block), texture);
+	    cross = models.cross(name(block), texture);
 	} else {
-	    cross = models().cross(name(block), texture).renderType(renderType);
+	    cross = models.cross(name(block), texture).renderType(renderType);
 	}
-	getVariantBuilder(block).partialState().setModels(new ConfiguredModel(cross));
+	simpleBlock(block, cross);
 	if (registerItem)
 	    return blockItem(block, cross);
 	return null;
     }
 
-    public BlockModelBuilder getObjModel(String name, String modelLoc) {
-	return models().withExistingParent("block/" + name, "cube").customLoader(ObjModelBuilder::begin).flipV(true)
-		.modelLocation(modLoc("models/" + modelLoc + ".obj")).end();
+    /**
+     * An OBJ model, rendered through NeoForge's {@code neoforge:obj} loader.
+     *
+     * <p>
+     * As with {@link #wire}, the bare {@code cube} parent resolves to
+     * {@code minecraft:block/cube} through {@code getExistingFile}.
+     */
+    public ModelFile getObjModel(String name, String modelLoc) {
+	return models.withExistingParent("block/" + name, "cube")
+		.loader(Voltaic.forgerl("obj"), false)
+		.property("model", modLoc("models/" + modelLoc + ".obj").toString())
+		.property("flip_v", true);
     }
 
-    public BlockModelBuilder blockTopBottom(DeferredHolder<Block, ? extends Block> block, String top, String bottom,
+    public ModelFile blockTopBottom(DeferredHolder<Block, ? extends Block> block, String top, String bottom,
 	    String side) {
-	return models().cubeBottomTop(BuiltInRegistries.BLOCK.getKey(block.get()).getPath(),
+	return models.cubeBottomTop(BuiltInRegistries.BLOCK.getKey(block.get()).getPath(),
 		ResourceLocation.fromNamespaceAndPath(modID, side),
 		ResourceLocation.fromNamespaceAndPath(modID, bottom),
 		ResourceLocation.fromNamespaceAndPath(modID, top));
     }
 
-    public ItemModelBuilder blockItem(Block block, ModelFile model) {
-	return itemModels().getBuilder(key(block).getPath()).parent(model);
+    public ModelFile blockItem(Block block, ModelFile model) {
+	return itemForBlock(block, model);
     }
 
-    public ResourceLocation key(Block block) {
-	return BuiltInRegistries.BLOCK.getKey(block);
+    public ModelFile simpleBlockItem(Block block, ModelFile model) {
+	return itemForBlock(block, model);
     }
 
-    public String name(Block block) {
-	return key(block).getPath();
+    public ModelFile existingBlock(DeferredHolder<Block, ? extends Block> block) {
+	return existingBlock(block.get());
     }
 
-    public ExistingModelFile existingBlock(DeferredHolder<Block, ? extends Block> block) {
-	return existingBlock(block.getId());
-    }
-
-    public ExistingModelFile existingBlock(Block block) {
+    public ModelFile existingBlock(Block block) {
 	return existingBlock(BuiltInRegistries.BLOCK.getKey(block));
     }
 
-    public ExistingModelFile existingBlock(ResourceLocation loc) {
-	return models().getExistingFile(loc);
-    }
-
-    public ResourceLocation blockLoc(String texture) {
-	return modLoc("block/" + texture);
+    public ModelFile existingBlock(ResourceLocation loc) {
+	return models.getExistingFile(ModelWriter.BLOCK_FOLDER, loc);
     }
 
     public ResourceLocation modelLoc(String texture) {
 	return modLoc("model/" + texture);
     }
-
 }

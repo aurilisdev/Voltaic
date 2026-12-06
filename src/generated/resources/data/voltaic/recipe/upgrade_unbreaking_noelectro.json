@@ -12,21 +12,15 @@
   "category": "misc",
   "key": {
     "B": {
-      "type": "voltaic:enchantmentingredient",
+      "neoforge:ingredient_type": "voltaic:enchantmentingredient",
       "enchantments": [
         "c:unbreaking"
       ],
-      "ingredient": {
-        "item": "minecraft:enchanted_book"
-      },
+      "ingredient": "minecraft:enchanted_book",
       "isStrict": false
     },
-    "C": {
-      "tag": "c:gems/diamond"
-    },
-    "P": {
-      "tag": "c:ingots/iron"
-    }
+    "C": "#c:gems/diamond",
+    "P": "#c:ingots/iron"
   },
   "pattern": [
     "PCP",

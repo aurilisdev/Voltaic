@@ -11,21 +11,11 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "B": {
-      "item": "voltaic:upgradebasicspeed"
-    },
-    "C": {
-      "tag": "c:gems/diamond"
-    },
-    "G": {
-      "item": "minecraft:chain"
-    },
-    "P": {
-      "tag": "c:ingots/iron"
-    },
-    "W": {
-      "tag": "c:ingots/copper"
-    }
+    "B": "voltaic:upgradebasicspeed",
+    "C": "#c:gems/diamond",
+    "G": "minecraft:chain",
+    "P": "#c:ingots/iron",
+    "W": "#c:ingots/copper"
   },
   "pattern": [
     "PGP",

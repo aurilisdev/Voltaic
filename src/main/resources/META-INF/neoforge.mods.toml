@@ -27,9 +27,11 @@ description='''${mod_description}'''
 [[accessTransformers]]
 file="META-INF/accesstransformer.cfg"
 
-[[dependencies.${mod_id}]]
-modId="mekanism"
-type="optional"
-versionRange="[10.7,11)"
-ordering="NONE"
-side="BOTH"
+# PARKED: Mekanism - optional dependency removed for 1.21.4 migration.
+# Will be restored when Mekanism ports to 1.21.4+.
+# [[dependencies.${mod_id}]]
+# modId="mekanism"
+# type="optional"
+# versionRange="[10.7,11)"
+# ordering="NONE"
+# side="BOTH"

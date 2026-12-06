@@ -21,7 +21,6 @@ public abstract class AbstractMaterialRecipe extends VoltaicRecipe {
 	return getItemRecipeOutput();
     }
 
-    @Override
     public ItemStack getResultItem(HolderLookup.Provider pRegistries) {
 	return getItemRecipeOutput();
     }

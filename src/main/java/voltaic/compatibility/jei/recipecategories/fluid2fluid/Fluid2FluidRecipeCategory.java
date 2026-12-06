@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.Locale;
 
 import mezz.jei.api.helpers.IGuiHelper;
-import mezz.jei.api.recipe.RecipeType;
+import mezz.jei.api.recipe.types.IRecipeType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
@@ -24,7 +24,7 @@ import voltaic.compatibility.jei.utils.gui.types.BackgroundObject;
 public abstract class Fluid2FluidRecipeCategory<T extends VoltaicRecipe> extends AbstractRecipeCategory<T> {
 
     public Fluid2FluidRecipeCategory(IGuiHelper guiHelper, Component title, ItemStack inputMachine,
-	    BackgroundObject wrapper, RecipeType<T> recipeType, int animationTime) {
+	    BackgroundObject wrapper, IRecipeType<T> recipeType, int animationTime) {
 	super(guiHelper, title, inputMachine, wrapper, recipeType, animationTime);
     }
 

@@ -12,9 +12,13 @@ import com.mojang.datafixers.util.Pair;
 import net.minecraft.core.NonNullList;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.PlacementInfo;
 import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.RecipeBookCategories;
+import net.minecraft.world.item.crafting.RecipeBookCategory;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeInput;
+import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.fluids.FluidStack;
@@ -67,7 +71,6 @@ public abstract class VoltaicRecipe implements Recipe<VoltaicRecipe>, RecipeInpu
 	return false;
     }
 
-    @Override
     public boolean canCraftInDimensions(int width, int height) {
 	return false;
     }
@@ -77,7 +80,23 @@ public abstract class VoltaicRecipe implements Recipe<VoltaicRecipe>, RecipeInpu
 	return true;
     }
 
+    /**
+     * Machine recipes are not placeable in the vanilla crafting grid.
+     */
     @Override
+    public PlacementInfo placementInfo() {
+	return PlacementInfo.NOT_PLACEABLE;
+    }
+
+    /**
+     * 1.21.4 added this as an abstract member. These recipes never appear in the
+     * recipe book, so the misc category is used as an inert label.
+     */
+    @Override
+    public RecipeBookCategory recipeBookCategory() {
+	return RecipeBookCategories.CRAFTING_MISC;
+    }
+
     public String getGroup() {
 	return group;
     }
@@ -180,8 +199,15 @@ public abstract class VoltaicRecipe implements Recipe<VoltaicRecipe>, RecipeInpu
 
     public static List<RecipeHolder<VoltaicRecipe>> findRecipesbyType(RecipeType<? extends VoltaicRecipe> typeIn,
 	    @Nullable Level level) {
-	return level != null ? level.getRecipeManager().getAllRecipesFor((RecipeType<VoltaicRecipe>) typeIn)
-		: Collections.emptyList();
+	if (level == null || !(level.recipeAccess() instanceof RecipeManager recipeManager))
+	    return Collections.emptyList();
+	List<RecipeHolder<VoltaicRecipe>> recipes = new ArrayList<>();
+	for (RecipeHolder<?> holder : recipeManager.getRecipes()) {
+	    RecipeType<?> holderType = holder.value().getType();
+	    if (holderType == typeIn)
+		recipes.add((RecipeHolder<VoltaicRecipe>) holder);
+	}
+	return recipes;
     }
 
     @Nullable
@@ -279,7 +305,6 @@ public abstract class VoltaicRecipe implements Recipe<VoltaicRecipe>, RecipeInpu
 	return 0;
     }
 
-    @Override
     public NonNullList<Ingredient> getIngredients() {
 	return NonNullList.create();
     }

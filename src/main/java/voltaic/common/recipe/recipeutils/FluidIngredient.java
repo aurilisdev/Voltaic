@@ -13,11 +13,13 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
+import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.material.Fluid;
 import net.neoforged.neoforge.common.crafting.ICustomIngredient;
@@ -165,7 +167,7 @@ public class FluidIngredient implements Predicate<FluidStack>, ICustomIngredient
     }
 
     @Override
-    public Stream<ItemStack> getItems() {
+    public Stream<Holder<Item>> items() {
 	return Stream.empty();
     }
 
@@ -193,7 +195,7 @@ public class FluidIngredient implements Predicate<FluidStack>, ICustomIngredient
 
     public List<FluidStack> getMatchingFluids() {
 	if (tag != null)
-	    return BuiltInRegistries.FLUID.getTag(tag)
+	    return BuiltInRegistries.FLUID.get(tag)
 		    .map(holders -> holders.stream().map(holder -> new FluidStack(holder, amount)).toList())
 		    .orElse(List.of());
 

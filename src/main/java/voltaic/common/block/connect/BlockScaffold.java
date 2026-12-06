@@ -16,7 +16,7 @@ public class BlockScaffold extends Block {
     }
 
     @Override
-    public boolean propagatesSkylightDown(BlockState pState, BlockGetter pLevel, BlockPos pPos) {
+    public boolean propagatesSkylightDown(BlockState pState) {
 	return true;
     }
 

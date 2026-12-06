@@ -8,6 +8,9 @@ import com.mojang.serialization.MapCodec;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -33,16 +36,26 @@ public class GenericMachineBlock extends GenericEntityBlockWaterloggable {
 
     public static HashMap<BlockPos, LivingEntity> IPLAYERSTORABLE_MAP = new HashMap<>();
 
-    public GenericMachineBlock(BlockEntitySupplier<BlockEntity> blockEntitySupplier, VoxelShapeProvider provider) {
+    /**
+     * 1.21.4 resolves the loot table and the description id lazily through
+     * {@code Properties.effectiveDrops()} and
+     * {@code Properties.effectiveDescriptionId()}, and both require
+     * {@code Properties.id} to be set before the block is constructed. The
+     * properties are built here rather than supplied by the subclass, so the
+     * registration location has to be passed in.
+     */
+    public GenericMachineBlock(BlockEntitySupplier<BlockEntity> blockEntitySupplier, VoxelShapeProvider provider,
+	    ResourceLocation id) {
 	super(Properties.ofFullCopy(Blocks.IRON_BLOCK).strength(3.5F).sound(SoundType.METAL).noOcclusion()
-		.requiresCorrectToolForDrops());
+		.requiresCorrectToolForDrops().setId(ResourceKey.create(Registries.BLOCK, id)));
 	registerDefaultState(stateDefinition.any().setValue(VoltaicBlockStates.FACING, Direction.NORTH));
 	this.blockEntitySupplier = blockEntitySupplier;
 	shapeProvider = provider;
     }
 
-    public GenericMachineBlock(BlockEntitySupplier<BlockEntity> blockEntitySupplier, boolean temp) {
-	this(blockEntitySupplier, VoxelShapeProvider.DEFAULT);
+    public GenericMachineBlock(BlockEntitySupplier<BlockEntity> blockEntitySupplier, boolean temp,
+	    ResourceLocation id) {
+	this(blockEntitySupplier, VoxelShapeProvider.DEFAULT, id);
     }
 
     @Override

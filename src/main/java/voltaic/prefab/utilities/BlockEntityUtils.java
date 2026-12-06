@@ -45,8 +45,8 @@ public class BlockEntityUtils {
     }
 
     public static @Nullable Direction directionFromPos(BlockPos thisPos, BlockPos otherPos) {
-	return Direction.fromDelta(otherPos.getX() - thisPos.getX(), otherPos.getY() - thisPos.getY(),
-		otherPos.getZ() - thisPos.getZ());
+	return Direction.getNearest(otherPos.getX() - thisPos.getX(), otherPos.getY() - thisPos.getY(),
+		otherPos.getZ() - thisPos.getZ(), null);
     }
 
     public static enum MachineDirection {

@@ -5,7 +5,9 @@ import java.util.List;
 
 import com.mojang.datafixers.util.Pair;
 
+import net.minecraft.core.HolderLookup;
 import net.minecraft.tags.TagKey;
+import voltaic.datagen.utils.server.recipe.VoltaicRecipeIngredients;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -24,8 +26,8 @@ public class Item2FluidBuilder<T extends Item2FluidRecipe> extends BaseRecipeBui
     private final List<Pair<TagKey<Item>, Integer>> tagItemIngredients = new ArrayList<>();
 
     public Item2FluidBuilder(Item2FluidRecipe.Factory<T> factory, FluidStack output, RecipeCategory category,
-	    String parent, String name, String group, double experience, int processTime, double usagePerTick) {
-	super(category, parent, name, group, experience, processTime, usagePerTick);
+	    String parent, String name, String group, double experience, int processTime, double usagePerTick, HolderLookup.Provider registries) {
+	super(category, parent, name, group, experience, processTime, usagePerTick, registries);
 	this.factory = factory;
 	this.output = output;
     }
@@ -39,10 +41,10 @@ public class Item2FluidBuilder<T extends Item2FluidRecipe> extends BaseRecipeBui
     public T makeRecipe() {
 	List<CountableIngredient> itemIngs = new ArrayList<>();
 	for (ItemStack item : itemIngredients) {
-	    itemIngs.add(new CountableIngredient(Ingredient.of(item), item.getCount()));
+	    itemIngs.add(new CountableIngredient(VoltaicRecipeIngredients.ofStack(item), item.getCount()));
 	}
 	for (Pair<TagKey<Item>, Integer> pair : tagItemIngredients) {
-	    itemIngs.add(new CountableIngredient(Ingredient.of(pair.getFirst()), pair.getSecond()));
+	    itemIngs.add(new CountableIngredient(VoltaicRecipeIngredients.ofTag(pair.getFirst(), registries), pair.getSecond()));
 	}
 	return factory.create(group, itemIngs, output, experience, processTime, usagePerTick, itemBiproducts,
 		fluidBiproducts, gasBiproducts);

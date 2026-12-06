@@ -2,6 +2,7 @@ package voltaic.prefab.utilities;
 
 import javax.annotation.Nullable;
 
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.Item;
@@ -29,7 +30,8 @@ public class ItemUtils {
      */
     @Nullable
     public static Ingredient getIngredientFromTag(String location, String tag) {
-	return Ingredient.of(ItemTags.create(ResourceLocation.fromNamespaceAndPath(location, tag)));
+	return BuiltInRegistries.ITEM.get(ItemTags.create(ResourceLocation.fromNamespaceAndPath(location, tag)))
+		.map(set -> Ingredient.of(set)).orElse(null);
     }
 
     public static Item fromBlock(Block block) {
@@ -37,11 +39,7 @@ public class ItemUtils {
     }
 
     public static boolean isIngredientMember(Ingredient ing, Item item) {
-	for (ItemStack stack : ing.getItems()) {
-	    if (testItems(item, stack.getItem()))
-		return true;
-	}
-	return false;
+	return ing.items().anyMatch(holder -> testItems(item, holder.value()));
     }
 
 }

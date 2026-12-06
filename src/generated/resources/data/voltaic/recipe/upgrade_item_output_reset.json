@@ -11,9 +11,7 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    {
-      "item": "voltaic:upgradeitemoutput"
-    }
+    "voltaic:upgradeitemoutput"
   ],
   "result": {
     "count": 1,

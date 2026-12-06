@@ -6,7 +6,6 @@ import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.resources.FileToIdConverter;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
@@ -14,9 +13,9 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.AddClientReloadListenersEvent;
 import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.event.ModelEvent.RegisterAdditional;
-import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
 import net.neoforged.neoforge.client.event.TextureAtlasStitchedEvent;
@@ -66,8 +65,8 @@ public class VoltaicClientRegister {
 
 	ResourceManager manager = Minecraft.getInstance().getResourceManager();
 	FileToIdConverter converter = FileToIdConverter.json("models/" + MULTIBLOCK_API_MODEL_FOLDER);
-	converter.listMatchingResources(manager).forEach((location, resource) -> event.register(ModelResourceLocation
-		.standalone(converter.fileToId(location).withPrefix(MULTIBLOCK_API_MODEL_FOLDER + "/"))));
+	converter.listMatchingResources(manager).forEach((location, resource) -> event
+		.register(converter.fileToId(location).withPrefix(MULTIBLOCK_API_MODEL_FOLDER + "/")));
     }
 
     @SubscribeEvent
@@ -97,13 +96,14 @@ public class VoltaicClientRegister {
     }
 
     @SubscribeEvent
-    public static void registerClientReloadListeners(RegisterClientReloadListenersEvent event) {
-	event.registerReloadListener(AtlasHolderVoltaicCustom.initialize(Minecraft.getInstance().getTextureManager()));
-	event.registerReloadListener(new ReloadListenerResetGuidebook());
+    public static void registerClientReloadListeners(AddClientReloadListenersEvent event) {
+	event.addListener(Voltaic.rl("voltaic_atlas"),
+		AtlasHolderVoltaicCustom.initialize(Minecraft.getInstance().getTextureManager()));
+	event.addListener(Voltaic.rl("reset_guidebook"), new ReloadListenerResetGuidebook());
     }
 
     @SubscribeEvent
-    public static void registerGeometryLoaders(final ModelEvent.RegisterGeometryLoaders event) {
+    public static void registerLoaders(final ModelEvent.RegisterLoaders event) {
 	event.register(CableModelLoader.ID, CableModelLoader.INSTANCE);
 	event.register(SlaveNodeModelLoader.ID, SlaveNodeModelLoader.INSTANCE);
 	event.register(MultiblockModelLoader.ID, MultiblockModelLoader.INSTANCE);
