@@ -2,7 +2,7 @@ package voltaic.common.event;
 
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.AddReloadListenerEvent;
+import net.neoforged.neoforge.event.AddServerReloadListenersEvent;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
 import voltaic.Voltaic;
@@ -18,12 +18,12 @@ import voltaic.common.reloadlistener.RadioactiveItemRegister;
 public class ServerEventHandler {
 
     @SubscribeEvent
-    public static void addReloadListeners(AddReloadListenerEvent event) {
-	event.addListener(RadioactiveItemRegister.getInstance());
-	event.addListener(RadioactiveFluidRegister.getInstance());
-	event.addListener(RadioactiveGasRegister.getInstance());
-	event.addListener(RadiationShieldingRegister.getInstance());
-	event.addListener(RadioactiveBlockRegister.getInstance());
+    public static void addReloadListeners(AddServerReloadListenersEvent event) {
+	event.addListener(Voltaic.rl("radioactive_item_register"), RadioactiveItemRegister.getInstance());
+	event.addListener(Voltaic.rl("radioactive_fluid_register"), RadioactiveFluidRegister.getInstance());
+	event.addListener(Voltaic.rl("radioactive_gas_register"), RadioactiveGasRegister.getInstance());
+	event.addListener(Voltaic.rl("radiation_shielding_register"), RadiationShieldingRegister.getInstance());
+	event.addListener(Voltaic.rl("radioactive_block_register"), RadioactiveBlockRegister.getInstance());
     }
 
     @SubscribeEvent

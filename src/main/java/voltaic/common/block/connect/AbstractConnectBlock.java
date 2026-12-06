@@ -8,7 +8,7 @@ import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
@@ -164,10 +164,10 @@ public abstract class AbstractConnectBlock extends GenericEntityBlockWaterloggab
     }
 
     @Override
-    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
-	    Player player, InteractionHand hand, BlockHitResult hitResult) {
+    protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
+	    InteractionHand hand, BlockHitResult hitResult) {
 	if (stack.isEmpty())
-	    return ItemInteractionResult.FAIL;
+	    return InteractionResult.FAIL;
 
 	if (stack.getItem() instanceof BlockItem blockitem
 		&& level.getBlockEntity(pos) instanceof GenericConnectTile connect) {
@@ -188,7 +188,7 @@ public abstract class AbstractConnectBlock extends GenericEntityBlockWaterloggab
 				blockitem.getBlock().defaultBlockState().getSoundType().getPlaceSound(),
 				SoundSource.BLOCKS, 1.0F, 1.0F);
 		    }
-		    return ItemInteractionResult.CONSUME;
+		    return InteractionResult.CONSUME;
 		}
 
 	    } else if (!(blockitem.getBlock() instanceof AbstractConnectBlock)
@@ -205,7 +205,7 @@ public abstract class AbstractConnectBlock extends GenericEntityBlockWaterloggab
 				SoundSource.BLOCKS, 1.0F, 1.0F);
 			level.getChunkSource().getLightEngine().checkBlock(pos);
 		    }
-		    return ItemInteractionResult.CONSUME;
+		    return InteractionResult.CONSUME;
 		}
 		if (!connect.getCamoBlock().is(blockitem.getBlock())) {
 		    if (!level.isClientSide) {
@@ -223,7 +223,7 @@ public abstract class AbstractConnectBlock extends GenericEntityBlockWaterloggab
 				blockitem.getBlock().defaultBlockState().getSoundType().getPlaceSound(),
 				SoundSource.BLOCKS, 1.0F, 1.0F);
 		    }
-		    return ItemInteractionResult.CONSUME;
+		    return InteractionResult.CONSUME;
 
 		}
 	    }
@@ -247,17 +247,12 @@ public abstract class AbstractConnectBlock extends GenericEntityBlockWaterloggab
     }
 
     @Override
-    public boolean propagatesSkylightDown(BlockState state, BlockGetter level, BlockPos pos) {
-	if (!state.getValue(VoltaicBlockStates.HAS_SCAFFOLDING))
-	    return true;
-
-	if (level.getBlockEntity(pos) instanceof GenericConnectTile connect) {
-	    if (connect.isCamoAir())
-		return connect.getScaffoldBlock().propagatesSkylightDown(level, pos);
-	    return connect.getCamoBlock().propagatesSkylightDown(level, pos);
-	}
-
-	return true;
+    protected boolean propagatesSkylightDown(BlockState state) {
+	// 1.21.4 no longer passes the level/position to this hook, so the camo/scaffold
+	// block
+	// entities can no longer be inspected here. Fall back to the block-state
+	// property.
+	return !state.getValue(VoltaicBlockStates.HAS_SCAFFOLDING);
     }
 
     @Override

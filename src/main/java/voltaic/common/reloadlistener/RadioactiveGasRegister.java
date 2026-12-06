@@ -130,7 +130,7 @@ public class RadioactiveGasRegister extends SimplePreparableReloadListener<JsonO
 
 	    } else {
 
-		radioactiveGasMap.put(VoltaicGases.GAS_REGISTRY.get(ResourceLocation.parse(key)), value);
+		radioactiveGasMap.put(VoltaicGases.GAS_REGISTRY.getValue(ResourceLocation.parse(key)), value);
 
 	    }
 
@@ -141,7 +141,7 @@ public class RadioactiveGasRegister extends SimplePreparableReloadListener<JsonO
     public void generateTagValues() {
 
 	tags.forEach((tag, value) -> {
-	    VoltaicGases.GAS_REGISTRY.getTag(tag).get().forEach(fluid -> {
+	    VoltaicGases.GAS_REGISTRY.getOrThrow(tag).forEach(fluid -> {
 
 		radioactiveGasMap.put(fluid.value(), value);
 

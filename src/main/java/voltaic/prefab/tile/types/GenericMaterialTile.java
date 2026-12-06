@@ -4,7 +4,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -34,7 +34,7 @@ public class GenericMaterialTile extends GenericTile {
     }
 
     @Override
-    public ItemInteractionResult useWithItem(Level level, ItemStack used, Player player, InteractionHand hand,
+    public InteractionResult useWithItem(Level level, ItemStack used, Player player, InteractionHand hand,
 	    BlockHitResult hit) {
 	IFluidHandlerItem handlerFluidItem = used.getCapability(Capabilities.FluidHandler.ITEM);
 
@@ -61,7 +61,7 @@ public class GenericMaterialTile extends GenericTile {
 		    player.setItemInHand(hand, handlerFluidItem.getContainer());
 		}
 
-		return ItemInteractionResult.CONSUME;
+		return InteractionResult.CONSUME;
 	    }
 
 	    for (FluidTank tank : fluidHandler.getOutputTanks()) {
@@ -78,7 +78,7 @@ public class GenericMaterialTile extends GenericTile {
 		    player.setItemInHand(hand, handlerFluidItem.getContainer());
 		}
 
-		return ItemInteractionResult.CONSUME;
+		return InteractionResult.CONSUME;
 	    }
 	}
 
@@ -108,7 +108,7 @@ public class GenericMaterialTile extends GenericTile {
 		    player.setItemInHand(hand, handlerGasItem.getContainer());
 		}
 
-		return ItemInteractionResult.CONSUME;
+		return InteractionResult.CONSUME;
 	    }
 
 	    for (GasTank tank : gasHandler.getOutputTanks()) {
@@ -128,7 +128,7 @@ public class GenericMaterialTile extends GenericTile {
 		    player.setItemInHand(hand, handlerGasItem.getContainer());
 		}
 
-		return ItemInteractionResult.CONSUME;
+		return InteractionResult.CONSUME;
 	    }
 	}
 

@@ -16,7 +16,8 @@ import com.mojang.blaze3d.vertex.VertexFormat;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.client.renderer.CoreShaders;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
@@ -72,9 +73,9 @@ public class ScreenComponentGasGauge extends ScreenComponentGeneric {
 
 	GasGaugeTextures texture = GasGaugeTextures.LEVEL_DEFAULT;
 
-	graphics.blit(texture.getLocation(), guiWidth + xLocation, guiHeight + yLocation + 1, texture.textureU(),
-		texture.textureV(), texture.textureWidth(), texture.textureHeight(), texture.imageWidth(),
-		texture.imageHeight());
+	graphics.blit(RenderType.GUI_TEXTURED, texture.getLocation(), guiWidth + xLocation, guiHeight + yLocation + 1,
+		texture.textureU(), texture.textureV(), texture.textureWidth(), texture.textureHeight(),
+		texture.imageWidth(), texture.imageHeight());
 
     }
 
@@ -143,7 +144,7 @@ public class ScreenComponentGasGauge extends ScreenComponentGeneric {
 
 	minV = maxV - deltaV * progress;
 
-	RenderSystem.setShader(GameRenderer::getPositionTexShader);
+	RenderSystem.setShader(CoreShaders.POSITION_TEX);
 	BufferBuilder bufferbuilder = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS,
 		DefaultVertexFormat.POSITION_TEX);
 	bufferbuilder.addVertex(matrix, x1, y2, 0).setUv(minU, maxV).addVertex(matrix, x2, y2, 0).setUv(maxU, maxV)

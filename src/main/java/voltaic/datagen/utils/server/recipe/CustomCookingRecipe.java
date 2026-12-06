@@ -3,8 +3,11 @@ package voltaic.datagen.utils.server.recipe;
 import javax.annotation.Nullable;
 
 import net.minecraft.advancements.Criterion;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.data.recipes.RecipeBuilder;
 import net.minecraft.data.recipes.RecipeOutput;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
@@ -13,6 +16,7 @@ import net.minecraft.world.item.crafting.AbstractCookingRecipe;
 import net.minecraft.world.item.crafting.BlastingRecipe;
 import net.minecraft.world.item.crafting.CookingBookCategory;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.SmeltingRecipe;
 import net.minecraft.world.item.crafting.SmokingRecipe;
 import net.neoforged.neoforge.common.conditions.ICondition;
@@ -21,11 +25,14 @@ public abstract class CustomCookingRecipe<T extends CustomCookingRecipe<T, A>, A
 	implements RecipeBuilder {
 
     private final String group;
-    private final ResourceLocation id;
+    private final ResourceKey<Recipe<?>> id;
     private final CookingBookCategory category;
     private final Item result;
     private final float experience;
     private final int cookingTime;
+
+    /** MC 1.21.4: Ingredient.of(TagKey) is gone, tag inputs need a registry lookup. */
+    private final HolderLookup.Provider registries;
 
     private @Nullable Ingredient ingredient;
     private ICondition[] conditions = {};
@@ -37,13 +44,15 @@ public abstract class CustomCookingRecipe<T extends CustomCookingRecipe<T, A>, A
 	return ingredient;
     }
 
-    private CustomCookingRecipe(ResourceLocation id, String group, Item result, float experience, int cookingTime) {
-	this.id = id;
+    private CustomCookingRecipe(ResourceLocation id, String group, Item result, float experience, int cookingTime,
+	    HolderLookup.Provider registries) {
+	this.id = ResourceKey.create(Registries.RECIPE, id);
 	this.group = group;
 	category = CookingBookCategory.MISC;
 	this.result = result;
 	this.experience = experience;
 	this.cookingTime = cookingTime;
+	this.registries = registries;
     }
 
     @Override
@@ -62,10 +71,12 @@ public abstract class CustomCookingRecipe<T extends CustomCookingRecipe<T, A>, A
     }
 
     @Override
-    public void save(RecipeOutput output, ResourceLocation altName) {
-	if (conditions.length > 0)
-	    output.withConditions(conditions).accept(id, makeRecipe(), null);
-	output.accept(id, makeRecipe(), null);
+    public void save(RecipeOutput output, ResourceKey<Recipe<?>> key) {
+	// NOTE: the 1.21.1 version of this method called accept() unconditionally after the
+	// conditional one, which would have thrown "Duplicate recipe" whenever conditions were
+	// set. Collapsed into a single accept.
+	RecipeOutput target = conditions.length > 0 ? output.withConditions(conditions) : output;
+	target.accept(key, makeRecipe(), null);
     }
 
     @Override
@@ -83,11 +94,11 @@ public abstract class CustomCookingRecipe<T extends CustomCookingRecipe<T, A>, A
     }
 
     public T input(ItemStack item) {
-	return input(Ingredient.of(item));
+	return input(VoltaicRecipeIngredients.ofStack(item));
     }
 
     public T input(TagKey<Item> tag) {
-	return input(Ingredient.of(tag));
+	return input(VoltaicRecipeIngredients.ofTag(tag, registries));
     }
 
     public T input(Ingredient item) {
@@ -103,24 +114,25 @@ public abstract class CustomCookingRecipe<T extends CustomCookingRecipe<T, A>, A
     public abstract A makeRecipe();
 
     public static SmeltingBuilder smeltingRecipe(ResourceLocation id, String group, Item result, float experience,
-	    int smeltTime) {
-	return new SmeltingBuilder(id, group, result, experience, smeltTime);
+	    int smeltTime, HolderLookup.Provider registries) {
+	return new SmeltingBuilder(id, group, result, experience, smeltTime, registries);
     }
 
     public static SmokingBuilder smokingRecipe(ResourceLocation id, String group, Item result, float experience,
-	    int smeltTime) {
-	return new SmokingBuilder(id, group, result, experience, smeltTime);
+	    int smeltTime, HolderLookup.Provider registries) {
+	return new SmokingBuilder(id, group, result, experience, smeltTime, registries);
     }
 
     public static BlastingBuilder blastingRecipe(ResourceLocation id, String group, Item result, float experience,
-	    int smeltTime) {
-	return new BlastingBuilder(id, group, result, experience, smeltTime);
+	    int smeltTime, HolderLookup.Provider registries) {
+	return new BlastingBuilder(id, group, result, experience, smeltTime, registries);
     }
 
     public static class SmeltingBuilder extends CustomCookingRecipe<SmeltingBuilder, SmeltingRecipe> {
 
-	private SmeltingBuilder(ResourceLocation id, String group, Item result, float experience, int smeltTime) {
-	    super(id, group, result, experience, smeltTime);
+	private SmeltingBuilder(ResourceLocation id, String group, Item result, float experience, int smeltTime,
+		HolderLookup.Provider registries) {
+	    super(id, group, result, experience, smeltTime, registries);
 	}
 
 	@Override
@@ -133,8 +145,9 @@ public abstract class CustomCookingRecipe<T extends CustomCookingRecipe<T, A>, A
 
     public static class SmokingBuilder extends CustomCookingRecipe<SmokingBuilder, SmokingRecipe> {
 
-	private SmokingBuilder(ResourceLocation id, String group, Item result, float experience, int smeltTime) {
-	    super(id, group, result, experience, smeltTime);
+	private SmokingBuilder(ResourceLocation id, String group, Item result, float experience, int smeltTime,
+		HolderLookup.Provider registries) {
+	    super(id, group, result, experience, smeltTime, registries);
 	}
 
 	@Override
@@ -147,8 +160,9 @@ public abstract class CustomCookingRecipe<T extends CustomCookingRecipe<T, A>, A
 
     public static class BlastingBuilder extends CustomCookingRecipe<BlastingBuilder, BlastingRecipe> {
 
-	private BlastingBuilder(ResourceLocation id, String group, Item result, float experience, int smeltTime) {
-	    super(id, group, result, experience, smeltTime);
+	private BlastingBuilder(ResourceLocation id, String group, Item result, float experience, int smeltTime,
+		HolderLookup.Provider registries) {
+	    super(id, group, result, experience, smeltTime, registries);
 	}
 
 	@Override

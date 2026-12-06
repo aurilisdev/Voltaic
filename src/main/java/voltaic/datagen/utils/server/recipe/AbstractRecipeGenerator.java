@@ -1,5 +1,6 @@
 package voltaic.datagen.utils.server.recipe;
 
+import net.minecraft.core.HolderLookup;
 import net.minecraft.data.recipes.RecipeOutput;
 
 public abstract class AbstractRecipeGenerator {
@@ -7,6 +8,10 @@ public abstract class AbstractRecipeGenerator {
     public AbstractRecipeGenerator() {
     }
 
-    public abstract void addRecipes(RecipeOutput output);
+    /**
+     * MC 1.21.4: generators now also receive the registry lookup, because Ingredient
+     * can no longer be built straight from a TagKey - see BaseRecipeProvider.
+     */
+    public abstract void addRecipes(RecipeOutput output, HolderLookup.Provider registries);
 
 }

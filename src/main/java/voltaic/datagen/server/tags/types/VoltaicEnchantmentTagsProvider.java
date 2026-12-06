@@ -8,15 +8,13 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.tags.EnchantmentTagsProvider;
 import net.minecraft.world.item.enchantment.Enchantments;
-import net.neoforged.neoforge.common.data.ExistingFileHelper;
 import voltaic.Voltaic;
 import voltaic.common.tags.VoltaicTags;
 
 public class VoltaicEnchantmentTagsProvider extends EnchantmentTagsProvider {
 
-    public VoltaicEnchantmentTagsProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> registries,
-	    @Nullable ExistingFileHelper existingFileHelper) {
-	super(output, registries, Voltaic.ID, existingFileHelper);
+    public VoltaicEnchantmentTagsProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> registries) {
+	super(output, registries, Voltaic.ID);
     }
 
     @Override

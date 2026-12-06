@@ -6,10 +6,11 @@ import com.mojang.blaze3d.systems.RenderSystem;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
-import net.minecraft.world.inventory.InventoryMenu;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import voltaic.Voltaic;
@@ -39,7 +40,7 @@ public abstract class AbstractScreenComponentGauge extends ScreenComponentGeneri
 	int scale = getScaledLevel();
 
 	if (scale > 0) {
-	    ResourceLocation blocks = InventoryMenu.BLOCK_ATLAS;
+	    ResourceLocation blocks = TextureAtlas.LOCATION_BLOCKS;
 	    TextureAtlasSprite sprite = Minecraft.getInstance().getTextureAtlas(blocks).apply(texture);
 	    RenderingUtils.bindTexture(sprite.atlasLocation());
 	    applyColor();
@@ -52,14 +53,14 @@ public abstract class AbstractScreenComponentGauge extends ScreenComponentGeneri
 		    int drawY = guiHeight + yLocation - 1 + super.texture.textureHeight()
 			    - Math.min(scale - j, super.texture.textureHeight());
 
-		    graphics.blit(drawX, drawY, 0, drawWidth, drawHeight, sprite);
+		    graphics.blitSprite(RenderType.GUI_TEXTURED, sprite, drawX, drawY, drawWidth, drawHeight);
 
 		}
 	    }
 	    RenderSystem.setShaderColor(1, 1, 1, 1);
 	}
 
-	graphics.blit(super.texture.getLocation(), guiWidth + xLocation, guiHeight + yLocation,
+	graphics.blit(RenderType.GUI_TEXTURED, super.texture.getLocation(), guiWidth + xLocation, guiHeight + yLocation,
 		GaugeTextures.LEVEL_DEFAULT.textureU(), 0, GaugeTextures.LEVEL_DEFAULT.textureWidth(),
 		GaugeTextures.LEVEL_DEFAULT.textureHeight(), GaugeTextures.LEVEL_DEFAULT.imageWidth(),
 		GaugeTextures.LEVEL_DEFAULT.imageHeight());

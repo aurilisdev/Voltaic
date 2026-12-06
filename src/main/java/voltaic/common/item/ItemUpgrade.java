@@ -9,10 +9,13 @@ import org.apache.commons.lang3.StringUtils;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -31,8 +34,17 @@ public class ItemUpgrade extends ItemVoltaic {
 
     private static final DecimalFormat FORMATTER = new DecimalFormat("0.00");
 
-    public ItemUpgrade(Properties properties, SubtypeItemUpgrade subtype, Holder<CreativeModeTab> creativeTab) {
-	super(properties.stacksTo(subtype.maxSize), creativeTab);
+    /**
+     * 1.21.4 derives the item's description id and default model lazily through
+     * {@code Properties.effectiveDescriptionId()} and
+     * {@code Properties.effectiveModel()}, and both require {@code Properties.id}
+     * to be set before the item is constructed. NeoForge only injects it in
+     * {@code DeferredRegister.Items#registerItem}, so the key is taken from the
+     * registration location instead.
+     */
+    public ItemUpgrade(Properties properties, SubtypeItemUpgrade subtype, Holder<CreativeModeTab> creativeTab,
+	    ResourceLocation id) {
+	super(properties.setId(ResourceKey.create(Registries.ITEM, id)).stacksTo(subtype.maxSize), creativeTab);
 	this.subtype = subtype;
     }
 
@@ -104,14 +116,14 @@ public class ItemUpgrade extends ItemVoltaic {
     }
 
     @Override
-    public InteractionResultHolder<ItemStack> use(Level world, Player player, InteractionHand hand) {
+    public InteractionResult use(Level world, Player player, InteractionHand hand) {
 	if (!world.isClientSide) {
 	    ItemStack handStack = player.getItemInHand(hand);
 	    SubtypeItemUpgrade localSubtype = ((ItemUpgrade) handStack.getItem()).subtype;
 	    if (localSubtype == SubtypeItemUpgrade.iteminput || localSubtype == SubtypeItemUpgrade.itemoutput) {
 		if (player.isShiftKeyDown()) {
 		    Vec3 look = player.getLookAngle();
-		    Direction lookingDir = Direction.getNearest(look.x, look.y, look.z);
+		    Direction lookingDir = Direction.getApproximateNearest(look);
 		    List<Direction> dirs = new ArrayList<>(NBTUtils.readDirectionList(handStack));
 		    if (!dirs.contains(lookingDir)) {
 			dirs.add(lookingDir);
@@ -122,7 +134,7 @@ public class ItemUpgrade extends ItemVoltaic {
 		    handStack.set(VoltaicDataComponentTypes.SMART,
 			    !handStack.getOrDefault(VoltaicDataComponentTypes.SMART, false));
 		}
-		return InteractionResultHolder.pass(player.getItemInHand(hand));
+		return InteractionResult.PASS;
 	    }
 	    if (localSubtype == SubtypeItemUpgrade.experience) {
 		double storedXp = handStack.getOrDefault(VoltaicDataComponentTypes.XP, 0.0);
@@ -132,15 +144,14 @@ public class ItemUpgrade extends ItemVoltaic {
 			player.blockPosition().getZ());
 		ExperienceOrb.award((ServerLevel) world, playerPos, takenXp);
 		handStack.set(VoltaicDataComponentTypes.XP, storedXp - takenXp);
-		return InteractionResultHolder.pass(player.getItemInHand(hand));
+		return InteractionResult.PASS;
 	    }
 	}
 	return super.use(world, player, hand);
     }
 
-    @SuppressWarnings("removal")
     @Override
-    public boolean onEntitySwing(ItemStack stack, LivingEntity entity) {
+    public boolean onEntitySwing(ItemStack stack, LivingEntity entity, InteractionHand hand) {
 	if (!entity.level().isClientSide && entity.isShiftKeyDown()) {
 	    if (!entity.getItemInHand(InteractionHand.MAIN_HAND).isEmpty()
 		    || !entity.getItemInHand(InteractionHand.OFF_HAND).isEmpty()) {
@@ -150,7 +161,7 @@ public class ItemUpgrade extends ItemVoltaic {
 		}
 	    }
 	}
-	return super.onEntitySwing(stack, entity);
+	return super.onEntitySwing(stack, entity, hand);
     }
 
     @Override

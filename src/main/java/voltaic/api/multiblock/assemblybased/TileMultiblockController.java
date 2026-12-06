@@ -13,7 +13,6 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -226,7 +225,7 @@ public abstract class TileMultiblockController extends TileReplaceable {
 	return useWithoutItem(level, player, hitResult);
     }
 
-    public ItemInteractionResult slaveUseWithItem(Level level, TileMultiblockSlave slave, ItemStack used, Player player,
+    public InteractionResult slaveUseWithItem(Level level, TileMultiblockSlave slave, ItemStack used, Player player,
 	    InteractionHand hand, BlockHitResult hit) {
 	return useWithItem(level, used, player, hand, hit);
     }

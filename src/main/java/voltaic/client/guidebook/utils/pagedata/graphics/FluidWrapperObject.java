@@ -2,9 +2,10 @@ package voltaic.client.guidebook.utils.pagedata.graphics;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.level.material.Fluid;
 import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
 import voltaic.client.guidebook.utils.components.Page;
@@ -27,11 +28,13 @@ public class FluidWrapperObject extends AbstractGraphicWrapper<FluidWrapperObjec
 
 	ResourceLocation texture = IClientFluidTypeExtensions.of(fluid).getStillTexture();
 
-	TextureAtlasSprite sprite = Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS).apply(texture);
+	TextureAtlasSprite sprite = Minecraft.getInstance().getTextureAtlas(TextureAtlas.LOCATION_BLOCKS)
+		.apply(texture);
 
 	RenderingUtils.setShaderColor(new Color(IClientFluidTypeExtensions.of(fluid).getTintColor()));
 
-	graphics.blit(guiWidth + wrapperX + xShift, guiHeight + wrapperY, 0, width, height, sprite);
+	graphics.blitSprite(RenderType.GUI_TEXTURED, sprite, guiWidth + wrapperX + xShift, guiHeight + wrapperY, width,
+		height);
 
 	RenderingUtils.resetShaderColor();
 

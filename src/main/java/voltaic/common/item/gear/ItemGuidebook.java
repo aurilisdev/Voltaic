@@ -4,10 +4,13 @@ import java.util.List;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Holder;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Player;
@@ -24,8 +27,16 @@ public class ItemGuidebook extends ItemVoltaic {
     private static final String LINK = "https://wiki.aurilis.dev";
     private static final Component CONTAINER_TITLE = Component.translatable("container.guidebook");
 
-    public ItemGuidebook(Properties properties, Holder<CreativeModeTab> creativeTab) {
-	super(properties, creativeTab);
+    /**
+     * 1.21.4 derives the item's description id and default model lazily through
+     * {@code Properties.effectiveDescriptionId()} and
+     * {@code Properties.effectiveModel()}, and both require {@code Properties.id}
+     * to be set before the item is constructed. NeoForge only injects it in
+     * {@code DeferredRegister.Items#registerItem}, so the key is taken from the
+     * registration location instead.
+     */
+    public ItemGuidebook(Properties properties, Holder<CreativeModeTab> creativeTab, ResourceLocation id) {
+	super(properties.setId(ResourceKey.create(Registries.ITEM, id)), creativeTab);
     }
 
     @Override
@@ -36,13 +47,16 @@ public class ItemGuidebook extends ItemVoltaic {
     }
 
     @Override
-    public InteractionResultHolder<ItemStack> use(Level world, Player player, InteractionHand handIn) {
+    public InteractionResult use(Level world, Player player, InteractionHand handIn) {
 	if (world.isClientSide) {
 	    if (player.isShiftKeyDown()) {
-		player.sendSystemMessage(VoltaicTextUtils.chatMessage("guidebookclick")
+		// 1.21.4 removed Player#sendSystemMessage; the client-side replacement
+		// displays the clickable wiki link through the local chat instead.
+		player.displayClientMessage(VoltaicTextUtils.chatMessage("guidebookclick")
 			.withStyle(ChatFormatting.BOLD, ChatFormatting.RED)
-			.withStyle(style -> style.withClickEvent(new ClickEvent(ClickEvent.Action.OPEN_URL, LINK))));
-		return InteractionResultHolder.pass(player.getItemInHand(handIn));
+			.withStyle(style -> style.withClickEvent(new ClickEvent(ClickEvent.Action.OPEN_URL, LINK))),
+			false);
+		return InteractionResult.PASS;
 	    }
 	} else if (!player.isShiftKeyDown()) {
 	    player.openMenu(getMenuProvider(world, player));

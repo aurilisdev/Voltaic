@@ -10,6 +10,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.WidgetSprites;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.network.chat.Component;
@@ -89,15 +90,16 @@ public class ScreenComponentButton<T extends ScreenComponentButton<?>> extends S
 	    RenderingUtils.setShaderColor(color);
 	    RenderSystem.enableBlend();
 	    RenderSystem.enableDepthTest();
-	    graphics.blitSprite(VANILLA_BUTTON_SPRITES.get(isActive(), isHovered() || isPressed), xLocation + guiWidth,
+	    graphics.blitSprite(RenderType.GUI_TEXTURED,
+		    VANILLA_BUTTON_SPRITES.get(isActive(), isHovered() || isPressed), xLocation + guiWidth,
 		    yLocation + guiHeight, width, height);
 	    ITexture icon = this.icon;
 	    if (icon != null) {
 		int xOffset = (width - icon.imageWidth()) / 2;
 		int yOffset = (height - icon.imageHeight()) / 2;
-		graphics.blit(icon.getLocation(), guiWidth + xLocation + xOffset, guiHeight + yLocation + yOffset,
-			icon.textureU(), icon.textureV(), icon.textureWidth(), icon.textureHeight(), icon.imageWidth(),
-			icon.imageHeight());
+		graphics.blit(RenderType.GUI_TEXTURED, icon.getLocation(), guiWidth + xLocation + xOffset,
+			guiHeight + yLocation + yOffset, icon.textureU(), icon.textureV(), icon.textureWidth(),
+			icon.textureHeight(), icon.imageWidth(), icon.imageHeight());
 	    }
 	    Font font = minecraft.font;
 	    if (label != null) {

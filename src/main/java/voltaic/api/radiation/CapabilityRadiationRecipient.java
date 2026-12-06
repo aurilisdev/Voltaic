@@ -16,7 +16,7 @@ import voltaic.api.radiation.util.IHazmatSuit;
 import voltaic.api.radiation.util.IRadiationRecipient;
 import voltaic.api.radiation.util.RadioactiveObject;
 import voltaic.common.settings.VoltaicConfig;
-import voltaic.compatibility.mekanism.MekanismRadiationCompat;
+// PARKED: Mekanism - import voltaic.compatibility.mekanism.MekanismRadiationCompat;
 import voltaic.registers.VoltaicAttachmentTypes;
 import voltaic.registers.VoltaicEffects;
 
@@ -54,7 +54,10 @@ public class CapabilityRadiationRecipient implements IRadiationRecipient {
 		    stack.hurtAndBreak((int) Math.ceil(damageChance), entity, slot);
 		}
 	    } else {
-		shielding += MekanismRadiationCompat.applyRadiationShielding(stack, damageChance, armorShielding);
+		// PARKED: Mekanism - was: shielding +=
+		// MekanismRadiationCompat.applyRadiationShielding(stack, damageChance,
+		// armorShielding);
+		shielding += 0.0;
 	    }
 	}
 	double unshieldedRads = shielding >= 1.0 - 1.0E-12 ? 0.0 : rads * Math.max(0.0, 1.0 - shielding);
@@ -96,8 +99,8 @@ public class CapabilityRadiationRecipient implements IRadiationRecipient {
 		continue;
 	    }
 	    ItemEnchantments enchantments = stack.getTagEnchantments();
-	    Holder<Enchantment> protectionHolder = entity.registryAccess().registryOrThrow(Registries.ENCHANTMENT)
-		    .getHolderOrThrow(Enchantments.PROTECTION);
+	    Holder<Enchantment> protectionHolder = entity.registryAccess().lookupOrThrow(Registries.ENCHANTMENT)
+		    .get(Enchantments.PROTECTION).orElseThrow();
 	    protectionLevel += enchantments.getLevel(protectionHolder);
 	}
 	if (protectionLevel <= 0) {

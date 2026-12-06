@@ -10,7 +10,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -19,7 +18,6 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.BaseEntityBlock;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.Rotation;
@@ -158,17 +156,17 @@ public abstract class GenericEntityBlock extends BaseEntityBlock implements IWre
     }
 
     /**
-     * Fired when a neighboring blockstate changes
+     * Fired when a neighboring blockstate changes.
+     *
+     * <p>
+     * 1.21.4 changed this hook to receive an
+     * {@link net.minecraft.world.level.redstone.Orientation} instead of the
+     * neighbour {@code BlockPos}, so the neighbour position is no longer available
+     * here. {@link #onNeighborChange(BlockState, LevelReader, BlockPos, BlockPos)}
+     * above already forwards the neighbour position to
+     * {@code GenericTile#onNeighbourChanged}, so this override was removed.
+     * </p>
      */
-    @Override
-    public void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, BlockPos neighbor,
-	    boolean isMoving) {
-	super.neighborChanged(state, level, pos, block, neighbor, isMoving);
-	if (level.getBlockEntity(pos) instanceof GenericTile generic) {
-	    generic.onNeighbourChanged(level, neighbor, true);
-	}
-
-    }
 
     @Override
     public boolean hasAnalogOutputSignal(BlockState pState) {
@@ -206,8 +204,8 @@ public abstract class GenericEntityBlock extends BaseEntityBlock implements IWre
     }
 
     @Override
-    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
-	    Player player, InteractionHand hand, BlockHitResult hitResult) {
+    protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
+	    InteractionHand hand, BlockHitResult hitResult) {
 	if (level.getBlockEntity(pos) instanceof GenericTile generic)
 	    return generic.useWithItem(level, stack, player, hand, hitResult);
 	return super.useItemOn(stack, state, level, pos, player, hand, hitResult);

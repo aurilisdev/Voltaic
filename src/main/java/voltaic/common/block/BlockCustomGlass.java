@@ -4,6 +4,9 @@ import com.mojang.serialization.MapCodec;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -16,9 +19,9 @@ import net.neoforged.api.distmarker.OnlyIn;
 
 public class BlockCustomGlass extends Block {
 
-    public BlockCustomGlass(float hardness, float resistance) {
+    public BlockCustomGlass(float hardness, float resistance, ResourceLocation id) {
 	super(Properties.ofFullCopy(Blocks.GLASS).requiresCorrectToolForDrops().strength(hardness, resistance)
-		.isRedstoneConductor((x, y, z) -> false).noOcclusion());
+		.isRedstoneConductor((x, y, z) -> false).noOcclusion().setId(ResourceKey.create(Registries.BLOCK, id)));
     }
 
     @Override
@@ -39,7 +42,7 @@ public class BlockCustomGlass extends Block {
     }
 
     @Override
-    public boolean propagatesSkylightDown(BlockState state, BlockGetter reader, BlockPos pos) {
+    public boolean propagatesSkylightDown(BlockState state) {
 	return true;
     }
 

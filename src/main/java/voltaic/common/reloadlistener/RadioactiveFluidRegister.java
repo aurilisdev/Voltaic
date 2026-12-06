@@ -130,7 +130,7 @@ public class RadioactiveFluidRegister extends SimplePreparableReloadListener<Jso
 
 	    } else {
 
-		radioactiveFluidMap.put(BuiltInRegistries.FLUID.get(ResourceLocation.parse(key)), value);
+		radioactiveFluidMap.put(BuiltInRegistries.FLUID.getValue(ResourceLocation.parse(key)), value);
 
 	    }
 
@@ -141,7 +141,7 @@ public class RadioactiveFluidRegister extends SimplePreparableReloadListener<Jso
     public void generateTagValues() {
 
 	tags.forEach((tag, value) -> {
-	    BuiltInRegistries.FLUID.getTag(tag).get().forEach(gas -> {
+	    BuiltInRegistries.FLUID.getOrThrow(tag).forEach(gas -> {
 
 		radioactiveFluidMap.put(gas.value(), value);
 

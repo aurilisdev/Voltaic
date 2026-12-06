@@ -12,9 +12,11 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
+import net.minecraft.core.Holder;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.common.crafting.ICustomIngredient;
 import net.neoforged.neoforge.common.crafting.IngredientType;
@@ -172,7 +174,7 @@ public class GasIngredient implements Predicate<GasStack>, ICustomIngredient {
     }
 
     @Override
-    public Stream<ItemStack> getItems() {
+    public Stream<Holder<Item>> items() {
 	return Stream.empty();
     }
 
@@ -219,7 +221,7 @@ public class GasIngredient implements Predicate<GasStack>, ICustomIngredient {
 
 	List<GasStack> matchingGases = new ArrayList<>();
 	if (tag != null) {
-	    VoltaicGases.GAS_REGISTRY.getTag(tag).ifPresent(holders -> holders
+	    VoltaicGases.GAS_REGISTRY.get(tag).ifPresent(holders -> holders
 		    .forEach(holder -> matchingGases.add(new GasStack(holder.value(), amount, temperature, pressure))));
 	} else if (gas != null) {
 	    matchingGases.add(new GasStack(gas, amount, temperature, pressure));

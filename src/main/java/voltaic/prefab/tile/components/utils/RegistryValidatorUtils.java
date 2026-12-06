@@ -15,7 +15,7 @@ public class RegistryValidatorUtils {
     public static <T> void populate(Set<T> validators, T[] values, TagKey<T>[] tags, Registry<T> registry) {
 	Collections.addAll(validators, values);
 	for (TagKey<T> tag : tags) {
-	    registry.getTag(tag).orElseThrow().forEach(holder -> validators.add(holder.value()));
+	    registry.get(tag).orElseThrow().forEach(holder -> validators.add(holder.value()));
 	}
     }
 }

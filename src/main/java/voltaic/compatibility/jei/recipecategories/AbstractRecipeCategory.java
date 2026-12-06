@@ -13,7 +13,7 @@ import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.neoforge.NeoForgeTypes;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
-import mezz.jei.api.recipe.RecipeType;
+import mezz.jei.api.recipe.types.IRecipeType;
 import mezz.jei.api.recipe.category.IRecipeCategory;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -43,7 +43,7 @@ public abstract class AbstractRecipeCategory<T> implements IRecipeCategory<T> {
     protected IDrawable background;
     protected IDrawable icon;
 
-    protected RecipeType<T> recipeType;
+    protected IRecipeType<T> recipeType;
 
     public AbstractLabelWrapper[] labels = {};
 
@@ -58,7 +58,7 @@ public abstract class AbstractRecipeCategory<T> implements IRecipeCategory<T> {
     protected AbstractGasGaugeObject[] gasOutputWrappers = {};
 
     public AbstractRecipeCategory(IGuiHelper guiHelper, Component title, ItemStack inputMachine,
-	    BackgroundObject wrapper, RecipeType<T> recipeType, int animationTime) {
+	    BackgroundObject wrapper, IRecipeType<T> recipeType, int animationTime) {
 
 	this.title = title;
 
@@ -75,7 +75,7 @@ public abstract class AbstractRecipeCategory<T> implements IRecipeCategory<T> {
     }
 
     @Override
-    public RecipeType<T> getRecipeType() {
+    public IRecipeType<T> getRecipeType() {
 	return recipeType;
     }
 
@@ -288,7 +288,7 @@ public abstract class AbstractRecipeCategory<T> implements IRecipeCategory<T> {
 	    wrapper = outputSlotWrappers[i];
 	    if (wrapper != null) {
 		if (i < outputs.size()) {
-		    builder.addSlot(wrapper.role(), wrapper.x(), wrapper.y()).addItemStack(outputs.get(i));
+		    builder.addSlot(wrapper.role(), wrapper.x(), wrapper.y()).add(outputs.get(i));
 		}
 	    }
 	}
@@ -350,7 +350,7 @@ public abstract class AbstractRecipeCategory<T> implements IRecipeCategory<T> {
 	    int height = (int) Math.ceil((float) amt / (float) maxGaugeCap * wrapper.getFluidTextHeight());
 	    builder.addSlot(role, wrapper.getFluidXPos(), wrapper.getFluidYPos() - height)
 		    .setFluidRenderer(stack.getAmount(), false, wrapper.getFluidTextWidth(), height)
-		    .addIngredient(NeoForgeTypes.FLUID_STACK, stack);
+		    .add(NeoForgeTypes.FLUID_STACK, stack);
 	}
     }
 
@@ -420,7 +420,7 @@ public abstract class AbstractRecipeCategory<T> implements IRecipeCategory<T> {
 	    int oneMinusHeight = wrapper.getHeight() - height;
 
 	    builder.addSlot(role, wrapper.getX() + 1, wrapper.getY() + wrapper.getHeight() - height)
-		    .addIngredient(VoltaicJeiTypes.GAS_STACK, stack)
+		    .add(VoltaicJeiTypes.GAS_STACK, stack)
 		    .setCustomRenderer(VoltaicJeiTypes.GAS_STACK, new IngredientRendererGasStack(maxGaugeCap,
 			    -oneMinusHeight + 1, height, wrapper.getBarsTexture()));
 	}

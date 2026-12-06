@@ -5,7 +5,9 @@ import java.util.List;
 
 import com.mojang.datafixers.util.Pair;
 
+import net.minecraft.core.HolderLookup;
 import net.minecraft.tags.TagKey;
+import voltaic.datagen.utils.server.recipe.VoltaicRecipeIngredients;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.material.Fluid;
@@ -23,8 +25,8 @@ public class Fluid2FluidBuilder<T extends Fluid2FluidRecipe> extends BaseRecipeB
     private final List<Pair<TagKey<Fluid>, Integer>> tagFluidIngredients = new ArrayList<>();
 
     public Fluid2FluidBuilder(Fluid2FluidRecipe.Factory<T> factory, FluidStack output, RecipeCategory category,
-	    String parent, String name, String group, double experience, int processTime, double usagePerTick) {
-	super(category, parent, name, group, experience, processTime, usagePerTick);
+	    String parent, String name, String group, double experience, int processTime, double usagePerTick, HolderLookup.Provider registries) {
+	super(category, parent, name, group, experience, processTime, usagePerTick, registries);
 	this.factory = factory;
 	this.output = output;
     }

@@ -4,6 +4,7 @@ import java.util.function.Supplier;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.player.Player;
@@ -39,9 +40,9 @@ public class ScreenComponentCondensedFluid extends ScreenComponentGeneric {
 	    return;
 
 	IconType fluidFull = IconType.FLUID_BLUE;
-	graphics.blit(fluidFull.getLocation(), guiWidth + xLocation + 1, guiHeight + yLocation + 1,
-		fluidFull.textureU(), fluidFull.textureV(), fluidFull.textureWidth(), fluidFull.textureHeight(),
-		fluidFull.imageWidth(), fluidFull.imageHeight());
+	graphics.blit(RenderType.GUI_TEXTURED, fluidFull.getLocation(), guiWidth + xLocation + 1,
+		guiHeight + yLocation + 1, fluidFull.textureU(), fluidFull.textureV(), fluidFull.textureWidth(),
+		fluidFull.textureHeight(), fluidFull.imageWidth(), fluidFull.imageHeight());
     }
 
     @Override

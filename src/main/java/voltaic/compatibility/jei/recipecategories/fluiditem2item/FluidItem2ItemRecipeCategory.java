@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.Locale;
 
 import mezz.jei.api.helpers.IGuiHelper;
-import mezz.jei.api.recipe.RecipeType;
+import mezz.jei.api.recipe.types.IRecipeType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
@@ -32,7 +32,7 @@ public abstract class FluidItem2ItemRecipeCategory<T extends FluidItem2ItemRecip
      */
 
     public FluidItem2ItemRecipeCategory(IGuiHelper guiHelper, Component title, ItemStack inputMachine,
-	    BackgroundObject bWrap, RecipeType<T> recipeType, int animTime) {
+	    BackgroundObject bWrap, IRecipeType<T> recipeType, int animTime) {
 
 	super(guiHelper, title, inputMachine, bWrap, recipeType, animTime);
     }

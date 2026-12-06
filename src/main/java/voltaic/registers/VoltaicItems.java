@@ -25,9 +25,9 @@ public class VoltaicItems {
     public static final DeferredRegister<Item> ITEMS = DeferredRegister.create(Registries.ITEM, Voltaic.ID);
 
     public static final DeferredHolder<Item, ItemWrench> ITEM_WRENCH = ITEMS.register("wrench",
-	    () -> new ItemWrench(new Item.Properties().stacksTo(1), VoltaicCreativeTabs.MAIN));
+	    id -> new ItemWrench(new Item.Properties().stacksTo(1), VoltaicCreativeTabs.MAIN, id));
     public static final DeferredHolder<Item, ItemGuidebook> GUIDEBOOK = ITEMS.register("guidebook",
-	    () -> new ItemGuidebook(new Item.Properties(), VoltaicCreativeTabs.MAIN));
+	    id -> new ItemGuidebook(new Item.Properties(), VoltaicCreativeTabs.MAIN, id));
     // public static final DeferredHolder<Item, Item> ITEM_ANTIDOTE =
     // ITEMS.register("antidote", () -> new ItemAntidote(new Item.Properties(),
     // VoltaicAPICreativeTabs.MAIN));
@@ -37,7 +37,7 @@ public class VoltaicItems {
 
     public static final BulkDeferredHolder<Item, ItemUpgrade, SubtypeItemUpgrade> ITEMS_UPGRADE = new BulkDeferredHolder<>(
 	    SubtypeItemUpgrade.values(), subtype -> ITEMS.register(subtype.tag(),
-		    () -> new ItemUpgrade(new Item.Properties(), subtype, VoltaicCreativeTabs.MAIN) {
+		    id -> new ItemUpgrade(new Item.Properties(), subtype, VoltaicCreativeTabs.MAIN, id) {
 
 			@Override
 			public boolean hasCreativeTab() {

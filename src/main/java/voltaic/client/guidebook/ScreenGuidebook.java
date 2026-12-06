@@ -13,6 +13,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
@@ -76,6 +77,20 @@ public class ScreenGuidebook extends GenericScreen<ContainerGuidebook> {
     public static final int RIGHT_TEXTURE_HEIGHT = 224;
 
     public static final int OLD_TEXTURE_WIDTH = 171;
+
+    /**
+     * The real pixel size of the page textures. Both PNGs are 256x256, with the
+     * artwork occupying only the top-left LEFT/RIGHT_TEXTURE_WIDTH x HEIGHT of it.
+     *
+     * <p>
+     * MC 1.21.4's {@code blit} builds its UVs as {@code (u + width) / textureWidth}
+     * (see {@code GuiGraphics#innerBlit}), so these two arguments must be the
+     * texture's ACTUAL dimensions. Passing the sub-region size instead makes the UV
+     * span the entire 256x256 image and squash it into the 171x224 quad, which
+     * leaves a transparent gap down the middle of the open book.
+     */
+    public static final int PAGE_TEXTURE_WIDTH = 256;
+    public static final int PAGE_TEXTURE_HEIGHT = 256;
 
     public static final int LEFT_X_SHIFT = -OLD_TEXTURE_WIDTH / 2 + 2;
     public static final int RIGHT_X_SHIFT = OLD_TEXTURE_WIDTH / 2 + 3;
@@ -597,11 +612,11 @@ public class ScreenGuidebook extends GenericScreen<ContainerGuidebook> {
 	int guiWidth = (width - imageWidth) / 2;
 	int guiHeight = (height - imageHeight) / 2;
 
-	graphics.blit(PAGE_TEXTURE_LEFT, guiWidth + LEFT_X_SHIFT, guiHeight, 0, 0, LEFT_TEXTURE_WIDTH,
-		LEFT_TEXTURE_HEIGHT);
+	graphics.blit(RenderType.GUI_TEXTURED, PAGE_TEXTURE_LEFT, guiWidth + LEFT_X_SHIFT, guiHeight, 0, 0,
+		LEFT_TEXTURE_WIDTH, LEFT_TEXTURE_HEIGHT, PAGE_TEXTURE_WIDTH, PAGE_TEXTURE_HEIGHT);
 
-	graphics.blit(PAGE_TEXTURE_RIGHT, guiWidth + RIGHT_X_SHIFT, guiHeight, 0, 0, RIGHT_TEXTURE_WIDTH,
-		RIGHT_TEXTURE_HEIGHT);
+	graphics.blit(RenderType.GUI_TEXTURED, PAGE_TEXTURE_RIGHT, guiWidth + RIGHT_X_SHIFT, guiHeight, 0, 0,
+		RIGHT_TEXTURE_WIDTH, RIGHT_TEXTURE_HEIGHT, PAGE_TEXTURE_WIDTH, PAGE_TEXTURE_HEIGHT);
 
 	updatePageArrowVis();
 

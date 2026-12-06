@@ -25,7 +25,7 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.FastColor;
+import net.minecraft.util.ARGB;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
@@ -150,7 +150,9 @@ public final class CapeRenderer {
 
     @SubscribeEvent
     public static void onPlayerRender(RenderPlayerEvent.Pre event) {
-	Player player = event.getEntity();
+	ClientLevel level = Minecraft.getInstance().level;
+	if (level == null || !(level.getEntity(event.getRenderState().id) instanceof Player player))
+	    return;
 	if (player.isInvisible() || player.isFallFlying() || player.isSleeping())
 	    return;
 	String cape = capeOf(player);
@@ -231,7 +233,7 @@ public final class CapeRenderer {
 	float originX = DRAW_SCALE * (float) (motion.x * -random.nextFloat());
 	float originY = DRAW_SCALE * (float) (motion.y * -random.nextFloat()) + SPARK_HEIGHT;
 	float originZ = DRAW_SCALE * (float) (motion.z * -random.nextFloat());
-	int colour = FastColor.ARGB32.color(255, (int) (random.nextFloat() * 255), 255, 255);
+	int colour = ARGB.color(255, (int) (random.nextFloat() * 255), 255, 255);
 
 	float[] triangle = new float[9];
 	for (int i = 0; i < count; i++) {

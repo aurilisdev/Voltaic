@@ -130,7 +130,7 @@ public class RadioactiveItemRegister extends SimplePreparableReloadListener<Json
 
 	    } else {
 
-		radioactiveItemMap.put(BuiltInRegistries.ITEM.get(ResourceLocation.parse(key)), value);
+		radioactiveItemMap.put(BuiltInRegistries.ITEM.getValue(ResourceLocation.parse(key)), value);
 
 	    }
 
@@ -141,7 +141,7 @@ public class RadioactiveItemRegister extends SimplePreparableReloadListener<Json
     public void generateTagValues() {
 
 	tags.forEach((tag, value) -> {
-	    BuiltInRegistries.ITEM.getTag(tag).get().forEach(item -> {
+	    BuiltInRegistries.ITEM.getOrThrow(tag).forEach(item -> {
 
 		radioactiveItemMap.put(item.value(), value);
 

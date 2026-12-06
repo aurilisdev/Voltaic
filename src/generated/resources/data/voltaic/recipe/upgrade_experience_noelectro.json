@@ -11,15 +11,9 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "B": {
-      "item": "minecraft:glass_bottle"
-    },
-    "P": {
-      "tag": "c:ingots/gold"
-    },
-    "W": {
-      "tag": "c:ingots/copper"
-    }
+    "B": "minecraft:glass_bottle",
+    "P": "#c:ingots/gold",
+    "W": "#c:ingots/copper"
   },
   "pattern": [
     "PBP",

@@ -2,7 +2,6 @@ package voltaic.datagen.utils.client;
 
 import net.minecraft.data.PackOutput;
 import net.minecraft.sounds.SoundEvent;
-import net.neoforged.neoforge.common.data.ExistingFileHelper;
 import net.neoforged.neoforge.common.data.SoundDefinition;
 import net.neoforged.neoforge.common.data.SoundDefinition.Sound;
 import net.neoforged.neoforge.common.data.SoundDefinition.SoundType;
@@ -13,8 +12,8 @@ public abstract class BaseSoundProvider extends SoundDefinitionsProvider {
 
     private final String modID;
 
-    public BaseSoundProvider(PackOutput output, ExistingFileHelper helper, String modID) {
-	super(output, modID, helper);
+    public BaseSoundProvider(PackOutput output, String modID) {
+	super(output, modID);
 	this.modID = modID;
     }
 

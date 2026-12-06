@@ -5,7 +5,6 @@ import java.util.function.Supplier;
 
 import org.joml.Matrix4f;
 
-import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.BufferUploader;
@@ -20,28 +19,26 @@ import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.client.renderer.CompiledShaderProgram;
+import net.minecraft.client.renderer.CoreShaders;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.MultiBufferSource.BufferSource;
 import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.client.renderer.entity.ItemRenderer;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
-import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
+import net.neoforged.neoforge.client.RenderTypeHelper;
 import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
 import net.neoforged.neoforge.fluids.FluidStack;
 import voltaic.Voltaic;
@@ -52,6 +49,7 @@ import voltaic.prefab.utilities.math.MathUtils;
 public class RenderingUtils {
 
     private static final Matrix4f ITEM_MATRIX = new Matrix4f().scaling(1.0F, -1.0F, 1.0F);
+    private static final int[] NO_TINT_LAYERS = {};
 
     public static final boolean[] ALL_FACES = { true, true, true, true, true, true }; // DUNSWE
 
@@ -111,9 +109,17 @@ public class RenderingUtils {
 
     public static void renderModel(BakedModel model, RenderType type, PoseStack stack, MultiBufferSource buffer,
 	    int combinedLightIn, int combinedOverlayIn) {
-	Minecraft.getInstance().getItemRenderer().render(
-		new ItemStack(type == RenderType.translucent() ? Items.BLACK_STAINED_GLASS : Blocks.STONE),
-		ItemDisplayContext.NONE, false, stack, buffer, combinedLightIn, combinedOverlayIn, model);
+	RenderType entityType = type.getChunkLayerId() == -1 ? type : RenderTypeHelper.getEntityRenderType(type);
+	stack.pushPose();
+	try {
+	    // renderItem draws raw quads; the caller's pose is the pivot at the model's center.
+	    model.applyTransform(ItemDisplayContext.NONE, stack, false);
+	    stack.translate(-0.5F, -0.5F, -0.5F);
+	    ItemRenderer.renderItem(ItemDisplayContext.NONE, stack, buffer, combinedLightIn, combinedOverlayIn,
+		    NO_TINT_LAYERS, model, entityType, ItemStackRenderState.FoilType.NONE);
+	} finally {
+	    stack.popPose();
+	}
     }
 
     public static void prepareRotationalTileModel(BlockEntity tile, PoseStack stack) {
@@ -136,7 +142,7 @@ public class RenderingUtils {
 
     public static void renderSolidColorBox(PoseStack stack, Minecraft minecraft, VertexConsumer builder, AABB box,
 	    float r, float g, float b, float a, int light, int overlay, boolean[] renderedFaces) {
-	TextureAtlasSprite sp = minecraft.getTextureAtlas(InventoryMenu.BLOCK_ATLAS)
+	TextureAtlasSprite sp = minecraft.getTextureAtlas(TextureAtlas.LOCATION_BLOCKS)
 		.apply(Voltaic.vanillarl("block/white_wool"));
 	renderFilledBox(stack, builder, box, r, g, b, a, sp.getU0(), sp.getV0(), sp.getU1(), sp.getV1(), light, overlay,
 		renderedFaces);
@@ -146,7 +152,7 @@ public class RenderingUtils {
 	    FluidStack fluidStack, int light, int overlay, boolean[] renderedFaces) {
 	IClientFluidTypeExtensions attributes = IClientFluidTypeExtensions.of(fluidStack.getFluid());
 
-	TextureAtlasSprite sp = minecraft.getTextureAtlas(InventoryMenu.BLOCK_ATLAS)
+	TextureAtlasSprite sp = minecraft.getTextureAtlas(TextureAtlas.LOCATION_BLOCKS)
 		.apply(attributes.getStillTexture());
 	Color color = new Color(attributes.getTintColor(fluidStack));
 	renderFilledBox(stack, builder, box, color.rFloat(), color.gFloat(), color.bFloat(), color.aFloat(), sp.getU0(),
@@ -329,7 +335,6 @@ public class RenderingUtils {
 	ItemStack stack = new ItemStack(item);
 	Minecraft minecraft = Minecraft.getInstance();
 	ItemRenderer itemRenderer = minecraft.getItemRenderer();
-	BakedModel model = itemRenderer.getModel(stack, (Level) null, (LivingEntity) null, 0);
 
 	PoseStack poseStack = graphics.pose();
 
@@ -340,17 +345,9 @@ public class RenderingUtils {
 	    poseStack.mulPose(ITEM_MATRIX);
 	    poseStack.scale(16.0F, 16.0F, 16.0F);
 	    poseStack.scale(scale, scale, scale);
-	    boolean flag = !model.usesBlockLight();
-	    if (flag) {
-		Lighting.setupForFlatItems();
-	    }
-
-	    minecraft.getItemRenderer().render(stack, ItemDisplayContext.GUI, false, poseStack, graphics.bufferSource(),
-		    15728880, OverlayTexture.NO_OVERLAY, model);
+	    itemRenderer.renderStatic(stack, ItemDisplayContext.GUI, 15728880, OverlayTexture.NO_OVERLAY, poseStack,
+		    minecraft.renderBuffers().bufferSource(), null, 0);
 	    graphics.flush();
-	    if (flag) {
-		Lighting.setupFor3DItems();
-	    }
 	} catch (Throwable throwable) {
 	    CrashReport crashreport = CrashReport.forThrowable(throwable, "Rendering item");
 	    CrashReportCategory crashreportcategory = crashreport.addCategory("Item being rendered");
@@ -365,7 +362,7 @@ public class RenderingUtils {
     }
 
     public static void blitCustomShader(PoseStack matrixStack, int x, int y, int u, int v, int textWidth,
-	    int textHeight, int imgWidth, int imgHeight, Supplier<ShaderInstance> shader) {
+	    int textHeight, int imgWidth, int imgHeight, Supplier<CompiledShaderProgram> shader) {
 	// blit(matrixStack, x, y, textWidth, textHeight, u, v, textWidth, textHeight,
 	// imgWidth, imgHeight);
 	// innerBlit(matrixStack, x, x + textWidth, y, y + textHeight, 0, textWidth,
@@ -389,7 +386,7 @@ public class RenderingUtils {
 
 	Matrix4f matrix = matrixStack.last().pose();
 
-	RenderSystem.setShader(shader);
+	RenderSystem.setShader(shader.get());
 
 	BufferBuilder bufferbuilder = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS,
 		DefaultVertexFormat.POSITION_TEX);
@@ -401,7 +398,7 @@ public class RenderingUtils {
 
 	BufferUploader.drawWithShader(bufferbuilder.buildOrThrow());
 
-	RenderSystem.setShader(GameRenderer::getPositionTexShader);
+	RenderSystem.setShader(CoreShaders.POSITION_TEX);
 
     }
 

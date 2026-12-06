@@ -45,7 +45,6 @@ public abstract class Item2ItemRecipe extends VoltaicRecipe {
 	return getItemRecipeOutput();
     }
 
-    @Override
     public ItemStack getResultItem(HolderLookup.Provider pRegistries) {
 	return getItemRecipeOutput();
     }

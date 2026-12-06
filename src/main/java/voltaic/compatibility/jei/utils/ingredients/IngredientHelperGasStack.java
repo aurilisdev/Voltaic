@@ -21,7 +21,6 @@ public class IngredientHelperGasStack implements IIngredientHelper<GasStack> {
 	return ingredient.getGas().getDescription().getString();
     }
 
-    @Override
     @Deprecated
     public String getUniqueId(GasStack ingredient, UidContext context) {
 	return getGasId(ingredient).toString();

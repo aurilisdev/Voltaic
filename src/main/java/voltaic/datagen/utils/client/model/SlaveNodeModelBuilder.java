@@ -1,44 +1,33 @@
 package voltaic.datagen.utils.client.model;
 
-import javax.annotation.Nullable;
+import java.util.Objects;
 
-import com.google.gson.JsonObject;
-
-import net.neoforged.neoforge.client.model.generators.CustomLoaderBuilder;
-import net.neoforged.neoforge.client.model.generators.ModelBuilder;
-import net.neoforged.neoforge.client.model.generators.ModelFile;
-import net.neoforged.neoforge.common.data.ExistingFileHelper;
 import voltaic.client.model.block.bakerytypes.SlaveNodeModelLoader;
 
-public class SlaveNodeModelBuilder<T extends ModelBuilder<T>> extends CustomLoaderBuilder<T> {
+/**
+ * Configures a model for {@link SlaveNodeModelLoader}.
+ *
+ * <p>
+ * In 1.21.1 this was a {@code CustomLoaderBuilder} subclass. NeoForge deleted that
+ * DSL in 1.21.4, so the loader id and the {@code model} sub-object are now written
+ * straight onto a {@link ModelFile}.
+ *
+ * <p>
+ * The emitted shape is unchanged and load-bearing: the runtime
+ * {@code SlaveNodeModelLoader} reads a single {@code model} object holding a
+ * {@code parent}.
+ */
+public final class SlaveNodeModelBuilder {
 
-    public static <T extends ModelBuilder<T>> SlaveNodeModelBuilder<T> begin(T parent,
-	    ExistingFileHelper existingFileHelper) {
-	return new SlaveNodeModelBuilder<>(parent, existingFileHelper);
+    private SlaveNodeModelBuilder() {
     }
 
-    private @Nullable ModelFile model;
+    /**
+     * @param slaveNodeModel the model the slave node delegates its geometry to
+     */
+    public static ModelFile apply(ModelFile model, ModelFile slaveNodeModel) {
+	Objects.requireNonNull(slaveNodeModel, "No model defined for slave node model");
 
-    protected SlaveNodeModelBuilder(T parent, ExistingFileHelper existingFileHelper) {
-	super(SlaveNodeModelLoader.ID, parent, existingFileHelper, false);
-    }
-
-    public SlaveNodeModelBuilder<T> model(ModelFile model) {
-	this.model = model;
-
-	return this;
-    }
-
-    @Override
-    public JsonObject toJson(JsonObject json) {
-	ModelFile model = this.model;
-	if (model == null)
-	    throw new IllegalStateException("No model defined for slave node model");
-	json = super.toJson(json);
-	JsonObject modelElement = new JsonObject();
-	modelElement.addProperty("parent", model.getLocation().toString());
-	json.add("model", modelElement);
-
-	return json;
+	return model.loader(SlaveNodeModelLoader.ID, false).model("model", slaveNodeModel);
     }
 }

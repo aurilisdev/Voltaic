@@ -11,18 +11,10 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "B": {
-      "item": "voltaic:upgradebasiccapacity"
-    },
-    "C": {
-      "tag": "c:gems/diamond"
-    },
-    "P": {
-      "tag": "c:ingots/iron"
-    },
-    "W": {
-      "tag": "c:ingots/copper"
-    }
+    "B": "voltaic:upgradebasiccapacity",
+    "C": "#c:gems/diamond",
+    "P": "#c:ingots/iron",
+    "W": "#c:ingots/copper"
   },
   "pattern": [
     "PBP",

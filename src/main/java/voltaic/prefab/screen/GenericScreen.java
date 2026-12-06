@@ -9,6 +9,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
@@ -90,7 +91,12 @@ public class GenericScreen<T extends GenericContainer> extends AbstractContainer
 	    pPlayerInvLabel.yLocation = inventoryLabelY;
 	}
 	for (AbstractScreenComponent component : components) {
-	    addRenderableWidget(component);
+	    if (component instanceof ScreenComponentSlot) {
+		// Slot decorations still render and show tooltips; the menu slot owns the click.
+		addRenderableOnly(component);
+	    } else {
+		addRenderableWidget(component);
+	    }
 	}
     }
 
@@ -121,7 +127,7 @@ public class GenericScreen<T extends GenericContainer> extends AbstractContainer
 
 	int y = guiHeight;
 
-	graphics.blit(defaultResource, guiWidth, y, 0, 0, 176, 4, 176, 18);
+	graphics.blit(RenderType.GUI_TEXTURED, defaultResource, guiWidth, y, 0, 0, 176, 4, 176, 18);
 
 	y += 4;
 
@@ -129,14 +135,14 @@ public class GenericScreen<T extends GenericContainer> extends AbstractContainer
 	int remainder = (imageHeight - 8) % 10;
 
 	for (int i = 0; i < wholeHeight; i++) {
-	    graphics.blit(defaultResource, guiWidth, y, 0, 4, 176, 10, 176, 18);
+	    graphics.blit(RenderType.GUI_TEXTURED, defaultResource, guiWidth, y, 0, 4, 176, 10, 176, 18);
 	    y += 10;
 	}
 
-	graphics.blit(defaultResource, guiWidth, y, 0, 4, 176, remainder, 176, 18);
+	graphics.blit(RenderType.GUI_TEXTURED, defaultResource, guiWidth, y, 0, 4, 176, remainder, 176, 18);
 	y += remainder;
 
-	graphics.blit(defaultResource, guiWidth, y, 0, 14, 176, 4, 176, 18);
+	graphics.blit(RenderType.GUI_TEXTURED, defaultResource, guiWidth, y, 0, 14, 176, 4, 176, 18);
     }
 
     @Override
