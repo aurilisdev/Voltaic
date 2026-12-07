@@ -230,6 +230,8 @@ public class VoltaicLangKeyProvider extends BaseLangKeyProvider {
 	    addGuidebook("selectnone", "None");
 	    addGuidebook("casesensitive", "Case-Sensitive");
 
+	    add(Voltaic.ID + ".configuration.compatibility", "Compatibility");
+
 	}
     }
 

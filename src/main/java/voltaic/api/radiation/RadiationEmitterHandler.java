@@ -193,8 +193,8 @@ public class RadiationEmitterHandler {
 
         // Check the saved loot table before accessing inventory contents,
         // preventing unopened loot containers from generating their loot.
-        if ((be instanceof RandomizableContainerBlockEntity
-                && be.saveWithoutMetadata().contains("LootTable", Tag.TAG_STRING))
+        if (be instanceof RandomizableContainerBlockEntity
+                && be.saveWithoutMetadata().contains("LootTable", Tag.TAG_STRING)
                 || container.isEmpty()) {
             manager(level).clearEmitter(id, level);
             return;

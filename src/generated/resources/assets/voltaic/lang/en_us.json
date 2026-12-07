@@ -177,5 +177,6 @@
   "tooltip.voltaic.upgrade.silktouch": "Silk Touch",
   "tooltip.voltaic.upgrade.stator": "Improved Stator",
   "tooltip.voltaic.upgrade.unbreaking": "Unbreaking",
-  "tooltip.voltaic.validupgrades": "Valid Upgrades:"
+  "tooltip.voltaic.validupgrades": "Valid Upgrades:",
+  "voltaic.configuration.compatibility": "Compatibility"
 }
