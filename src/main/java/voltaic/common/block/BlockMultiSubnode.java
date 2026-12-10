@@ -87,13 +87,13 @@ public class BlockMultiSubnode extends GenericEntityBlock implements IMultiblock
 	return new TileMultiSubnode(pos, state);
     }
 
-    @Override
-    public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
-	if (newState.isAir() && level.getBlockEntity(pos) instanceof GenericTile generic) {
-	    generic.onBlockDestroyed(level);
-	}
-	super.onRemove(state, level, pos, newState, isMoving);
-    }
+    /**
+     * 1.21.5 deleted {@code Block#onRemove}. Its notify-the-subnode-tile behaviour
+     * is now delivered by
+     * {@link voltaic.prefab.tile.GenericTile#preRemoveSideEffects}, which vanilla
+     * calls on the block entity right before discarding it; the remaining placement
+     * notification comes from {@link GenericEntityBlock#onPlace}.
+     */
 
     @Override
     public void onPlace(BlockState newState, Level level, BlockPos pos, BlockState oldState, boolean isMoving) {

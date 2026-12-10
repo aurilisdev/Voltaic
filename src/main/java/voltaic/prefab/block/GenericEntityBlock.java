@@ -11,6 +11,7 @@ import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.InsideBlockEffectApplier;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -123,17 +124,23 @@ public abstract class GenericEntityBlock extends BaseEntityBlock implements IWre
 	return super.getDrops(state, builder);
     }
 
-    @Override
-    public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
-	if (level.getBlockEntity(pos) instanceof GenericTile generic) {
-	    if (newState.isAir() || !newState.is(state.getBlock())) {
-		generic.onBlockDestroyed(level);
-	    } else {
-		generic.onBlockStateUpdate(level, state, newState);
-	    }
-	}
-	super.onRemove(state, level, pos, newState, isMoving);
-    }
+    /**
+     * 1.21.5 note:
+     * {@code Block#onRemove(BlockState, Level, BlockPos, BlockState, boolean)} was
+     * removed from vanilla and split in two:
+     * <ul>
+     * <li>"this position is no longer our block" is now signalled to the <em>block
+     * entity</em> via {@code BlockEntity#preRemoveSideEffects}, which
+     * {@code LevelChunk#setBlockState} calls right before discarding it - see
+     * {@link GenericTile#preRemoveSideEffects BlockPos, BlockState}.</li>
+     * <li>"only the neighbour updates matter" is now
+     * {@code affectNeighborsAfterRemoval(BlockState, ServerLevel, BlockPos, boolean)},
+     * but by the time it runs the block entity is already gone, so it cannot carry
+     * Volt's tile notification.</li>
+     * </ul>
+     * A same-block state change lost its hook entirely, so that half moved into
+     * {@link #onPlace} below. Behaviour seen by dependants is unchanged.
+     */
 
     /**
      * Fired when a neighboring tile changes
@@ -151,6 +158,14 @@ public abstract class GenericEntityBlock extends BaseEntityBlock implements IWre
     public void onPlace(BlockState newState, Level level, BlockPos pos, BlockState oldState, boolean isMoving) {
 	super.onPlace(newState, level, pos, oldState, isMoving);
 	if (level.getBlockEntity(pos) instanceof GenericTile generic) {
+	    // 1.21.5: a state change of the same block no longer reaches a removal hook, so
+	    // the
+	    // "my own state changed" notification is derived from onPlace instead. Genuine
+	    // replacements are handled by GenericTile#preRemoveSideEffects and never reach
+	    // here.
+	    if (newState.is(oldState.getBlock())) {
+		generic.onBlockStateUpdate(level, oldState, newState);
+	    }
 	    generic.onPlace(level, oldState, isMoving);
 	}
     }
@@ -226,8 +241,9 @@ public abstract class GenericEntityBlock extends BaseEntityBlock implements IWre
     }
 
     @Override
-    public void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
-	super.entityInside(state, level, pos, entity);
+    public void entityInside(BlockState state, Level level, BlockPos pos, Entity entity,
+	    InsideBlockEffectApplier effectApplier) {
+	super.entityInside(state, level, pos, entity, effectApplier);
 	if (level.getBlockEntity(pos) instanceof GenericTile tile) {
 	    tile.onEntityInside(state, level, pos, entity);
 	}

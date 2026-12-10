@@ -31,7 +31,7 @@ public class CapabilityLocationStorage implements ILocationStorage, INBTSerializ
     @Override
     public void deserializeNBT(HolderLookup.Provider provider, CompoundTag nbt) {
 	locations.clear();
-	for (int i = 0; i < nbt.getInt("size"); i++) {
+	for (int i = 0; i < nbt.getIntOr("size", 0); i++) {
 	    locations.add(Location.readFromNBT(nbt, VoltaicCapabilities.LOCATION_KEY + i));
 	}
     }

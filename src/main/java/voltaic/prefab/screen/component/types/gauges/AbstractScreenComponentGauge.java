@@ -16,7 +16,6 @@ import net.neoforged.api.distmarker.OnlyIn;
 import voltaic.Voltaic;
 import voltaic.api.screen.ITexture;
 import voltaic.prefab.screen.component.ScreenComponentGeneric;
-import voltaic.prefab.utilities.RenderingUtils;
 
 @OnlyIn(Dist.CLIENT)
 public abstract class AbstractScreenComponentGauge extends ScreenComponentGeneric {
@@ -42,7 +41,10 @@ public abstract class AbstractScreenComponentGauge extends ScreenComponentGeneri
 	if (scale > 0) {
 	    ResourceLocation blocks = TextureAtlas.LOCATION_BLOCKS;
 	    TextureAtlasSprite sprite = Minecraft.getInstance().getTextureAtlas(blocks).apply(texture);
-	    RenderingUtils.bindTexture(sprite.atlasLocation());
+	    // 1.21.5 removed the explicit texture binding this used to do: blitSprite
+	    // resolves the sprite's atlas location
+	    // through RenderType.GUI_TEXTURED's TextureStateShard, so the render pass binds
+	    // the sampler itself.
 	    applyColor();
 	    for (int i = 0; i < 16; i += 16) {
 		for (int j = 0; j < scale; j += 16) {

@@ -100,10 +100,10 @@ public class VoltaicAttachmentTypes {
 	@Override
 	public HashMap<K, V> read(IAttachmentHolder holder, CompoundTag tag, HolderLookup.Provider provider) {
 	    HashMap<K, V> data = newHashMap();
-	    int size = tag.getInt(SIZE);
+	    int size = tag.getIntOr(SIZE, 0);
 
 	    for (int i = 0; i < size; i++) {
-		CompoundTag entry = tag.getCompound(Integer.toString(i));
+		CompoundTag entry = tag.getCompoundOrEmpty(Integer.toString(i));
 
 		K key = decode(keyCodec, getRequired(entry, POSITION));
 		V value = decode(valueCodec, getRequired(entry, valueName));

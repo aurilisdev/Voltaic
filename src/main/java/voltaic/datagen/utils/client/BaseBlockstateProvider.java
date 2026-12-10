@@ -12,18 +12,17 @@ import net.minecraft.world.level.block.SnowyDirtBlock;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import voltaic.Voltaic;
 import voltaic.common.block.states.VoltaicBlockStates;
+import voltaic.datagen.utils.client.model.CableBlockStateModel;
 import voltaic.datagen.utils.client.model.ModelFile;
 import voltaic.datagen.utils.client.model.ModelWriter;
-import voltaic.datagen.utils.client.model.SlaveNodeModelBuilder;
-import voltaic.datagen.utils.client.model.WireModelBuilder;
-import voltaic.registers.VoltaicBlocks;
+import voltaic.datagen.utils.client.model.SlaveNodeBlockStateModel;
 
 /**
  * Block-state and block-model generation for a Voltaic-family mod.
  *
  * <p>
- * MC 1.21.4 deleted NeoForge's {@code BlockStateProvider} and its builder DSL, so
- * this now derives from {@link BaseModelProvider} and writes JSON through
+ * MC 1.21.4 deleted NeoForge's {@code BlockStateProvider} and its builder DSL,
+ * so this now derives from {@link BaseModelProvider} and writes JSON through
  * {@link voltaic.datagen.utils.client.model.ModelWriter}. The helper surface is
  * unchanged, so call sites keep working apart from the renamed return type
  * ({@code ItemModelBuilder} -> {@link ModelFile}) and the dropped
@@ -32,10 +31,12 @@ import voltaic.registers.VoltaicBlocks;
  * <p>
  * Known deviations from 1.21.1, all deliberate:
  * <ul>
- * <li>Texture existence is no longer asserted - {@code ExistingFileHelper} is gone.
- * A missing texture now surfaces in game rather than as a datagen failure.</li>
+ * <li>Texture existence is no longer asserted - {@code ExistingFileHelper} is
+ * gone. A missing texture now surfaces in game rather than as a datagen
+ * failure.</li>
  * <li>1.21.1 asserted that a blockstate covers every possible block state. That
- * check is not reproduced; see {@link voltaic.datagen.utils.client.model.BlockstateBuilder}.</li>
+ * check is not reproduced; see
+ * {@link voltaic.datagen.utils.client.model.BlockstateBuilder}.</li>
  * </ul>
  */
 public abstract class BaseBlockstateProvider extends BaseModelProvider {
@@ -141,15 +142,13 @@ public abstract class BaseBlockstateProvider extends BaseModelProvider {
 
     public @Nullable ModelFile horrRotatedBlock(Block block, ModelFile file, int yRotationOffset, int xRotation,
 	    boolean registerItem) {
-	models.blockstate(block)
-		.variant().with(VoltaicBlockStates.FACING, Direction.NORTH).model(file)
-		.rotationY((270 + yRotationOffset) % 360).rotationX(xRotation).end()
-		.variant().with(VoltaicBlockStates.FACING, Direction.EAST).model(file)
-		.rotationY((0 + yRotationOffset) % 360).rotationX(xRotation).end()
-		.variant().with(VoltaicBlockStates.FACING, Direction.SOUTH).model(file)
-		.rotationY((90 + yRotationOffset) % 360).rotationX(xRotation).end()
-		.variant().with(VoltaicBlockStates.FACING, Direction.WEST).model(file)
-		.rotationY((180 + yRotationOffset) % 360).rotationX(xRotation).end();
+	models.blockstate(block).variant().with(VoltaicBlockStates.FACING, Direction.NORTH).model(file)
+		.rotationY((270 + yRotationOffset) % 360).rotationX(xRotation).end().variant()
+		.with(VoltaicBlockStates.FACING, Direction.EAST).model(file).rotationY((0 + yRotationOffset) % 360)
+		.rotationX(xRotation).end().variant().with(VoltaicBlockStates.FACING, Direction.SOUTH).model(file)
+		.rotationY((90 + yRotationOffset) % 360).rotationX(xRotation).end().variant()
+		.with(VoltaicBlockStates.FACING, Direction.WEST).model(file).rotationY((180 + yRotationOffset) % 360)
+		.rotationX(xRotation).end();
 
 	if (registerItem)
 	    return blockItem(block, file);
@@ -182,12 +181,12 @@ public abstract class BaseBlockstateProvider extends BaseModelProvider {
 	    };
 
 	    models.blockstate(block).variant().with(VoltaicBlockStates.FACING, facing)
-		    .with(VoltaicBlockStates.LIT, false).model(off)
-		    .rotationY((base + yRotationOffset) % 360).rotationX(xRotation).end();
+		    .with(VoltaicBlockStates.LIT, false).model(off).rotationY((base + yRotationOffset) % 360)
+		    .rotationX(xRotation).end();
 
 	    models.blockstate(block).variant().with(VoltaicBlockStates.FACING, facing)
-		    .with(VoltaicBlockStates.LIT, true).model(on)
-		    .rotationY((base + yRotationOffset) % 360).rotationX(xRotation).end();
+		    .with(VoltaicBlockStates.LIT, true).model(on).rotationY((base + yRotationOffset) % 360)
+		    .rotationX(xRotation).end();
 	}
 
 	if (registerItem)
@@ -201,9 +200,8 @@ public abstract class BaseBlockstateProvider extends BaseModelProvider {
     }
 
     public @Nullable ModelFile redstoneToggleBlock(Block block, ModelFile off, ModelFile on, boolean registerItem) {
-	models.blockstate(block)
-		.variant().with(VoltaicBlockStates.LIT, false).model(off).end()
-		.variant().with(VoltaicBlockStates.LIT, true).model(on).end();
+	models.blockstate(block).variant().with(VoltaicBlockStates.LIT, false).model(off).end().variant()
+		.with(VoltaicBlockStates.LIT, true).model(on).end();
 
 	if (registerItem)
 	    return blockItem(block, off);
@@ -211,36 +209,37 @@ public abstract class BaseBlockstateProvider extends BaseModelProvider {
     }
 
     /**
-     * A cable/wire block, rendered through {@link WireModelBuilder}.
+     * A cable/wire block, rendered through {@link CableBlockStateModel}.
      *
      * <p>
-     * The bare {@code minecraft:cube} parent is resolved to the real
-     * {@code minecraft:block/cube} by {@code getExistingFile}, exactly as 1.21.1's
-     * {@code extendWithFolder} did, so no special casing is needed here.
+     * MC 1.21.5 needs no model file for the block itself: the three sub-models are
+     * referenced by id from the blockstate variant, so the only outputs are that
+     * variant and - when asked for - the item model. The 1.21.4 {@code render_type}
+     * is gone with the model file; transparency now comes from the sub-models' own
+     * {@code render_type}, which {@code CableModelLoader.CableModel} forwards to
+     * its parts.
      */
     public void wire(Block block, ModelFile none, ModelFile side, boolean registerItem) {
-	ModelFile model = models.withExistingParent(name(block), Voltaic.vanillarl("cube"));
-	WireModelBuilder.apply(model, none, side, side);
-	model.renderType(Voltaic.vanillarl("cutout"));
-
-	simpleBlock(block, model);
+	models.blockstate(block).variant().custom(CableBlockStateModel.apply(none, side, side)).end();
 
 	if (registerItem) {
 	    simpleBlockItem(block, none);
 	}
     }
 
-    public void slaveNode(Block block, String particleTexture) {
-	ModelFile builder = models.getBuilder(name(block));
-	SlaveNodeModelBuilder.apply(builder, existingBlock(VoltaicBlocks.BLOCK_MULTISUBNODE.get()));
-	builder.texture("particle", modLoc(particleTexture)).renderType("cutout");
-	simpleBlock(block, builder);
+    /**
+     * A multiblock slave node. The particle texture argument is unused since
+     * 1.21.5: a blockstate model has no texture slots, so the icon comes from
+     * Volt's custom atlas instead. It is kept so existing call sites keep
+     * compiling.
+     */
+    public void slaveNode(Block block, @Nullable String particleTexture) {
+	models.blockstate(block).variant().custom(SlaveNodeBlockStateModel.apply()).end();
     }
 
     public @Nullable ModelFile snowyBlock(Block block, ModelFile noSnow, ModelFile withSnow, boolean registerItem) {
-	models.blockstate(block)
-		.variant().with(SnowyDirtBlock.SNOWY, false).model(noSnow).end()
-		.variant().with(SnowyDirtBlock.SNOWY, true).model(withSnow).rotationY(0).end();
+	models.blockstate(block).variant().with(SnowyDirtBlock.SNOWY, false).model(noSnow).end().variant()
+		.with(SnowyDirtBlock.SNOWY, true).model(withSnow).rotationY(0).end();
 
 	if (registerItem)
 	    return blockItem(block, noSnow);
@@ -261,8 +260,7 @@ public abstract class BaseBlockstateProvider extends BaseModelProvider {
 
     public @Nullable ModelFile pressurePlateBlock(PressurePlateBlock block, ModelFile pressurePlate,
 	    ModelFile pressurePlateDown, @Nullable ResourceLocation renderType, boolean registerItem) {
-	models.blockstate(block)
-		.variant().with(PressurePlateBlock.POWERED, true).model(pressurePlateDown).end()
+	models.blockstate(block).variant().with(PressurePlateBlock.POWERED, true).model(pressurePlateDown).end()
 		.variant().with(PressurePlateBlock.POWERED, false).model(pressurePlate).end();
 
 	if (registerItem)
@@ -284,8 +282,8 @@ public abstract class BaseBlockstateProvider extends BaseModelProvider {
 	return crossBlock(block.get(), texture, renderType, registerItem);
     }
 
-    public @Nullable ModelFile crossBlock(Block block, ResourceLocation texture,
-	    @Nullable ResourceLocation renderType, boolean registerItem) {
+    public @Nullable ModelFile crossBlock(Block block, ResourceLocation texture, @Nullable ResourceLocation renderType,
+	    boolean registerItem) {
 	ModelFile cross;
 	if (renderType == null) {
 	    cross = models.cross(name(block), texture);
@@ -306,10 +304,8 @@ public abstract class BaseBlockstateProvider extends BaseModelProvider {
      * {@code minecraft:block/cube} through {@code getExistingFile}.
      */
     public ModelFile getObjModel(String name, String modelLoc) {
-	return models.withExistingParent("block/" + name, "cube")
-		.loader(Voltaic.forgerl("obj"), false)
-		.property("model", modLoc("models/" + modelLoc + ".obj").toString())
-		.property("flip_v", true);
+	return models.withExistingParent("block/" + name, "cube").loader(Voltaic.forgerl("obj"), false)
+		.property("model", modLoc("models/" + modelLoc + ".obj").toString()).property("flip_v", true);
     }
 
     public ModelFile blockTopBottom(DeferredHolder<Block, ? extends Block> block, String top, String bottom,

@@ -96,12 +96,12 @@ public class SetPropertyType<TYPE, BUFFERTYPE extends ByteBuf> implements IPrope
 
 	readFromNbt = reader -> {
 
-	    CompoundTag data = reader.tag().getCompound(reader.prop().getName());
+	    CompoundTag data = reader.tag().getCompoundOrEmpty(reader.prop().getName());
 
 	    if (!data.contains("size"))
 		return reader.prop().getValue();
 
-	    int size = data.getInt("size");
+	    int size = data.getIntOr("size", 0);
 
 	    HashSet<TYPE> set = new HashSet<>();
 

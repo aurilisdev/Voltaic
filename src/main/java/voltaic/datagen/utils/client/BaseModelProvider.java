@@ -16,14 +16,15 @@ import voltaic.datagen.utils.client.model.ModelWriter;
  * Shared base for the block-state and item-model datagen providers.
  *
  * <p>
- * MC 1.21.4 deleted NeoForge's {@code BlockStateProvider} and {@code ItemModelProvider},
- * so both now derive from this instead. It owns one {@link ModelWriter} per mod and
- * presents it as a vanilla {@link DataProvider}.
+ * MC 1.21.4 deleted NeoForge's {@code BlockStateProvider} and
+ * {@code ItemModelProvider}, so both now derive from this instead. It owns one
+ * {@link ModelWriter} per mod and presents it as a vanilla
+ * {@link DataProvider}.
  *
  * <p>
- * The 1.21.1 {@code ExistingFileHelper} constructor parameter is gone with the helper:
- * models are now tracked by the writer itself, and texture existence is no longer
- * asserted at datagen time.
+ * The 1.21.1 {@code ExistingFileHelper} constructor parameter is gone with the
+ * helper: models are now tracked by the writer itself, and texture existence is
+ * no longer asserted at datagen time.
  */
 public abstract class BaseModelProvider implements DataProvider {
 

@@ -10,7 +10,6 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.core.Vec3i;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.packs.PackType;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.Shapes;
@@ -26,10 +25,11 @@ public abstract class BaseMultiblockProvider extends JsonCodecProvider<Multibloc
 
     public BaseMultiblockProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider,
 	    String modid) {
-	// 1.21.4: JsonCodecProvider no longer takes a PackType (the target folder implies it)
+	// 1.21.4: JsonCodecProvider no longer takes a PackType (the target folder
+	// implies it)
 	// or an ExistingFileHelper.
-	super(output, PackOutput.Target.DATA_PACK, Voltaic.ID + "/" + Multiblock.FOLDER,
-		Multiblock.CODEC, lookupProvider, modid);
+	super(output, PackOutput.Target.DATA_PACK, Voltaic.ID + "/" + Multiblock.FOLDER, Multiblock.CODEC,
+		lookupProvider, modid);
     }
 
     public void addMultiblock(ResourceLocation id, List<MultiblockSlaveNode> northFacingNodes) {

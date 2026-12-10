@@ -2,256 +2,312 @@ package voltaic.client.model.block.bakerytypes;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.function.Supplier;
 
 import javax.annotation.Nullable;
 
-import com.google.common.collect.ImmutableList;
-import com.google.gson.JsonDeserializationContext;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonParseException;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 
-import net.minecraft.client.data.models.model.TextureSlot;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.block.model.BakedQuad;
-import net.minecraft.client.renderer.block.model.BlockModel;
-import net.minecraft.client.renderer.block.model.ItemTransforms;
-import net.minecraft.client.renderer.block.model.TextureSlots;
+import net.minecraft.client.renderer.block.model.BlockModelPart;
+import net.minecraft.client.renderer.block.model.BlockStateModel;
+import net.minecraft.client.renderer.block.model.SimpleModelWrapper;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.client.resources.model.BlockModelRotation;
 import net.minecraft.client.resources.model.ModelBaker;
 import net.minecraft.client.resources.model.ModelState;
-import net.minecraft.client.resources.model.UnbakedModel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.GsonHelper;
 import net.minecraft.util.RandomSource;
-import net.minecraft.util.context.ContextMap;
 import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.client.ChunkRenderTypeSet;
-import net.neoforged.neoforge.client.model.AbstractUnbakedModel;
-import net.neoforged.neoforge.client.model.IDynamicBakedModel;
-import net.neoforged.neoforge.client.model.StandardModelParameters;
-import net.neoforged.neoforge.client.model.UnbakedModelLoader;
-import net.neoforged.neoforge.client.model.data.ModelData;
+import net.neoforged.neoforge.client.model.DynamicBlockStateModel;
+import net.neoforged.neoforge.client.model.block.CustomUnbakedBlockStateModel;
+import net.neoforged.neoforge.model.data.ModelData;
 import voltaic.Voltaic;
 import voltaic.client.model.block.ModelStateRotation;
 import voltaic.client.model.block.modelproperties.ModelPropertyConnections;
 import voltaic.common.block.connect.EnumConnectType;
-import voltaic.prefab.tile.types.IConnectTile;
 
 /**
- * Loader for cable models.
+ * The cable / pipe block model.
  * <p>
- * Ported from the removed {@code IGeometryLoader}/{@code IUnbakedGeometry} API
- * to the MC 1.21.4 / NeoForge 21.4 {@link UnbakedModelLoader} +
- * {@link AbstractUnbakedModel} API.
+ * MC 1.21.5 deleted {@code BakedModel} and NeoForge's
+ * {@code IDynamicBakedModel}, and moved custom models from the model file to
+ * the <em>blockstate</em> file: a variant whose JSON carries a {@code "type"}
+ * key decodes through {@link CustomUnbakedBlockStateModel}'s codec instead of
+ * the vanilla single-model codec. This class is therefore no longer an
+ * {@code UnbakedModelLoader} reached through {@code "loader"} in a model file -
+ * it is a blockstate model type reached through {@code "type"} in a blockstate
+ * file, registered in
+ * {@link voltaic.client.VoltaicClientRegister#registerBlockStateModels}.
+ * <p>
+ * The emitted blockstate JSON is:
+ * 
+ * <pre>
+ * { "variants": { "": {
+ *     "type": "voltaic:voltaiccableloader",
+ *     "none": "&lt;model id&gt;", "wire": "&lt;model id&gt;", "inventory": "&lt;model id&gt;"
+ * } } }
+ * </pre>
+ * 
+ * which replaces the 1.21.4 model file that carried {@code "loader"}, three
+ * inline sub-model objects and a {@code render_type}. The sub-models are
+ * referenced by id rather than inlined, because a blockstate codec has no
+ * parent chain to resolve; the referenced files are exactly the models the
+ * 1.21.4 loader used as {@code {"parent": ...}} targets, so the geometry is
+ * unchanged.
+ * <p>
+ * Render types need no longer be chosen here: 1.21.5 derives a part's render
+ * type from {@code BlockModelPart#getRenderType(state)} (a NeoForge extension),
+ * which defaults to the per-block layer in {@code ItemBlockRenderTypes}. Cables
+ * therefore have to be registered there instead - see
+ * {@link voltaic.client.VoltaicClientRegister#registerCutout}.
  */
-public class CableModelLoader implements UnbakedModelLoader<CableModelLoader.WirePartModel> {
+public final class CableModelLoader {
 
+    /**
+     * The blockstate model type id. Kept identical to the old model-loader id so
+     * existing wiring and documentation stay meaningful; only the JSON key it is
+     * read from changed.
+     */
     public static final ResourceLocation ID = Voltaic.rl("voltaiccableloader");
 
-    public static final CableModelLoader INSTANCE = new CableModelLoader();
-
-    @Override
-    public WirePartModel read(JsonObject json, JsonDeserializationContext context) throws JsonParseException {
-
-	BlockModel none = context.deserialize(GsonHelper.getAsJsonObject(json, EnumConnectType.NONE.toString()),
-		BlockModel.class);
-	BlockModel wire = context.deserialize(GsonHelper.getAsJsonObject(json, EnumConnectType.WIRE.toString()),
-		BlockModel.class);
-	BlockModel inventory = context
-		.deserialize(GsonHelper.getAsJsonObject(json, EnumConnectType.INVENTORY.toString()), BlockModel.class);
-	return new WirePartModel(none, wire, inventory, StandardModelParameters.parse(json, context));
+    private CableModelLoader() {
     }
 
     /**
-     * The unbaked cable model. Holds the three sub models (none / wire / inventory)
-     * and bakes one rotated variant of the wire and inventory model per
-     * {@link Direction}.
+     * Unbaked cable model: bakes one rotated variant of the wire and inventory
+     * model per {@link Direction}, plus a single unrotated "nothing connected"
+     * model.
      */
-    public static class WirePartModel extends AbstractUnbakedModel {
+    public record Unbaked(ResourceLocation none, ResourceLocation wire, ResourceLocation inventory,
+	    boolean ambientOcclusion) implements CustomUnbakedBlockStateModel {
 
-	private final BlockModel none;
-	private final BlockModel wire;
-	private final BlockModel inventory;
-
-	public WirePartModel(BlockModel none, BlockModel wire, BlockModel inventory,
-		StandardModelParameters parameters) {
-	    super(parameters);
-	    this.none = none;
-	    this.wire = wire;
-	    this.inventory = inventory;
-
-	}
+	public static final MapCodec<Unbaked> MAP_CODEC = RecordCodecBuilder
+		.mapCodec(instance -> instance
+			.group(ResourceLocation.CODEC.fieldOf("none").forGetter(Unbaked::none),
+				ResourceLocation.CODEC.fieldOf("wire").forGetter(Unbaked::wire),
+				ResourceLocation.CODEC.fieldOf("inventory").forGetter(Unbaked::inventory), Codec.BOOL
+					.optionalFieldOf("ambientocclusion", true).forGetter(Unbaked::ambientOcclusion))
+			.apply(instance, Unbaked::new));
 
 	@Override
-	public BakedModel bake(TextureSlots slots, ModelBaker baker, ModelState state, boolean useAmbientOcclusion,
-		boolean usesBlockLight, ItemTransforms transforms, ContextMap additionalProperties) {
+	public BlockStateModel bake(ModelBaker baker) {
+	    SimpleModelWrapper noneModel = SimpleModelWrapper.bake(baker, none, BlockModelRotation.X0_Y0);
 
-	    BakedModel none = UnbakedModel.bakeWithTopModelValues(this.none, baker, state);
-
-	    BakedModel[] wires = new BakedModel[6];
-	    BakedModel[] inventories = new BakedModel[6];
+	    SimpleModelWrapper[] wires = new SimpleModelWrapper[6];
+	    SimpleModelWrapper[] inventories = new SimpleModelWrapper[6];
 
 	    for (Direction dir : Direction.values()) {
-
 		ModelState transform = ModelStateRotation.ROTATIONS.get(dir);
-
-		wires[dir.ordinal()] = UnbakedModel.bakeWithTopModelValues(this.wire, baker, transform);
-		inventories[dir.ordinal()] = UnbakedModel.bakeWithTopModelValues(this.inventory, baker, transform);
-
+		wires[dir.ordinal()] = SimpleModelWrapper.bake(baker, wire, transform);
+		inventories[dir.ordinal()] = SimpleModelWrapper.bake(baker, inventory, transform);
 	    }
 
-	    return new CableModel(useAmbientOcclusion, true, usesBlockLight, resolveParticle(baker, slots, none, wires,
-		    inventories), none, wires, inventories, transforms);
+	    return new CableModel(ambientOcclusion, resolveParticle(noneModel, wires, inventories),
+		    resolveRenderType(noneModel, wires, inventories), noneModel, wires, inventories);
+	}
+
+	/**
+	 * Picks the render type the cable should be drawn with.
+	 * <p>
+	 * MC 1.21.5 no longer derives a chunk render type from
+	 * {@code ChunkRenderTypeSet}; each part answers its own render type and a plain
+	 * block's default is the layer registered for that {@code Block} in
+	 * {@code ItemBlockRenderTypes}. NeoForge's {@link SimpleModelWrapper#bake}
+	 * still carries over a model file's {@code render_type} property, so reading it
+	 * off the already-baked sub models keeps every cable transparent exactly as its
+	 * 1.21.4 JSON said, without asking dependants to register anything per block.
+	 */
+	private static @Nullable RenderType resolveRenderType(SimpleModelWrapper none, SimpleModelWrapper[] wires,
+		SimpleModelWrapper[] inventories) {
+	    for (SimpleModelWrapper model : new SimpleModelWrapper[] { none, wires[0], inventories[0] })
+		if (model != null && model.renderType() != null)
+		    return model.renderType();
+	    return null;
 	}
 
 	/**
 	 * Resolves the sprite used for this cable's block particles.
-	 *
 	 * <p>
-	 * The root model only carries the {@code voltaic:voltaiccableloader}; it is parented to a bare cube and
-	 * normally declares no textures of its own, so its {@code particle} slot is usually absent. Asking
-	 * {@link ModelBaker#findSprite} for a slot that has no material makes MC 1.21.4 log
-	 * {@code Missing texture references in model <root>: particle} and hands back the missing-texture sprite,
-	 * so cable break particles rendered as that placeholder.
-	 *
-	 * <p>
-	 * The sub models do declare a {@code particle} slot (Electrodynamics sets it to their conductor or
-	 * insulation texture) and each is baked unconditionally above, which already resolved that slot against
-	 * its own parent chain. Reusing the icon they baked therefore costs nothing extra, introduces no further
-	 * missing-reference reports, and gives every cable the texture it actually renders with.
-	 *
-	 * @return the root model's own {@code particle} sprite when it declares one, otherwise the icon baked into
-	 *         the {@code none} sub model, falling back to a directional wire, an inventory variant or the
-	 *         missing-texture sprite in that order
+	 * A blockstate model carries no texture slots of its own, so there is no root
+	 * {@code particle} slot to ask for - asking a model that declares none made MC
+	 * 1.21.4 log {@code Missing texture references in model &lt;root&gt;: particle}
+	 * and hand back the missing-texture sprite, so cable break particles rendered
+	 * as that placeholder. The sub models do declare a {@code particle} slot
+	 * (Electrodynamics sets it to their conductor or insulation texture) and each
+	 * is baked unconditionally above, which already resolved that slot against its
+	 * own parent chain. Reusing the icon they baked therefore costs nothing extra,
+	 * introduces no further missing-reference reports, and gives every cable the
+	 * texture it actually renders with.
+	 * 
+	 * @return the {@code none} sub model's icon, falling back to a directional
+	 *         wire, an inventory variant, or finally the {@code none} model's own
+	 *         sprite
 	 */
-	private static TextureAtlasSprite resolveParticle(ModelBaker baker, TextureSlots slots, BakedModel none,
-		BakedModel[] wires, BakedModel[] inventories) {
+	private static TextureAtlasSprite resolveParticle(SimpleModelWrapper none, SimpleModelWrapper[] wires,
+		SimpleModelWrapper[] inventories) {
+	    for (SimpleModelWrapper model : new SimpleModelWrapper[] { none, wires[0], inventories[0] })
+		if (model != null && model.particleIcon() != null)
+		    return model.particleIcon();
 
-	    if (slots.getMaterial(TextureSlot.PARTICLE.getId()) != null)
-		return baker.findSprite(slots, TextureSlot.PARTICLE.getId());
-
-	    for (BakedModel model : new BakedModel[] { none, wires[0], inventories[0] })
-		if (model != null && model.getParticleIcon(ModelData.EMPTY) != null)
-		    return model.getParticleIcon(ModelData.EMPTY);
-
-	    // Nothing declares a particle anywhere: report it as before rather than guessing a texture.
-	    return baker.findSprite(slots, TextureSlot.PARTICLE.getId());
+	    // Nothing declares a particle anywhere: report it as before rather than
+	    // guessing a texture.
+	    return none.particleIcon();
 	}
 
 	@Override
 	public void resolveDependencies(Resolver resolver) {
-	    super.resolveDependencies(resolver);
-	    none.resolveDependencies(resolver);
-	    wire.resolveDependencies(resolver);
-	    inventory.resolveDependencies(resolver);
+	    resolver.markDependency(none);
+	    resolver.markDependency(wire);
+	    resolver.markDependency(inventory);
 	}
 
+	@Override
+	public MapCodec<? extends CustomUnbakedBlockStateModel> codec() {
+	    return MAP_CODEC;
+	}
     }
 
-    public static class CableModel implements IDynamicBakedModel {
+    /**
+     * The baked cable model. Which of the six rotated wire / inventory variants is
+     * drawn - and whether the bare "nothing connected" model is added - is decided
+     * per block position from the connect tile's wiring, which 1.21.5 hands to
+     * geometry collection through the level argument of
+     * {@link DynamicBlockStateModel#collectParts}.
+     */
+    public static class CableModel implements DynamicBlockStateModel {
 
-	private static final List<BakedQuad> NO_QUADS = ImmutableList.of();
+	/**
+	 * Fallback for a position whose snapshot carries no cable yet: draws nothing.
+	 */
+	private static final EnumConnectType[] NO_CONNECTIONS = new EnumConnectType[0];
 
-	private final boolean isAmbientOcclusion;
-	private final boolean isGui3d;
-	private final boolean isSideLit;
+	/**
+	 * The render type the sub models declare through their {@code render_type}
+	 * model property, or {@code null} when none of them does - in which case parts
+	 * fall back to the per-block layer.
+	 */
+	private final @Nullable RenderType renderType;
+
+	private final boolean ambientOcclusion;
 	private final TextureAtlasSprite particle;
-	private final ItemTransforms transforms;
-	// render type for general model defined by this one
-	private final BakedModel none;
-	private final BakedModel[] wires;
-	private final BakedModel[] inventories;
+	private final SimpleModelWrapper none;
+	private final SimpleModelWrapper[] wires;
+	private final SimpleModelWrapper[] inventories;
 
-	public CableModel(boolean isAmbientOcclusion, boolean isGui3d, boolean isSideLit, TextureAtlasSprite particle,
-		BakedModel none, BakedModel[] wires, BakedModel[] inventories, ItemTransforms transforms) {
-	    this.isAmbientOcclusion = isAmbientOcclusion;
-	    this.isGui3d = isGui3d;
-	    this.isSideLit = isSideLit;
+	public CableModel(boolean ambientOcclusion, TextureAtlasSprite particle, @Nullable RenderType renderType,
+		SimpleModelWrapper none, SimpleModelWrapper[] wires, SimpleModelWrapper[] inventories) {
+	    this.ambientOcclusion = ambientOcclusion;
 	    this.particle = particle;
+	    this.renderType = renderType;
 	    this.none = none;
 	    this.wires = wires;
 	    this.inventories = inventories;
-	    this.transforms = transforms;
+	}
+
+	/**
+	 * Re-collects the geometry whenever the wiring changes. The connection array is
+	 * copied into a list so the key compares by value: without it every chunk
+	 * rebuild would re-read the tile, and with a value-insensitive key a rewired
+	 * cable would keep drawing its old shape.
+	 */
+	@Override
+	@Nullable
+	public Object createGeometryKey(BlockAndTintGetter level, BlockPos pos, BlockState state, RandomSource random) {
+	    // No data at all (tile not in the snapshot yet) must not be cached as "draws
+	    // nothing", or the
+	    // cable would stay invisible until an unrelated change forces a re-mesh.
+	    if (!level.getModelData(pos).has(ModelPropertyConnections.INSTANCE))
+		return null;
+	    return List.of(connections(level, pos));
 	}
 
 	@Override
-	public boolean useAmbientOcclusion() {
-	    return isAmbientOcclusion;
+	public void collectParts(BlockAndTintGetter level, BlockPos pos, BlockState state, RandomSource random,
+		List<BlockModelPart> parts) {
+	    parts.add(new Part(renderType, ambientOcclusion, none, wires, inventories, connections(level, pos),
+		    particle));
 	}
 
 	@Override
-	public boolean isGui3d() {
-	    return isGui3d;
-	}
-
-	@Override
-	public boolean usesBlockLight() {
-	    return isSideLit;
-	}
-
-	@Override
-	public TextureAtlasSprite getParticleIcon() {
+	public TextureAtlasSprite particleIcon() {
 	    return particle;
 	}
 
-	@Override
-	public ItemTransforms getTransforms() {
-	    return transforms;
+	/**
+	 * Reads the wiring through the block's {@link ModelData} rather than the block
+	 * entity itself.
+	 * <p>
+	 * NeoForge documents {@code collectParts} as runnable on any of the client's
+	 * meshing threads and prescribes {@code ModelData} as the only thread-safe
+	 * channel; querying the level for a block entity here is exactly what that
+	 * warning forbids. The cable tiles publish a supplier through
+	 * {@link ModelPropertyConnections}, and {@code RenderChunkRegion#getModelData}
+	 * answers from a snapshot taken on the main thread before meshing starts, so
+	 * the read is safe without copying or synchronising anything.
+	 * <p>
+	 * The returned array is never {@code null}: an unknown position yields no data
+	 * and therefore an empty array, which draws nothing - the same as 1.21.4 did
+	 * when it found no tile. A {@code null} geometry key instead means "no data at
+	 * all", which disables caching for that model so the shape appears as soon as a
+	 * snapshot carries it.
+	 */
+	private static EnumConnectType[] connections(BlockAndTintGetter level, BlockPos pos) {
+	    ModelData data = level.getModelData(pos);
+	    if (data.has(ModelPropertyConnections.INSTANCE))
+		return data.get(ModelPropertyConnections.INSTANCE).get();
+	    return NO_CONNECTIONS;
 	}
 
-	@Override
-	public ChunkRenderTypeSet getRenderTypes(BlockState state, RandomSource rand, ModelData data) {
+	// The component is deliberately named useAmbientOcclusion:
+	// BlockModelPartExtension declares an
+	// ambientOcclusion() returning a TriState, so a record component of that name
+	// would collide with it.
+	private record Part(@Nullable RenderType renderType, boolean useAmbientOcclusion, SimpleModelWrapper none,
+		SimpleModelWrapper[] wires, SimpleModelWrapper[] inventories, EnumConnectType[] connections,
+		TextureAtlasSprite particle) implements BlockModelPart {
 
-	    return none.getRenderTypes(state, rand, data);
+	    /**
+	     * Forwards the sub models' declared render type; {@code null} keeps NeoForge's
+	     * default of the per-block layer, which is solid unless somebody registered
+	     * something for this block.
+	     */
+	    @Override
+	    public RenderType getRenderType(BlockState state) {
+		return renderType != null ? renderType : BlockModelPart.super.getRenderType(state);
+	    }
 
-	}
+	    @Override
+	    public List<BakedQuad> getQuads(@Nullable Direction side) {
+		boolean drawNone = false;
+		List<BakedQuad> quads = new ArrayList<>();
 
-	@Override
-	public List<BakedQuad> getQuads(@org.jetbrains.annotations.Nullable BlockState state,
-		@org.jetbrains.annotations.Nullable Direction side, RandomSource rand, ModelData extraData,
-		@org.jetbrains.annotations.Nullable RenderType renderType) {
-	    @Nullable
-	    Supplier<EnumConnectType[]> m = extraData.get(ModelPropertyConnections.INSTANCE);
-	    if (m == null)
-		return NO_QUADS;
-	    EnumConnectType[] data = m.get();
-	    if (data == null)
-		return NO_QUADS;
-
-	    boolean none = false;
-
-	    List<BakedQuad> quads = new ArrayList<>();
-
-	    for (int i = 0; i < data.length; i++) {
-
-		switch (data[i]) {
-		case NONE -> none = true;
-		case WIRE -> quads.addAll(wires[i].getQuads(state, side, rand, extraData, renderType));
-		case INVENTORY -> quads.addAll(inventories[i].getQuads(state, side, rand, extraData, renderType));
-		default -> none = true;
+		for (int i = 0; i < connections.length; i++) {
+		    switch (connections[i]) {
+		    case NONE -> drawNone = true;
+		    case WIRE -> quads.addAll(wires[i].getQuads(side));
+		    case INVENTORY -> quads.addAll(inventories[i].getQuads(side));
+		    default -> drawNone = true;
+		    }
 		}
+
+		if (drawNone) {
+		    quads.addAll(none.getQuads(side));
+		}
+
+		return quads;
 	    }
 
-	    if (none) {
-		quads.addAll(this.none.getQuads(state, side, rand, extraData, renderType));
+	    @Override
+	    public TextureAtlasSprite particleIcon() {
+		return particle;
 	    }
-
-	    return quads;
 	}
-
-	@Override
-	public ModelData getModelData(BlockAndTintGetter level, BlockPos pos, BlockState state, ModelData modelData) {
-	    if (level.getBlockEntity(pos) instanceof IConnectTile tile)
-		return ModelData.builder().with(ModelPropertyConnections.INSTANCE, () -> tile.readConnections())
-			.build();
-	    return modelData;
-	}
-
     }
 
 }

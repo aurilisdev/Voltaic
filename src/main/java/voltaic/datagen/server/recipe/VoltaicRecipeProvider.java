@@ -9,10 +9,10 @@ import net.minecraft.data.recipes.RecipeProvider;
 import voltaic.datagen.utils.server.recipe.BaseRecipeProvider;
 
 /**
- * MC 1.21.4: RecipeProvider is no longer a DataProvider, so DataGenerators can no longer
- * add it directly. RecipeProvider.Runner is the DataProvider now - it owns the PackOutput
- * and creates the real provider once the registry lookup future completes. This mirrors
- * NeoForge's own NeoForgeRecipeProvider.Runner.
+ * MC 1.21.4: RecipeProvider is no longer a DataProvider, so DataGenerators can
+ * no longer add it directly. RecipeProvider.Runner is the DataProvider now - it
+ * owns the PackOutput and creates the real provider once the registry lookup
+ * future completes. This mirrors NeoForge's own NeoForgeRecipeProvider.Runner.
  */
 public class VoltaicRecipeProvider extends RecipeProvider.Runner {
 

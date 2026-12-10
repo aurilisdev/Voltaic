@@ -72,7 +72,7 @@ public class TransferPack {
     }
 
     public static TransferPack readFromTag(CompoundTag tag) {
-	return joulesVoltage(tag.getDouble("joules"), tag.getDouble("voltage"));
+	return joulesVoltage(tag.getDoubleOr("joules", 0), tag.getDoubleOr("voltage", 0));
     }
 
     public void writeToBuffer(FriendlyByteBuf buf) {

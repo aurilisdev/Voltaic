@@ -4,8 +4,6 @@ import java.util.function.Supplier;
 
 import javax.annotation.Nullable;
 
-import com.mojang.blaze3d.systems.RenderSystem;
-
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -88,8 +86,10 @@ public class ScreenComponentButton<T extends ScreenComponentButton<?>> extends S
 	if (isVanillaRender && isVisible()) {
 	    Minecraft minecraft = Minecraft.getInstance();
 	    RenderingUtils.setShaderColor(color);
-	    RenderSystem.enableBlend();
-	    RenderSystem.enableDepthTest();
+	    // 1.21.5 removed RenderSystem#enableBlend / #enableDepthTest: blending and
+	    // depth are pipeline
+	    // state now, and every GuiGraphics blit configures them from its own render
+	    // type.
 	    graphics.blitSprite(RenderType.GUI_TEXTURED,
 		    VANILLA_BUTTON_SPRITES.get(isActive(), isHovered() || isPressed), xLocation + guiWidth,
 		    yLocation + guiHeight, width, height);

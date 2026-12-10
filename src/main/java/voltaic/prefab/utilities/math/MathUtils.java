@@ -32,8 +32,9 @@ public class MathUtils {
     public static final Vector3f ZERO = new Vector3f(0.0F, 0.0F, 0.0F);
     public static final Vector3f ONE = new Vector3f(1.0F, 1.0F, 1.0F);
 
-    public static final CollisionContext EMPTY = new EntityCollisionContext(false, -Double.MAX_VALUE, ItemStack.EMPTY,
-	    fluidState -> false, null) {
+    // 1.21.5 added a "placement" flag as the second constructor argument
+    public static final CollisionContext EMPTY = new EntityCollisionContext(false, false, -Double.MAX_VALUE,
+	    ItemStack.EMPTY, fluidState -> false, null) {
 	@Override
 	public boolean isAbove(VoxelShape shape, BlockPos pos, boolean canAscend) {
 	    return canAscend;

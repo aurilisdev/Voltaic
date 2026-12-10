@@ -19,16 +19,17 @@ import net.minecraft.world.level.block.state.properties.Property;
  * Builds one blockstate document: {@code {"variants": {...}}}.
  *
  * <p>
- * Replaces 1.21.1's {@code VariantBlockStateBuilder} and {@code ConfiguredModel}.
- * Variant keys are {@code facing=north,lit=false} - property names sorted, values
- * rendered through {@link Property#getName(Object)} - exactly as before. The final
- * key order on disk is alphabetical regardless, because
- * {@code DataProvider.saveStable} sorts.
+ * Replaces 1.21.1's {@code VariantBlockStateBuilder} and
+ * {@code ConfiguredModel}. Variant keys are {@code facing=north,lit=false} -
+ * property names sorted, values rendered through
+ * {@link Property#getName(Object)} - exactly as before. The final key order on
+ * disk is alphabetical regardless, because {@code DataProvider.saveStable}
+ * sorts.
  *
  * <p>
  * A variant carries only {@code x} and {@code y} rotation, matching 1.21.1's
- * {@code ConfiguredModel}, which had no z rotation. Multiple models under one key
- * are emitted as a JSON array with explicit weights, again as in 1.21.1.
+ * {@code ConfiguredModel}, which had no z rotation. Multiple models under one
+ * key are emitted as a JSON array with explicit weights, again as in 1.21.1.
  *
  * <p>
  * Not ported: 1.21.1's assertion that a blockstate covers every possible block
@@ -71,6 +72,8 @@ public class BlockstateBuilder {
 	private final TreeMap<String, String> conditions = new TreeMap<>();
 	@Nullable
 	private ModelFile model;
+	@Nullable
+	private JsonObject custom;
 	private int rotationX;
 	private int rotationY;
 	private boolean uvlock;
@@ -86,6 +89,17 @@ public class BlockstateBuilder {
 
 	public Variant model(ModelFile model) {
 	    this.model = model;
+	    return this;
+	}
+
+	/**
+	 * Use an inline blockstate model instead of a model reference. The object must
+	 * carry a {@code "type"} key naming a {@code CustomUnbakedBlockStateModel}
+	 * registered in {@code VoltaicClientRegister#registerBlockStateModels}; every
+	 * other entry is a field of that model's map codec.
+	 */
+	public Variant custom(JsonObject blockStateModel) {
+	    this.custom = blockStateModel;
 	    return this;
 	}
 
@@ -110,11 +124,12 @@ public class BlockstateBuilder {
 	}
 
 	public BlockstateBuilder end() {
-	    if (model == null)
+	    if (model == null && custom == null)
 		throw new IllegalStateException("Variant \"" + key() + "\" has no model assigned");
 
-	    variants.computeIfAbsent(key(), $ -> new ArrayList<>()).add(
-		    new ConfiguredModel(model.getLocation(), rotationX, rotationY, uvlock, weight));
+	    variants.computeIfAbsent(key(), $ -> new ArrayList<>())
+		    .add(new ConfiguredModel(custom != null ? null : model == null ? null : model.getLocation(), custom,
+			    rotationX, rotationY, uvlock, weight));
 	    return BlockstateBuilder.this;
 	}
 
@@ -129,15 +144,30 @@ public class BlockstateBuilder {
 	}
     }
 
-    private record ConfiguredModel(ResourceLocation model, int rotationX, int rotationY, boolean uvlock, int weight) {
+    /**
+     * @param custom an already-serialised blockstate model, used instead of a
+     *               {@code "model"} reference when non-null. MC 1.21.5 moved custom
+     *               models into the blockstate file: a variant's object now carries
+     *               a {@code "type"} key naming a registered
+     *               {@code CustomUnbakedBlockStateModel} instead of pointing at a
+     *               model file.
+     */
+    private record ConfiguredModel(@Nullable ResourceLocation model, @Nullable JsonObject custom, int rotationX,
+	    int rotationY, boolean uvlock, int weight) {
 
 	/**
 	 * @param includeWeight whether to write the weight, i.e. whether this model is
-	 *                       one of several sharing a variant key
+	 *                      one of several sharing a variant key
 	 */
 	JsonObject toJson(boolean includeWeight) {
 	    JsonObject json = new JsonObject();
-	    json.addProperty("model", model.toString());
+	    if (custom != null)
+		json.add("type", custom.get("type"));
+	    else if (model != null)
+		json.addProperty("model", model.toString());
+	    if (custom != null)
+		custom.entrySet().stream().filter(e -> !"type".equals(e.getKey()))
+			.forEach(e -> json.add(e.getKey(), e.getValue()));
 	    if (rotationX != 0)
 		json.addProperty("x", rotationX);
 	    if (rotationY != 0)

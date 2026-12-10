@@ -1,40 +1,36 @@
 package voltaic.prefab.utilities;
 
+import java.util.List;
 import java.util.Random;
-import java.util.function.Supplier;
+
+import javax.annotation.Nullable;
 
 import org.joml.Matrix4f;
 
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.BufferBuilder;
-import com.mojang.blaze3d.vertex.BufferUploader;
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.blaze3d.vertex.VertexFormat;
 
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.CompiledShaderProgram;
-import net.minecraft.client.renderer.CoreShaders;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.MultiBufferSource.BufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.block.model.BlockModelPart;
 import net.minecraft.client.renderer.entity.ItemRenderer;
-import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
@@ -49,7 +45,6 @@ import voltaic.prefab.utilities.math.MathUtils;
 public class RenderingUtils {
 
     private static final Matrix4f ITEM_MATRIX = new Matrix4f().scaling(1.0F, -1.0F, 1.0F);
-    private static final int[] NO_TINT_LAYERS = {};
 
     public static final boolean[] ALL_FACES = { true, true, true, true, true, true }; // DUNSWE
 
@@ -107,16 +102,40 @@ public class RenderingUtils {
 	stack.popPose();
     }
 
-    public static void renderModel(BakedModel model, RenderType type, PoseStack stack, MultiBufferSource buffer,
-	    int combinedLightIn, int combinedOverlayIn) {
+    /**
+     * Draws an arbitrary baked block model - one that is not bound to a blockstate,
+     * i.e. a standalone model such as the windmill blades or a lathe part.
+     * <p>
+     * MC 1.21.5 deleted {@code BakedModel} and the {@code ItemRenderer.renderItem}
+     * overload that took one, so the geometry is handed to vanilla's own block
+     * tesselator instead: {@code ModelBlockRenderer#tesselateBlock} consumes
+     * {@link BlockModelPart}s, which is exactly what a baked standalone model is
+     * now. Passing the part as-is keeps its quads, ambient occlusion flag and
+     * render type, so the result matches the 1.21.4 output.
+     * <p>
+     * The caller's pose is still the pivot at the model's center: the geometry is
+     * centred on the block origin here, as {@code ItemRenderer} did before.
+     *
+     * @param part            the baked geometry to draw; {@code null} draws nothing
+     * @param combinedLightIn kept for signature compatibility - 1.21.5 bakes
+     *                        lighting into the quads, so it no longer reaches the
+     *                        tesselator
+     */
+    public static void renderModel(@Nullable BlockModelPart part, RenderType type, PoseStack stack,
+	    MultiBufferSource buffer, int combinedLightIn, int combinedOverlayIn) {
+	if (part == null)
+	    return;
+
 	RenderType entityType = type.getChunkLayerId() == -1 ? type : RenderTypeHelper.getEntityRenderType(type);
 	stack.pushPose();
 	try {
-	    // renderItem draws raw quads; the caller's pose is the pivot at the model's center.
-	    model.applyTransform(ItemDisplayContext.NONE, stack, false);
 	    stack.translate(-0.5F, -0.5F, -0.5F);
-	    ItemRenderer.renderItem(ItemDisplayContext.NONE, stack, buffer, combinedLightIn, combinedOverlayIn,
-		    NO_TINT_LAYERS, model, entityType, ItemStackRenderState.FoilType.NONE);
+	    final ClientLevel level = Minecraft.getInstance().level;
+	    if (level != null) {
+		Minecraft.getInstance().getBlockRenderer().getModelRenderer().tesselateBlock(level, List.of(part),
+			Blocks.AIR.defaultBlockState(), BlockPos.ZERO, stack, buffer.getBuffer(entityType), false,
+			combinedOverlayIn);
+	    }
 	} finally {
 	    stack.popPose();
 	}
@@ -361,50 +380,14 @@ public class RenderingUtils {
 
     }
 
-    public static void blitCustomShader(PoseStack matrixStack, int x, int y, int u, int v, int textWidth,
-	    int textHeight, int imgWidth, int imgHeight, Supplier<CompiledShaderProgram> shader) {
-	// blit(matrixStack, x, y, textWidth, textHeight, u, v, textWidth, textHeight,
-	// imgWidth, imgHeight);
-	// innerBlit(matrixStack, x, x + textWidth, y, y + textHeight, 0, textWidth,
-	// textHeight, u, v, imgWidth, imgHeight);
-	// innerBlit(matrixStack.last().pose(), x, x + textWidth, y, y + textHeight, 0,
-	// (u + 0.0F) / (float) imgWidth, (u + (float)
-	// textWidth) / (float) imgWidth, (v + 0.0F) / (float) imgHeight, (v + (float)
-	// textHeight) / (float) imgHeight);
-
-	float x0 = x;
-	float x1 = x + textWidth;
-	float y0 = y;
-	float y1 = y + textHeight;
-
-	float blitOffset = 0;
-
-	float minU = (u + 0.0F) / imgWidth;
-	float maxU = (u + (float) textWidth) / imgWidth;
-	float minV = (v + 0.0F) / imgHeight;
-	float maxV = (v + (float) textHeight) / imgHeight;
-
-	Matrix4f matrix = matrixStack.last().pose();
-
-	RenderSystem.setShader(shader.get());
-
-	BufferBuilder bufferbuilder = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS,
-		DefaultVertexFormat.POSITION_TEX);
-
-	bufferbuilder.addVertex(matrix, x0, y1, blitOffset).setUv(minU, maxV);
-	bufferbuilder.addVertex(matrix, x1, y1, blitOffset).setUv(maxU, maxV);
-	bufferbuilder.addVertex(matrix, x1, y0, blitOffset).setUv(maxU, minV);
-	bufferbuilder.addVertex(matrix, x0, y0, blitOffset).setUv(minU, minV);
-
-	BufferUploader.drawWithShader(bufferbuilder.buildOrThrow());
-
-	RenderSystem.setShader(CoreShaders.POSITION_TEX);
-
-    }
-
-    public static void bindTexture(ResourceLocation resource) {
-	RenderSystem.setShaderTexture(0, resource);
-    }
+    // MC 1.21.5 removed blitCustomShader and bindTexture with them: RenderSystem no
+    // longer takes a
+    // CompiledShaderProgram or a ResourceLocation (only a GpuTexture), and every
+    // GUI blit in Volt now
+    // goes through GuiGraphics, which binds the texture and configures the pipeline
+    // itself. Neither had
+    // a caller left, so both were dropped rather than reimplemented against an API
+    // they cannot use.
 
     public static void setShaderColor(Color color) {
 	RenderSystem.setShaderColor(color.rFloat(), color.gFloat(), color.bFloat(), color.aFloat());

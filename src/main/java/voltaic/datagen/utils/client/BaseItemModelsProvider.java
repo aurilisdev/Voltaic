@@ -16,11 +16,11 @@ import voltaic.datagen.utils.client.model.ModelWriter;
  * Item-model generation for a Voltaic-family mod.
  *
  * <p>
- * MC 1.21.4 deleted NeoForge's {@code ItemModelProvider} and its builder DSL, so
- * this now derives from {@link BaseModelProvider} and writes JSON through
- * {@link voltaic.datagen.utils.client.model.ModelWriter}. Call sites keep working
- * apart from the renamed return type ({@code ItemModelBuilder} -> {@link ModelFile})
- * and the dropped {@code ExistingFileHelper} parameter.
+ * MC 1.21.4 deleted NeoForge's {@code ItemModelProvider} and its builder DSL,
+ * so this now derives from {@link BaseModelProvider} and writes JSON through
+ * {@link voltaic.datagen.utils.client.model.ModelWriter}. Call sites keep
+ * working apart from the renamed return type ({@code ItemModelBuilder} ->
+ * {@link ModelFile}) and the dropped {@code ExistingFileHelper} parameter.
  */
 public abstract class BaseItemModelsProvider extends BaseModelProvider {
 
@@ -91,9 +91,9 @@ public abstract class BaseItemModelsProvider extends BaseModelProvider {
      * it is now a codec-based item model, so the file carries
      * {@code "type": "neoforge:fluid_container"} and needs no parent. At least one
      * of the {@code particle}, {@code base}, {@code fluid} or {@code cover}
-     * textures is required; add them through {@link ModelFile#texture(String,
-     * net.minecraft.resources.ResourceLocation)}. The required {@code fluid} is set
-     * with {@link #fluidContainer}.
+     * textures is required; add them through
+     * {@link ModelFile#texture(String, net.minecraft.resources.ResourceLocation)}.
+     * The required {@code fluid} is set with {@link #fluidContainer}.
      *
      * <p>
      * NOTE: no Voltaic call site uses this. Electrodynamics does, and its port must

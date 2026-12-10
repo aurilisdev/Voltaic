@@ -103,12 +103,12 @@ public class ListPropertyType<TYPE, BUFFERTYPE extends ByteBuf> implements IProp
 
 	readFromNbt = reader -> {
 
-	    CompoundTag data = reader.tag().getCompound(reader.prop().getName());
+	    CompoundTag data = reader.tag().getCompoundOrEmpty(reader.prop().getName());
 
 	    if (!data.contains("size"))
 		return reader.prop().getValue();
 
-	    int size = data.getInt("size");
+	    int size = data.getIntOr("size", 0);
 
 	    if (size <= 0)
 		return new ArrayList<>();

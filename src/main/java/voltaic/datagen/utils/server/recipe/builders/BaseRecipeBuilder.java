@@ -24,9 +24,10 @@ public abstract class BaseRecipeBuilder<T extends VoltaicRecipe, A extends BaseR
 	implements RecipeBuilder {
 
     /**
-     * MC 1.21.4: RecipeBuilder.save is now keyed by ResourceKey&lt;Recipe&lt;?&gt;&gt; rather than
-     * ResourceLocation, and RecipeOutput.accept takes the same key. The advancement argument
-     * stays nullable - passing null simply writes no advancement, exactly as before.
+     * MC 1.21.4: RecipeBuilder.save is now keyed by
+     * ResourceKey&lt;Recipe&lt;?&gt;&gt; rather than ResourceLocation, and
+     * RecipeOutput.accept takes the same key. The advancement argument stays
+     * nullable - passing null simply writes no advancement, exactly as before.
      */
     public final ResourceKey<Recipe<?>> id;
 
@@ -40,8 +41,8 @@ public abstract class BaseRecipeBuilder<T extends VoltaicRecipe, A extends BaseR
     public ICondition[] conditions;
 
     /**
-     * MC 1.21.4: Ingredient.of(TagKey) is gone, so tag ingredients need a registry lookup.
-     * Threaded in here so every subclass can reach it from makeRecipe().
+     * MC 1.21.4: Ingredient.of(TagKey) is gone, so tag ingredients need a registry
+     * lookup. Threaded in here so every subclass can reach it from makeRecipe().
      */
     protected final HolderLookup.Provider registries;
 

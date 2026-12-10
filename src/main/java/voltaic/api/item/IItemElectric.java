@@ -141,7 +141,15 @@ public interface IItemElectric {
 
 	Inventory inv = player.getInventory();
 
-	for (int i = 0; i < inv.items.size(); i++) {
+	// MC 1.21.5 made PlayerInventory's backing stack list private and moved
+	// armor/offhand into a separate
+	// EntityEquipment. getContainerSize() is the public "every slot this inventory
+	// can address" count and
+	// getItem/setItem already map indices past the 36 main slots onto the equipment
+	// slots, so the search
+	// covers exactly the same positions as reading the old protected items array
+	// did.
+	for (int i = 0; i < inv.getContainerSize(); i++) {
 	    ItemStack playerItem = inv.getItem(i).copy();
 
 	    // Only allow batteries that have the same receive and extract voltage
@@ -159,7 +167,7 @@ public interface IItemElectric {
 		IItemElectric.setEnergyStored(tool, electric.getJoulesStored(playerItem));
 		IItemElectric.setEnergyStored(currBattery, joulesStored);
 		inv.setItem(i, ItemStack.EMPTY);
-		for (int j = 0; j < inv.items.size(); j++) {
+		for (int j = 0; j < inv.getContainerSize(); j++) {
 		    ItemStack item = inv.getItem(j);
 		    if (item.isEmpty()) {
 			inv.setItem(j, currBattery);

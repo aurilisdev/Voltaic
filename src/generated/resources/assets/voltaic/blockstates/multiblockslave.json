@@ -1,7 +1,7 @@
 {
   "variants": {
     "": {
-      "model": "voltaic:block/multiblockslave"
+      "type": "voltaic:volltaicslavenodeloader"
     }
   }
 }

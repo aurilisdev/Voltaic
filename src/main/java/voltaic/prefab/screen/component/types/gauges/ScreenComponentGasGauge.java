@@ -4,19 +4,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Supplier;
 
-import org.joml.Matrix4f;
-
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.BufferBuilder;
-import com.mojang.blaze3d.vertex.BufferUploader;
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.Tesselator;
-import com.mojang.blaze3d.vertex.VertexFormat;
-
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.CoreShaders;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
@@ -41,7 +31,6 @@ import voltaic.prefab.screen.component.ScreenComponentGeneric;
 import voltaic.prefab.tile.GenericTile;
 import voltaic.prefab.tile.components.IComponentType;
 import voltaic.prefab.tile.components.utils.IComponentGasHandler;
-import voltaic.prefab.utilities.RenderingUtils;
 import voltaic.prefab.utilities.VoltaicTextUtils;
 import voltaic.registers.VoltaicCapabilities;
 import voltaic.registers.VoltaicDataComponentTypes;
@@ -50,6 +39,9 @@ import voltaic.registers.VoltaicSounds;
 public class ScreenComponentGasGauge extends ScreenComponentGeneric {
 
     public static final ResourceLocation TEXTURE = Voltaic.rl("textures/screen/component/gas.png");
+
+    /** Height in pixels of the mercury slot this gauge fills. */
+    public static final int MERCURY_HEIGHT = 47;
 
     public final Supplier<IGasTank> gasTank;
 
@@ -118,38 +110,55 @@ public class ScreenComponentGasGauge extends ScreenComponentGeneric {
 	}
     }
 
+    /**
+     * Draws the mercury column of a gas gauge: a {@value #MERCURY_HEIGHT} pixel
+     * tall slot that fills from the bottom up according to {@code progress}.
+     * <p>
+     * 1.21.4 did this by hand - a {@code POSITION_TEX} quad fed through
+     * {@code Tesselator} and {@code BufferUploader.drawWithShader} after
+     * {@code RenderSystem.setShader(CoreShaders.POSITION_TEX)}. MC 1.21.5 removed
+     * {@code CoreShaders}, {@code BufferUploader} and
+     * {@code RenderSystem#setShader(CompiledShaderProgram)}, because geometry is
+     * now submitted through render passes owned by the pipeline.
+     * <p>
+     * {@link GuiGraphics#blit} gained an overload that takes a destination
+     * rectangle separately from the source rectangle, which is exactly the "stretch
+     * a UV window" quad this used to build, so the rendering is unchanged. The
+     * texture itself is bound implicitly: {@code RenderType.GUI_TEXTURED} captures
+     * the resource location in its {@code TextureStateShard} and the render pass
+     * binds the sampler from it, which is why the old explicit
+     * {@code RenderingUtils.bindTexture} call is gone as well.
+     */
     public static void renderMercuryTexture(GuiGraphics graphics, int x, int y, float progress) {
+
+	int height = (int) (progress * MERCURY_HEIGHT);
+
+	if (height <= 0)
+	    return;
 
 	TextureAtlasSprite mercury = VoltaicClientRegister.getSprite(VoltaicClientRegister.TEXTURE_MERCURY);
 
-	Matrix4f matrix = graphics.pose().last().pose();
-
-	RenderingUtils.bindTexture(mercury.atlasLocation());
-
-	int height = (int) (progress * 47);
-
-	int x1 = x;
-	int x2 = x1 + 12;
-
-	int y1 = y + 47 - height;
-	int y2 = y1 + height;
+	// GuiGraphics#blit normalises its source coordinates by the texture size handed
+	// to it, and only ever uses that
+	// quotient. Scaling both the fractional atlas UVs and the declared texture size
+	// by the same factor therefore
+	// reproduces the old getU0()/getV1() math exactly, without needing to know the
+	// runtime atlas resolution.
+	final int texelScale = 4096;
 
 	float minU = mercury.getU0();
 	float maxU = mercury.getU1();
 
-	float minV = mercury.getV0();
 	float maxV = mercury.getV1();
+	float deltaV = maxV - mercury.getV0();
 
-	float deltaV = maxV - minV;
+	// only the top `progress` fraction of the texture is shown, anchored to its
+	// bottom edge
+	float minV2 = maxV - deltaV * progress;
 
-	minV = maxV - deltaV * progress;
-
-	RenderSystem.setShader(CoreShaders.POSITION_TEX);
-	BufferBuilder bufferbuilder = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS,
-		DefaultVertexFormat.POSITION_TEX);
-	bufferbuilder.addVertex(matrix, x1, y2, 0).setUv(minU, maxV).addVertex(matrix, x2, y2, 0).setUv(maxU, maxV)
-		.addVertex(matrix, x2, y1, 0).setUv(maxU, minV).addVertex(matrix, x1, y1, 0).setUv(minU, minV);
-	BufferUploader.drawWithShader(bufferbuilder.buildOrThrow());
+	graphics.blit(RenderType.GUI_TEXTURED, mercury.atlasLocation(), x, y + MERCURY_HEIGHT - height,
+		minU * texelScale, minV2 * texelScale, 12, height, (int) ((maxU - minU) * texelScale),
+		(int) (deltaV * texelScale), texelScale, texelScale);
 
     }
 

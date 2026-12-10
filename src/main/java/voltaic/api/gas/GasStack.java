@@ -257,14 +257,14 @@ public class GasStack {
     }
 
     public static GasStack readFromNbt(CompoundTag tag) {
-	int amount = tag.getInt("amount");
+	int amount = tag.getIntOr("amount", 0);
 	if (amount <= 0)
 	    return GasStack.EMPTY;
-	ResourceLocation name = ResourceLocation.tryParse(tag.getString("name"));
+	ResourceLocation name = ResourceLocation.tryParse(tag.getStringOr("name", ""));
 	if (name == null)
 	    return GasStack.EMPTY;
-	int temperature = tag.getInt("temperature");
-	int pressure = tag.getInt("pressure");
+	int temperature = tag.getIntOr("temperature", 0);
+	int pressure = tag.getIntOr("pressure", 0);
 	return VoltaicGases.GAS_REGISTRY.getOptional(name).filter(gas -> gas != VoltaicGases.EMPTY.get())
 		.map(gas -> new GasStack(gas, amount, temperature, pressure)).orElse(GasStack.EMPTY);
     }

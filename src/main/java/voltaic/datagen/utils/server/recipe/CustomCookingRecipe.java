@@ -31,7 +31,9 @@ public abstract class CustomCookingRecipe<T extends CustomCookingRecipe<T, A>, A
     private final float experience;
     private final int cookingTime;
 
-    /** MC 1.21.4: Ingredient.of(TagKey) is gone, tag inputs need a registry lookup. */
+    /**
+     * MC 1.21.4: Ingredient.of(TagKey) is gone, tag inputs need a registry lookup.
+     */
     private final HolderLookup.Provider registries;
 
     private @Nullable Ingredient ingredient;
@@ -72,8 +74,10 @@ public abstract class CustomCookingRecipe<T extends CustomCookingRecipe<T, A>, A
 
     @Override
     public void save(RecipeOutput output, ResourceKey<Recipe<?>> key) {
-	// NOTE: the 1.21.1 version of this method called accept() unconditionally after the
-	// conditional one, which would have thrown "Duplicate recipe" whenever conditions were
+	// NOTE: the 1.21.1 version of this method called accept() unconditionally after
+	// the
+	// conditional one, which would have thrown "Duplicate recipe" whenever
+	// conditions were
 	// set. Collapsed into a single accept.
 	RecipeOutput target = conditions.length > 0 ? output.withConditions(conditions) : output;
 	target.accept(key, makeRecipe(), null);

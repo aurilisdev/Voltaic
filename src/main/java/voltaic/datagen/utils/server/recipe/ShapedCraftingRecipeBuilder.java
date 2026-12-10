@@ -33,8 +33,9 @@ public class ShapedCraftingRecipeBuilder implements RecipeBuilder {
     private final Map<Character, Ingredient> keys = new HashMap<>();
 
     /**
-     * MC 1.21.4 removed Ingredient.of(TagKey). A tag ingredient can only be built from a
-     * resolved HolderSet, which needs a registry lookup - hence this is threaded in.
+     * MC 1.21.4 removed Ingredient.of(TagKey). A tag ingredient can only be built
+     * from a resolved HolderSet, which needs a registry lookup - hence this is
+     * threaded in.
      */
     private final HolderLookup.Provider registries;
 

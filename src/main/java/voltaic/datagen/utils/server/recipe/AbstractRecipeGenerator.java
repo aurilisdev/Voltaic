@@ -9,8 +9,9 @@ public abstract class AbstractRecipeGenerator {
     }
 
     /**
-     * MC 1.21.4: generators now also receive the registry lookup, because Ingredient
-     * can no longer be built straight from a TagKey - see BaseRecipeProvider.
+     * MC 1.21.4: generators now also receive the registry lookup, because
+     * Ingredient can no longer be built straight from a TagKey - see
+     * BaseRecipeProvider.
      */
     public abstract void addRecipes(RecipeOutput output, HolderLookup.Provider registries);
 

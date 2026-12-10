@@ -78,7 +78,6 @@ public class ScreenComponentFluidGauge extends AbstractScreenComponentGauge {
 	return texture.getLocation();
     }
 
-    @SuppressWarnings("removal")
     @Override
     protected List<? extends FormattedCharSequence> getTooltips() {
 	List<FormattedCharSequence> tooltips = new ArrayList<>();
@@ -86,7 +85,8 @@ public class ScreenComponentFluidGauge extends AbstractScreenComponentGauge {
 	if (tank != null) {
 	    FluidStack fluidStack = tank.getFluid();
 	    if (fluidStack.getAmount() > 0) {
-		tooltips.add(Component.translatable(fluidStack.getTranslationKey()).getVisualOrderText());
+		// NeoForge renamed FluidStack#getTranslationKey to #getDescriptionId in 21.5.
+		tooltips.add(Component.translatable(fluidStack.getDescriptionId()).getVisualOrderText());
 		tooltips.add(VoltaicTextUtils
 			.ratio(ChatFormatter.formatFluidMilibuckets(tank.getFluidAmount()),
 				ChatFormatter.formatFluidMilibuckets(tank.getCapacity()))

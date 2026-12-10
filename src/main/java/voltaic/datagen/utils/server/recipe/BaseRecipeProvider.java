@@ -10,11 +10,12 @@ import net.minecraft.data.recipes.RecipeProvider;
 /**
  * MC 1.21.4 port.
  *
- * RecipeProvider changed shape in three ways that matter here:
- *   - it is no longer a DataProvider, so it cannot be handed to DataGenerator.addProvider
- *     directly; a RecipeProvider.Runner wrapper has to own the PackOutput instead.
- *   - the constructor takes (HolderLookup.Provider, RecipeOutput) instead of PackOutput.
- *   - buildRecipes() lost its argument; the output is the inherited protected field.
+ * RecipeProvider changed shape in three ways that matter here: - it is no
+ * longer a DataProvider, so it cannot be handed to DataGenerator.addProvider
+ * directly; a RecipeProvider.Runner wrapper has to own the PackOutput instead.
+ * - the constructor takes (HolderLookup.Provider, RecipeOutput) instead of
+ * PackOutput. - buildRecipes() lost its argument; the output is the inherited
+ * protected field.
  */
 public abstract class BaseRecipeProvider extends RecipeProvider {
 

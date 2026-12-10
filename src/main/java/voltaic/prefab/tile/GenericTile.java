@@ -42,6 +42,7 @@ import voltaic.api.IWrenchItem;
 import voltaic.api.electricity.ICapabilityElectrodynamic;
 import voltaic.api.gas.GasTank;
 import voltaic.api.gas.IGasHandler;
+import voltaic.api.multiblock.subnodebased.parent.IMultiblockParentTile;
 import voltaic.common.block.states.VoltaicBlockStates;
 import voltaic.common.item.ItemUpgrade;
 import voltaic.common.packet.types.client.PacketUpdateCariedItemClient;
@@ -129,7 +130,7 @@ public abstract class GenericTile extends BlockEntity implements Nameable, IProp
     protected void loadAdditional(CompoundTag compound, HolderLookup.Provider registries) {
 	super.loadAdditional(compound, registries);
 	if (compound.contains(PropertyManager.NBT_KEY)) {
-	    CompoundTag propertyData = compound.getCompound(PropertyManager.NBT_KEY);
+	    CompoundTag propertyData = compound.getCompoundOrEmpty(PropertyManager.NBT_KEY);
 	    propertyManager.loadFromTag(propertyData, registries);
 	    compound.remove(PropertyManager.NBT_KEY);
 	}
@@ -340,6 +341,38 @@ public abstract class GenericTile extends BlockEntity implements Nameable, IProp
 	// useWithoutItem (which opens the menu); a plain PASS would silently swallow
 	// the click
 	return InteractionResult.TRY_WITH_EMPTY_HAND;
+    }
+
+    /**
+     * 1.21.5 removed {@code Block#onRemove}. Vanilla now calls this on the block
+     * entity immediately before discarding it, but only when the position stops
+     * holding this block and the caller did not pass
+     * {@code Block.UPDATE_SKIP_BLOCK_ENTITY_SIDEEFFECTS} - precisely the old
+     * "broken or replaced" case, so the destroy notification moved here.
+     */
+    @Override
+    public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+	super.preRemoveSideEffects(pos, state);
+	Level level = getLevel();
+	if (level == null)
+	    return;
+
+	onBlockDestroyed(level);
+
+	// 1.21.5 removed Block#onRemove, which used to carry this. It is the last point
+	// at which both the
+	// block entity and its position are still valid, so a multiblock controller
+	// refreshes its subnodes
+	// here. Note that vanilla no longer reports the state the position is turning
+	// into, so unlike the
+	// old Block#onRemove this also clears the children when the machine is swapped
+	// for another machine
+	// rather than only when it becomes air - a machine that is gone cannot keep
+	// children pointing at it.
+	if (this instanceof IMultiblockParentTile multi) {
+	    multi.onNodeReplaced(level, pos, true);
+	    multi.onNodeReplaced(level, pos, false);
+	}
     }
 
     public void onBlockDestroyed(Level level) {

@@ -45,8 +45,9 @@ public class ModelStateRotation implements ModelState {
 	transformation = new Transformation(null, q, null, null);
     }
 
+    // 1.21.5 renamed ModelState#getRotation() to #transformation()
     @Override
-    public Transformation getRotation() {
+    public Transformation transformation() {
 	return transformation;
     }
 

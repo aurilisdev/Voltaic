@@ -1,0 +1,240 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.14/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :cacheVersionManifest1.21.5 UP-TO-DATE
+> Task :cacheVersionExecutableClient1.21.5 UP-TO-DATE
+> Task :cacheVersionExecutableServer1.21.5 UP-TO-DATE
+> Task :cacheVersionMappingsClient1.21.5 UP-TO-DATE
+> Task :cacheVersionMappingsServer1.21.5 UP-TO-DATE
+> Task :neoFormListLibraries UP-TO-DATE
+> Task :neoFormStripClient UP-TO-DATE
+> Task :neoFormExtractServer UP-TO-DATE
+> Task :neoFormStripServer UP-TO-DATE
+> Task :neoFormMerge UP-TO-DATE
+> Task :neoFormMergeMappings UP-TO-DATE
+> Task :neoFormRename UP-TO-DATE
+> Task :neoFormDecompile UP-TO-DATE
+> Task :neoFormApplyForgesAccessTransformer UP-TO-DATE
+> Task :neoFormApplyUserAccessTransformer UP-TO-DATE
+> Task :neoFormInject UP-TO-DATE
+> Task :neoFormPatch UP-TO-DATE
+> Task :neoFormPatchUserDev UP-TO-DATE
+> Task :neoFormApplyOfficialMappings UP-TO-DATE
+> Task :neoFormUnzipAdditionalSources UP-TO-DATE
+> Task :neoFormUnzipSources UP-TO-DATE
+> Task :create1.21.5ClientExtraJar UP-TO-DATE
+> Task :selectRawArtifactNg_dummy_ng.net.minecraft_client_1.21.5_client-extra UP-TO-DATE
+> Task :neoFormRecompile UP-TO-DATE
+> Task :neoFormPackRecomp UP-TO-DATE
+> Task :supplyRawJarForneoFormJoined1.21.5-20250325.162830 UP-TO-DATE
+> Task :selectRawArtifactNg_dummy_ng.net.neoforged_neoforge_21.5.101 UP-TO-DATE
+> Task :compileJava UP-TO-DATE
+> Task :processResources
+> Task :classes
+> Task :neoFormJoined1.21.5-20250325.162830DownloadAssets UP-TO-DATE
+> Task :neoFormJoined1.21.5-20250325.162830ExtractNatives
+> Task :writeMinecraftClasspathClientData
+
+> Task :runClientData
+[00:59:34] [main/INFO]: ModLauncher running: args [--mod, voltaic, --all, --output, C:\Users\Bruker\Desktop\Modding 1.21\Voltaic\src\generated\resources, --existing, C:\Users\Bruker\Desktop\Modding 1.21\Voltaic\src\main\resources, --launchTarget, neoforgeclientdatadev, --assetIndex, asset-index, --assetsDir, C:\Users\Bruker\.gradle\caches\minecraft\assets, --fml.fmlVersion, 7.0.13, --fml.mcVersion, 1.21.5, --fml.neoForgeVersion, 21.5.101, --fml.neoFormVersion, 20250325.162830]
+[00:59:34] [main/INFO]: JVM identified as Eclipse Adoptium OpenJDK 64-Bit Server VM 21.0.11+10-LTS
+[00:59:34] [main/INFO]: ModLauncher 11.0.4+main.d2e20e43 starting: java version 21.0.11 by Eclipse Adoptium; OS Windows 11 arch amd64 version 10.0
+[00:59:34] [main/WARN]: Configuration file C:\Users\Bruker\Desktop\Modding 1.21\Voltaic\runs\clientData\config\fml.toml is not correct. Correcting
+[00:59:34] [main/WARN]: Incorrect key [earlyWindowSkipGLVersions] was corrected from [] to null
+[00:59:34] [main/INFO]: ImmediateWindowProvider not loading because launch target is neoforgeclientdatadev
+[00:59:34] [main/INFO]: SpongePowered MIXIN Subsystem Version=0.8.7 Source=union:/C:/Users/Bruker/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.15.2+mixin.0.8.7/2af2f021d8e02a0220dc27a7a72b4666d66d44ca/sponge-mixin-0.15.2+mixin.0.8.7.jar%23166!/ Service=ModLauncher Env=CLIENT
+[00:59:34] [main/INFO]: Found mod file "neoforge-21.5.101.jar" [locator: neoforge devenv provider ([C:\Users\Bruker\Desktop\Modding 1.21\Voltaic\.gradle\repositories\ng_dummy_ng\net\neoforged\neoforge\21.5.101\neoforge-21.5.101.jar])]
+[00:59:34] [main/INFO]: Found mod file "neoforge-21.5.101.jar" [locator: neoforge devenv provider ([C:\Users\Bruker\Desktop\Modding 1.21\Voltaic\.gradle\repositories\ng_dummy_ng\net\neoforged\neoforge\21.5.101\neoforge-21.5.101.jar])]
+[00:59:34] [main/INFO]: Found mod file "main" [locator: userdev mods and services, reader: mod manifest]
+[00:59:35] [main/INFO]: Found mod file "neoforge-21.5.101.jar" [locator: userdev mods and services, reader: mod manifest]
+[00:59:35] [main/INFO]: Found mod file "jei-1.21.5-neoforge-21.4.0.27.jar" [locator: userdev mods and services, reader: mod manifest]
+[00:59:35] [main/INFO]: Found gamelibrary file "mixinextras-neoforge-0.5.3.jar" [locator: userdev mods and services, reader: mod manifest]
+[00:59:35] [main/WARN]: Attempted to select a dependency jar for JarJar which was passed in as source: library:mixinextras.neoforge. Using Mod File: C:\Users\Bruker\.gradle\caches\modules-2\files-2.1\io.github.llamalad7\mixinextras-neoforge\0.5.3\a0919957808de97707c5fb4ce073e66aeef3e187\mixinextras-neoforge-0.5.3.jar
+[00:59:35] [main/INFO]: Found 1 dependencies adding them to mods collection
+[00:59:35] [main/INFO]: Found library file "net.neoforged.neoforge-coremods-21.5.101.jar" [parent: neoforge-21.5.101.jar, locator: jarinjar, reader: mod manifest]
+[00:59:35] [main/INFO]: 
+     Mod List:
+		Name Version (Mod Id)
+
+		Just Enough Items 21.4.0.27 (jei)
+		Minecraft 1.21.5 (minecraft)
+		NeoForge 21.5.101 (neoforge)
+		Voltaic 1.2.4 (voltaic)
+[00:59:35] [main/INFO]: Launching target 'neoforgeclientdatadev' with arguments [--assetsDir, C:\Users\Bruker\.gradle\caches\minecraft\assets, --mod, voltaic, --all, --output, C:\Users\Bruker\Desktop\Modding 1.21\Voltaic\src\generated\resources, --existing, C:\Users\Bruker\Desktop\Modding 1.21\Voltaic\src\main\resources, --assetIndex, asset-index]
+2026-12-09T23:59:35.531677300Z main WARN Advanced terminal features are not available in this environment
+[00:59:35] [main/DEBUG] [mixin/]: Preparing mixins for MixinEnvironment[DEFAULT]
+[00:59:35] [main/DEBUG] [mixin/]: Selecting config neoforge.mixins.json
+[00:59:35] [main/DEBUG] [mixin/]: Selecting config mixinextras.init.mixins.json
+[00:59:35] [main/DEBUG] [MixinExtras|Service/]: com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.5.3) is taking over from null
+[00:59:35] [main/DEBUG] [mixin/]: Registering new injector for @Inject with org.spongepowered.asm.mixin.injection.struct.CallbackInjectionInfo
+[00:59:35] [main/DEBUG] [mixin/]: Registering new injector for @ModifyArg with org.spongepowered.asm.mixin.injection.struct.ModifyArgInjectionInfo
+[00:59:35] [main/DEBUG] [mixin/]: Registering new injector for @ModifyArgs with org.spongepowered.asm.mixin.injection.struct.ModifyArgsInjectionInfo
+[00:59:35] [main/DEBUG] [mixin/]: Registering new injector for @Redirect with org.spongepowered.asm.mixin.injection.struct.RedirectInjectionInfo
+[00:59:35] [main/DEBUG] [mixin/]: Registering new injector for @ModifyVariable with org.spongepowered.asm.mixin.injection.struct.ModifyVariableInjectionInfo
+[00:59:35] [main/DEBUG] [mixin/]: Registering new injector for @ModifyConstant with org.spongepowered.asm.mixin.injection.struct.ModifyConstantInjectionInfo
+[00:59:35] [main/DEBUG] [mixin/]: Preparing neoforge.mixins.json (2)
+[00:59:35] [main/DEBUG] [mixin/]: Preparing mixinextras.init.mixins.json (0)
+[00:59:35] [main/DEBUG] [io.ne.ut.in.lo.InternalLoggerFactory/]: Using SLF4J as the default logging framework
+[00:59:35] [main/DEBUG] [io.ne.ut.ResourceLeakDetector/]: -Dio.netty.leakDetection.level: simple
+[00:59:35] [main/DEBUG] [io.ne.ut.ResourceLeakDetector/]: -Dio.netty.leakDetection.targetRecords: 4
+[00:59:35] [main/INFO] [MixinExtras|Service/]: Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.5.3).
+[00:59:35] [main/DEBUG] [mixin/]: Registering new injector for @SugarWrapper with com.llamalad7.mixinextras.sugar.impl.SugarWrapperInjectionInfo
+[00:59:35] [main/DEBUG] [mixin/]: Registering new injector for @FactoryRedirectWrapper with com.llamalad7.mixinextras.wrapper.factory.FactoryRedirectWrapperInjectionInfo
+[00:59:35] [main/DEBUG] [mixin/]: Registering new injector for @ExpressionInjectorWrapper with com.llamalad7.mixinextras.expression.impl.wrapper.ExpressionInjectorWrapperInjectionInfo
+[00:59:35] [main/DEBUG] [mixin/]: Mixing MappedRegistryAccessor from neoforge.mixins.json into net.minecraft.core.MappedRegistry
+[00:59:35] [main/DEBUG] [mixin/]: neoforge.mixins.json:MappedRegistryAccessor from mod neoforge: Class version 65 required is higher than the class version supported by the current version of Mixin (JAVA_16 supports class version 60)
+[00:59:36] [main/DEBUG] [mixin/]: Mixing BlockEntityTypeAccessor from neoforge.mixins.json into net.minecraft.world.level.block.entity.BlockEntityType
+[00:59:36] [main/DEBUG] [mixin/]: neoforge.mixins.json:BlockEntityTypeAccessor from mod neoforge: Class version 65 required is higher than the class version supported by the current version of Mixin (JAVA_16 supports class version 60)
+[00:59:37] [main/DEBUG] [io.ne.ut.in.PlatformDependent0/]: -Dio.netty.noUnsafe: false
+[00:59:37] [main/DEBUG] [io.ne.ut.in.PlatformDependent0/]: Java version: 21
+[00:59:37] [main/DEBUG] [io.ne.ut.in.PlatformDependent0/]: sun.misc.Unsafe.theUnsafe: available
+[00:59:37] [main/DEBUG] [io.ne.ut.in.PlatformDependent0/]: sun.misc.Unsafe base methods: all available
+[00:59:37] [main/DEBUG] [io.ne.ut.in.PlatformDependent0/]: sun.misc.Unsafe.storeFence: available
+[00:59:37] [main/DEBUG] [io.ne.ut.in.PlatformDependent0/]: java.nio.Buffer.address: available
+[00:59:37] [main/DEBUG] [io.ne.ut.in.PlatformDependent0/]: java.nio.Bits.unaligned: available, true
+[00:59:37] [main/DEBUG] [io.ne.ut.in.PlatformDependent0/]: java.nio.DirectByteBuffer.<init>(long, {int,long}): unavailable
+[00:59:37] [main/DEBUG] [io.ne.ut.in.PlatformDependent/]: sun.misc.Unsafe: available
+[00:59:37] [main/DEBUG] [io.ne.ut.in.PlatformDependent/]: -Dio.netty.tmpdir: C:\Users\Bruker\AppData\Local\Temp (java.io.tmpdir)
+[00:59:37] [main/DEBUG] [io.ne.ut.in.PlatformDependent/]: -Dio.netty.bitMode: 64 (sun.arch.data.model)
+[00:59:37] [main/DEBUG] [io.ne.ut.in.PlatformDependent/]: Platform: Windows
+[00:59:37] [main/DEBUG] [io.ne.ut.in.PlatformDependent/]: -Dio.netty.maxDirectMemory: -1 bytes
+[00:59:37] [main/DEBUG] [io.ne.ut.in.PlatformDependent/]: -Dio.netty.uninitializedArrayAllocationThreshold: -1
+[00:59:37] [main/DEBUG] [io.ne.ut.in.CleanerJava9/]: java.nio.ByteBuffer.cleaner(): available
+[00:59:37] [main/DEBUG] [io.ne.ut.in.PlatformDependent/]: -Dio.netty.noPreferDirect: false
+[00:59:40] [main/DEBUG] [ne.ne.ne.re.GameData/REGISTRIES]: Creating vanilla freeze snapshot
+[00:59:40] [main/DEBUG] [ne.ne.ne.re.GameData/REGISTRIES]: Vanilla freeze snapshot created
+[00:59:40] [main/INFO] [ne.ne.ne.da.lo.DatagenModLoader/]: Initializing Data Gatherer for mods [voltaic]
+[00:59:40] [main/DEBUG] [ne.ne.fm.ModWorkManager/LOADING]: Using 10 threads for parallel mod-loading
+[00:59:40] [main/DEBUG] [ne.ne.fm.ja.FMLModContainer/LOADING]: Creating FMLModContainer instance for [voltaic.Voltaic]
+[00:59:40] [main/DEBUG] [ne.ne.fm.ja.FMLModContainer/LOADING]: Creating FMLModContainer instance for [net.neoforged.neoforge.common.NeoForgeMod, net.neoforged.neoforge.client.ClientNeoForgeMod]
+[00:59:40] [main/DEBUG] [ne.ne.fm.ja.FMLModContainer/LOADING]: Creating FMLModContainer instance for [mezz.jei.neoforge.JustEnoughItems]
+[00:59:40] [modloading-worker-0/DEBUG] [ne.ne.fm.co.ConfigTracker/CONFIG]: Config file jei-server.toml for jei tracking
+[00:59:40] [modloading-worker-0/DEBUG] [ne.ne.ne.in.ve.ne.NeoForgeVersion/CORE]: Found NeoForge version 21.5.101
+[00:59:40] [modloading-worker-0/DEBUG] [ne.ne.ne.in.ve.ne.NeoForgeVersion/CORE]: Found FML version 7.0.13
+[00:59:40] [modloading-worker-0/INFO] [ne.ne.ne.co.NeoForgeMod/NEOFORGE-MOD]: NeoForge mod loading, version 21.5.101, for MC 1.21.5
+[00:59:40] [modloading-worker-0/DEBUG] [ne.ne.fm.co.ConfigTracker/CONFIG]: Config file neoforge-server.toml for neoforge tracking
+[00:59:40] [modloading-worker-0/DEBUG] [ne.ne.fm.co.ConfigTracker/CONFIG]: Config file neoforge-common.toml for neoforge tracking
+[00:59:40] [modloading-worker-0/DEBUG] [ne.ne.fm.co.ConfigTracker/CONFIG]: Config file voltaic-common.toml for voltaic tracking
+[00:59:40] [modloading-worker-0/DEBUG] [me.je.co.pl.Services/]: Loaded mezz.jei.neoforge.platform.PlatformHelper@39425ce6 for service interface mezz.jei.common.platform.IPlatformHelper
+[00:59:40] [modloading-worker-0/DEBUG] [me.je.co.co.fi.ConfigSchema/]: Localization has not loaded yet, waiting to save the config file until JEI starts.
+[00:59:40] [modloading-worker-0/DEBUG] [me.je.co.co.fi.ConfigSchema/]: Localization has not loaded yet, waiting to save the config file until JEI starts.
+[00:59:40] [modloading-worker-0/DEBUG] [me.je.co.co.fi.ConfigSchema/]: Localization has not loaded yet, waiting to save the config file until JEI starts.
+[00:59:40] [modloading-worker-0/DEBUG] [ne.ne.fm.ja.AutomaticEventSubscriber/LOADING]: Attempting to inject @EventBusSubscriber classes into the eventbus for voltaic
+[00:59:40] [modloading-worker-0/DEBUG] [ne.ne.fm.ja.AutomaticEventSubscriber/LOADING]: Scanning class voltaic.api.multiblock.assemblybased.Multiblock$MultiblockRegistry for @SubscribeEvent-annotated methods
+[00:59:40] [modloading-worker-0/DEBUG] [ne.ne.fm.ja.AutomaticEventSubscriber/]: Subscribing @EventBusSubscriber class Lvoltaic/api/multiblock/assemblybased/Multiblock$MultiblockRegistry; to the mod event bus of mod voltaic
+[00:59:40] [modloading-worker-0/DEBUG] [ne.ne.fm.ja.AutomaticEventSubscriber/LOADING]: Scanning class voltaic.api.radiation.RadiationEmitterHandler for @SubscribeEvent-annotated methods
+[00:59:40] [modloading-worker-0/DEBUG] [me.je.co.co.fi.ConfigSchema/]: Localization has not loaded yet, waiting to save the config file until JEI starts.
+[00:59:40] [modloading-worker-0/DEBUG] [ne.ne.fm.ja.AutomaticEventSubscriber/]: Subscribing @EventBusSubscriber class Lvoltaic/api/radiation/RadiationEmitterHandler; to the game event bus
+[00:59:40] [modloading-worker-0/DEBUG] [ne.ne.fm.co.ConfigTracker/CONFIG]: Config file neoforge-client.toml for neoforge tracking
+[00:59:40] [modloading-worker-0/DEBUG] [ne.ne.fm.ja.AutomaticEventSubscriber/LOADING]: Attempting to inject @EventBusSubscriber classes into the eventbus for neoforge
+[00:59:40] [modloading-worker-0/INFO] [me.je.li.lo.PluginCaller/]: Sending ConfigManager...
+[00:59:40] [modloading-worker-0/DEBUG] [ne.ne.fm.ja.AutomaticEventSubscriber/LOADING]: Scanning class voltaic.api.radiation.RadiationSystem for @SubscribeEvent-annotated methods
+[00:59:40] [modloading-worker-0/DEBUG] [ne.ne.fm.ja.AutomaticEventSubscriber/LOADING]: Scanning class net.neoforged.neoforge.network.filters.GenericPacketSplitter for @SubscribeEvent-annotated methods
+[00:59:40] [modloading-worker-0/DEBUG] [ne.ne.fm.ja.AutomaticEventSubscriber/]: Subscribing @EventBusSubscriber class Lvoltaic/api/radiation/RadiationSystem; to the game event bus
+[00:59:40] [modloading-worker-0/DEBUG] [me.je.li.lo.PluginCallerTimerRunnable/]: Sending ConfigManager: jei:minecraft...
+[00:59:40] [modloading-worker-0/DEBUG] [me.je.li.lo.PluginCallerTimerRunnable/]: Sending ConfigManager: voltaic:jei...
+[00:59:40] [modloading-worker-0/DEBUG] [ne.ne.fm.ja.AutomaticEventSubscriber/LOADING]: Scanning class voltaic.client.event.RadiationTooltipHandler for @SubscribeEvent-annotated methods
+[00:59:40] [modloading-worker-0/DEBUG] [me.je.li.lo.PluginCallerTimerRunnable/]: Sending ConfigManager: jei:neoforge_gui...
+[00:59:40] [modloading-worker-0/DEBUG] [me.je.li.lo.PluginCallerTimerRunnable/]: Sending ConfigManager: jei:debug...
+[00:59:40] [modloading-worker-0/DEBUG] [me.je.li.lo.PluginCallerTimerRunnable/]: Sending ConfigManager: jei:gui...
+[00:59:40] [modloading-worker-0/DEBUG] [me.je.li.lo.PluginCallerTimerRunnable/]: Sending ConfigManager: jei:internal...
+[00:59:40] [modloading-worker-0/DEBUG] [ne.ne.fm.ja.AutomaticEventSubscriber/]: Subscribing @EventBusSubscriber class Lvoltaic/client/event/RadiationTooltipHandler; to the game event bus
+[00:59:40] [modloading-worker-0/DEBUG] [ne.ne.fm.ja.AutomaticEventSubscriber/LOADING]: Scanning class voltaic.client.render.cape.CapeRenderer for @SubscribeEvent-annotated methods
+[00:59:40] [modloading-worker-0/INFO] [me.je.li.lo.PluginCaller/]: Sending ConfigManager took 4.019 milliseconds
+[00:59:40] [modloading-worker-0/DEBUG] [ne.ne.fm.ja.AutomaticEventSubscriber/LOADING]: Attempting to inject @EventBusSubscriber classes into the eventbus for jei
+[00:59:40] [modloading-worker-0/DEBUG] [ne.ne.fm.ja.AutomaticEventSubscriber/]: Subscribing @EventBusSubscriber class Lvoltaic/client/render/cape/CapeRenderer; to the game event bus
+[00:59:40] [modloading-worker-0/DEBUG] [ne.ne.fm.ja.AutomaticEventSubscriber/LOADING]: Scanning class voltaic.client.VoltaicClientEvents for @SubscribeEvent-annotated methods
+[00:59:40] [modloading-worker-0/DEBUG] [ne.ne.fm.ja.AutomaticEventSubscriber/]: Subscribing @EventBusSubscriber class Lvoltaic/client/VoltaicClientEvents; to the game event bus
+[00:59:40] [modloading-worker-0/DEBUG] [ne.ne.fm.ja.AutomaticEventSubscriber/LOADING]: Scanning class voltaic.client.VoltaicClientRegister for @SubscribeEvent-annotated methods
+[00:59:40] [modloading-worker-0/DEBUG] [ne.ne.fm.ja.AutomaticEventSubscriber/]: Subscribing @EventBusSubscriber class Lvoltaic/client/VoltaicClientRegister; to the mod event bus of mod voltaic
+[00:59:40] [modloading-worker-0/DEBUG] [ne.ne.fm.ja.AutomaticEventSubscriber/LOADING]: Scanning class voltaic.common.event.ServerEventHandler for @SubscribeEvent-annotated methods
+[00:59:40] [modloading-worker-0/DEBUG] [ne.ne.fm.ja.AutomaticEventSubscriber/]: Subscribing @EventBusSubscriber class Lvoltaic/common/event/ServerEventHandler; to the game event bus
+[00:59:40] [modloading-worker-0/DEBUG] [ne.ne.fm.ja.AutomaticEventSubscriber/LOADING]: Scanning class voltaic.common.network.NetworkRegistry for @SubscribeEvent-annotated methods
+[00:59:40] [modloading-worker-0/DEBUG] [ne.ne.fm.ja.AutomaticEventSubscriber/]: Subscribing @EventBusSubscriber class Lvoltaic/common/network/NetworkRegistry; to the game event bus
+[00:59:40] [modloading-worker-0/DEBUG] [io.ne.bu.AbstractByteBuf/]: -Dio.netty.buffer.checkAccessible: true
+[00:59:40] [modloading-worker-0/DEBUG] [io.ne.bu.AbstractByteBuf/]: -Dio.netty.buffer.checkBounds: true
+[00:59:40] [modloading-worker-0/DEBUG] [ne.ne.fm.ja.AutomaticEventSubscriber/LOADING]: Scanning class voltaic.common.packet.NetworkHandler for @SubscribeEvent-annotated methods
+[00:59:40] [modloading-worker-0/DEBUG] [io.ne.ut.ResourceLeakDetectorFactory/]: Loaded default ResourceLeakDetector: io.netty.util.ResourceLeakDetector@6f8ed613
+[00:59:40] [modloading-worker-0/DEBUG] [ne.ne.fm.ja.AutomaticEventSubscriber/]: Subscribing @EventBusSubscriber class Lvoltaic/common/packet/NetworkHandler; to the mod event bus of mod voltaic
+[00:59:40] [modloading-worker-0/DEBUG] [ne.ne.fm.ja.AutomaticEventSubscriber/LOADING]: Scanning class voltaic.datagen.DataGenerators for @SubscribeEvent-annotated methods
+[00:59:40] [modloading-worker-0/DEBUG] [ne.ne.fm.ja.AutomaticEventSubscriber/]: Subscribing @EventBusSubscriber class Lvoltaic/datagen/DataGenerators; to the mod event bus of mod voltaic
+[00:59:40] [modloading-worker-0/DEBUG] [ne.ne.fm.ja.AutomaticEventSubscriber/LOADING]: Scanning class voltaic.prefab.utilities.Scheduler for @SubscribeEvent-annotated methods
+[00:59:40] [modloading-worker-0/DEBUG] [ne.ne.fm.ja.AutomaticEventSubscriber/]: Subscribing @EventBusSubscriber class Lvoltaic/prefab/utilities/Scheduler; to the game event bus
+[00:59:40] [modloading-worker-0/DEBUG] [ne.ne.fm.ja.AutomaticEventSubscriber/LOADING]: Scanning class voltaic.registers.VoltaicCapabilities for @SubscribeEvent-annotated methods
+[00:59:40] [modloading-worker-0/DEBUG] [ne.ne.fm.ja.AutomaticEventSubscriber/]: Subscribing @EventBusSubscriber class Lvoltaic/registers/VoltaicCapabilities; to the mod event bus of mod voltaic
+[00:59:40] [modloading-worker-0/DEBUG] [io.ne.ut.in.InternalThreadLocalMap/]: -Dio.netty.threadLocalMap.stringBuilder.initialSize: 1024
+[00:59:40] [modloading-worker-0/DEBUG] [io.ne.ut.in.InternalThreadLocalMap/]: -Dio.netty.threadLocalMap.stringBuilder.maxSize: 4096
+[00:59:40] [modloading-worker-0/DEBUG] [ne.ne.fm.ja.AutomaticEventSubscriber/LOADING]: Scanning class voltaic.registers.VoltaicItems$VoltaicCreativeRegistry for @SubscribeEvent-annotated methods
+[00:59:40] [modloading-worker-0/DEBUG] [ne.ne.fm.ja.AutomaticEventSubscriber/]: Subscribing @EventBusSubscriber class Lvoltaic/registers/VoltaicItems$VoltaicCreativeRegistry; to the mod event bus of mod voltaic
+[00:59:40] [modloading-worker-0/DEBUG] [ne.ne.fm.ja.AutomaticEventSubscriber/LOADING]: Scanning class voltaic.Voltaic for @SubscribeEvent-annotated methods
+[00:59:40] [modloading-worker-0/DEBUG] [ne.ne.fm.ja.AutomaticEventSubscriber/]: Subscribing @EventBusSubscriber class Lvoltaic/Voltaic; to the mod event bus of mod voltaic
+[00:59:40] [modloading-worker-0/DEBUG] [io.ne.bu.PooledByteBufAllocator/]: -Dio.netty.allocator.numHeapArenas: 20
+[00:59:40] [modloading-worker-0/DEBUG] [io.ne.bu.PooledByteBufAllocator/]: -Dio.netty.allocator.numDirectArenas: 20
+[00:59:40] [modloading-worker-0/DEBUG] [io.ne.bu.PooledByteBufAllocator/]: -Dio.netty.allocator.pageSize: 8192
+[00:59:40] [modloading-worker-0/DEBUG] [io.ne.bu.PooledByteBufAllocator/]: -Dio.netty.allocator.maxOrder: 9
+[00:59:40] [modloading-worker-0/DEBUG] [io.ne.bu.PooledByteBufAllocator/]: -Dio.netty.allocator.chunkSize: 4194304
+[00:59:40] [modloading-worker-0/DEBUG] [io.ne.bu.PooledByteBufAllocator/]: -Dio.netty.allocator.smallCacheSize: 256
+[00:59:40] [modloading-worker-0/DEBUG] [io.ne.bu.PooledByteBufAllocator/]: -Dio.netty.allocator.normalCacheSize: 64
+[00:59:40] [modloading-worker-0/DEBUG] [io.ne.bu.PooledByteBufAllocator/]: -Dio.netty.allocator.maxCachedBufferCapacity: 32768
+[00:59:40] [modloading-worker-0/DEBUG] [io.ne.bu.PooledByteBufAllocator/]: -Dio.netty.allocator.cacheTrimInterval: 8192
+[00:59:40] [modloading-worker-0/DEBUG] [io.ne.bu.PooledByteBufAllocator/]: -Dio.netty.allocator.cacheTrimIntervalMillis: 0
+[00:59:40] [modloading-worker-0/DEBUG] [io.ne.bu.PooledByteBufAllocator/]: -Dio.netty.allocator.useCacheForAllThreads: false
+[00:59:40] [modloading-worker-0/DEBUG] [io.ne.bu.PooledByteBufAllocator/]: -Dio.netty.allocator.maxCachedByteBuffersPerChunk: 1023
+[00:59:40] [modloading-worker-0/DEBUG] [io.ne.bu.PooledByteBufAllocator/]: -Dio.netty.allocator.disableCacheFinalizersForFastThreadLocalThreads: false
+[00:59:40] [modloading-worker-0/DEBUG] [io.ne.bu.ByteBufUtil/]: -Dio.netty.allocator.type: pooled
+[00:59:40] [modloading-worker-0/DEBUG] [io.ne.bu.ByteBufUtil/]: -Dio.netty.threadLocalDirectBufferSize: 0
+[00:59:40] [modloading-worker-0/DEBUG] [io.ne.bu.ByteBufUtil/]: -Dio.netty.maxThreadLocalCharBufferSize: 16384
+[00:59:40] [modloading-worker-0/DEBUG] [ne.ne.fm.ja.AutomaticEventSubscriber/]: Subscribing @EventBusSubscriber class Lnet/neoforged/neoforge/network/filters/GenericPacketSplitter; to the mod event bus of mod neoforge
+[00:59:40] [modloading-worker-0/DEBUG] [ne.ne.fm.ja.AutomaticEventSubscriber/LOADING]: Scanning class net.neoforged.neoforge.network.NetworkInitialization for @SubscribeEvent-annotated methods
+[00:59:40] [modloading-worker-0/DEBUG] [ne.ne.fm.ja.AutomaticEventSubscriber/]: Subscribing @EventBusSubscriber class Lnet/neoforged/neoforge/network/NetworkInitialization; to the mod event bus of mod neoforge
+[00:59:40] [modloading-worker-0/DEBUG] [ne.ne.fm.ja.AutomaticEventSubscriber/LOADING]: Scanning class net.neoforged.neoforge.network.ConfigurationInitialization for @SubscribeEvent-annotated methods
+[00:59:40] [modloading-worker-0/DEBUG] [ne.ne.fm.ja.AutomaticEventSubscriber/]: Subscribing @EventBusSubscriber class Lnet/neoforged/neoforge/network/ConfigurationInitialization; to the mod event bus of mod neoforge
+[00:59:40] [modloading-worker-0/DEBUG] [ne.ne.fm.ja.AutomaticEventSubscriber/LOADING]: Scanning class net.neoforged.neoforge.model.data.ModelDataManager for @SubscribeEvent-annotated methods
+[00:59:40] [modloading-worker-0/DEBUG] [ne.ne.fm.ja.AutomaticEventSubscriber/]: Subscribing @EventBusSubscriber class Lnet/neoforged/neoforge/model/data/ModelDataManager; to the game event bus
+[00:59:40] [modloading-worker-0/DEBUG] [ne.ne.fm.ja.AutomaticEventSubscriber/LOADING]: Scanning class net.neoforged.neoforge.common.MonsterRoomHooks for @SubscribeEvent-annotated methods
+[00:59:40] [modloading-worker-0/DEBUG] [ne.ne.fm.ja.AutomaticEventSubscriber/]: Subscribing @EventBusSubscriber class Lnet/neoforged/neoforge/common/MonsterRoomHooks; to the game event bus
+[00:59:40] [modloading-worker-0/DEBUG] [ne.ne.fm.ja.AutomaticEventSubscriber/LOADING]: Scanning class net.neoforged.neoforge.client.ParticleBoundsDebugRenderer for @SubscribeEvent-annotated methods
+[00:59:40] [modloading-worker-0/DEBUG] [ne.ne.fm.ja.AutomaticEventSubscriber/]: Subscribing @EventBusSubscriber class Lnet/neoforged/neoforge/client/ParticleBoundsDebugRenderer; to the game event bus
+[00:59:40] [modloading-worker-0/DEBUG] [ne.ne.fm.ja.AutomaticEventSubscriber/LOADING]: Scanning class net.neoforged.neoforge.client.NeoForgeRenderPipelines for @SubscribeEvent-annotated methods
+[00:59:40] [modloading-worker-0/DEBUG] [ne.ne.fm.ja.AutomaticEventSubscriber/]: Subscribing @EventBusSubscriber class Lnet/neoforged/neoforge/client/NeoForgeRenderPipelines; to the mod event bus of mod neoforge
+[00:59:40] [modloading-worker-0/DEBUG] [ne.ne.fm.ja.AutomaticEventSubscriber/LOADING]: Scanning class net.neoforged.neoforge.client.BlockEntityRenderBoundsDebugRenderer for @SubscribeEvent-annotated methods
+[00:59:40] [modloading-worker-0/DEBUG] [ne.ne.fm.ja.AutomaticEventSubscriber/]: Subscribing @EventBusSubscriber class Lnet/neoforged/neoforge/client/BlockEntityRenderBoundsDebugRenderer; to the game event bus
+[00:59:40] [modloading-worker-0/DEBUG] [ne.ne.fm.ja.AutomaticEventSubscriber/LOADING]: Scanning class net.neoforged.neoforge.attachment.AttachmentInternals for @SubscribeEvent-annotated methods
+[00:59:40] [modloading-worker-0/DEBUG] [ne.ne.fm.ja.AutomaticEventSubscriber/]: Subscribing @EventBusSubscriber class Lnet/neoforged/neoforge/attachment/AttachmentInternals; to the game event bus
+[00:59:40] [modloading-sync-worker/DEBUG] [ne.ne.ne.re.GameData/REGISTRIES]: Unfreezing registries
+[00:59:40] [modloading-sync-worker/DEBUG] [ne.ne.ne.re.GameData/REGISTRIES]: Freezing registries
+[00:59:40] [modloading-sync-worker/DEBUG] [ne.ne.ne.re.GameData/REGISTRIES]: All registries frozen
+[00:59:40] [main/WARN] [minecraft/VanillaPackResourcesBuilder]: Assets URL 'union:/C:/Users/Bruker/Desktop/Modding%201.21/Voltaic/.gradle/repositories/ng_dummy_ng/net/neoforged/neoforge/21.5.101/neoforge-21.5.101.jar%23221!/assets/.mcassetsroot' uses unexpected schema
+[00:59:40] [main/WARN] [minecraft/VanillaPackResourcesBuilder]: Assets URL 'union:/C:/Users/Bruker/Desktop/Modding%201.21/Voltaic/.gradle/repositories/ng_dummy_ng/net/neoforged/neoforge/21.5.101/neoforge-21.5.101.jar%23221!/data/.mcassetsroot' uses unexpected schema
+[00:59:40] [main/INFO] [minecraft/DataGenerator]: Starting provider: Registries
+[00:59:40] [main/INFO] [minecraft/DataGenerator]: Registries finished after 8 ms
+[00:59:40] [main/INFO] [minecraft/DataGenerator]: Starting provider: Tags for minecraft:damage_type mod id voltaic
+[00:59:40] [main/INFO] [minecraft/DataGenerator]: Tags for minecraft:damage_type mod id voltaic finished after 5 ms
+[00:59:40] [main/INFO] [minecraft/DataGenerator]: Starting provider: Tags for minecraft:enchantment mod id voltaic
+[00:59:40] [main/INFO] [minecraft/DataGenerator]: Tags for minecraft:enchantment mod id voltaic finished after 0 ms
+[00:59:40] [main/INFO] [minecraft/DataGenerator]: Starting provider: Voltaic Recipes
+[00:59:41] [main/INFO] [minecraft/DataGenerator]: Voltaic Recipes finished after 12 ms
+[00:59:41] [main/INFO] [minecraft/DataGenerator]: Starting provider: voltaic Advancement Provider
+[00:59:41] [main/INFO] [minecraft/DataGenerator]: voltaic Advancement Provider finished after 19 ms
+[00:59:41] [main/INFO] [minecraft/DataGenerator]: Starting provider: voltaic Radiation Shielding Provider
+[00:59:41] [main/INFO] [minecraft/DataGenerator]: voltaic Radiation Shielding Provider finished after 1 ms
+[00:59:41] [main/INFO] [minecraft/DataGenerator]: Starting provider: Block States: voltaic
+[00:59:41] [main/INFO] [minecraft/DataGenerator]: Block States: voltaic finished after 3 ms
+[00:59:41] [main/INFO] [minecraft/DataGenerator]: Starting provider: Item Models: voltaic
+[00:59:41] [main/INFO] [minecraft/DataGenerator]: Item Models: voltaic finished after 3 ms
+[00:59:41] [main/INFO] [minecraft/DataGenerator]: Starting provider: Languages: en_us for mod: voltaic
+[00:59:41] [main/INFO] [minecraft/DataGenerator]: Languages: en_us for mod: voltaic finished after 2 ms
+[00:59:41] [main/INFO] [minecraft/DataGenerator]: Starting provider: Sound Definitions
+[00:59:41] [main/INFO] [minecraft/DataGenerator]: Sound Definitions finished after 4 ms
+[00:59:41] [main/INFO] [minecraft/DataGenerator]: All providers took: 64 ms
+[00:59:41] [main/INFO] [minecraft/HashCache]: Caching: total files: 68, old count: 68, new count: 68, removed stale: 1, written: 1
+
+[Incubating] Problems report is available at: file:///C:/Users/Bruker/Desktop/Modding%201.21/Voltaic/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 9.0.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/8.14/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 37s
+33 actionable tasks: 4 executed, 29 up-to-date

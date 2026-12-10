@@ -69,9 +69,9 @@ public class PropertyFluidTank extends FluidTank {
 
     @Override
     public FluidTank readFromNBT(HolderLookup.Provider lookupProvider, CompoundTag nbt) {
-	CompoundTag tag = nbt.getCompound(fluidStackProperty.getName() + "tank");
-	setFluid(FluidStack.parseOptional(lookupProvider, tag.getCompound("fluid")));
-	setCapacity(tag.getInt("capacity"));
+	CompoundTag tag = nbt.getCompoundOrEmpty(fluidStackProperty.getName() + "tank");
+	setFluid(FluidStack.parseOptional(lookupProvider, tag.getCompoundOrEmpty("fluid")));
+	setCapacity(tag.getIntOr("capacity", 0));
 	return this;
     }
 

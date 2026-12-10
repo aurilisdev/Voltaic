@@ -19,22 +19,24 @@ import net.minecraft.world.item.ItemDisplayContext;
  *
  * <p>
  * MC 1.21.4 deleted NeoForge's model-builder DSL outright - {@code ModelFile},
- * {@code BlockModelBuilder}, {@code ItemModelBuilder} and {@code ConfiguredModel}
- * are all gone, together with {@code ExistingFileHelper}. This type replaces
- * them.
+ * {@code BlockModelBuilder}, {@code ItemModelBuilder} and
+ * {@code ConfiguredModel} are all gone, together with
+ * {@code ExistingFileHelper}. This type replaces them.
  *
  * <p>
- * Emission deliberately goes through {@link net.minecraft.data.DataProvider#saveStable},
- * the same writer every other datagen provider uses. Indentation (2 spaces) and
- * key order are therefore unchanged from 1.21.1: {@code DataProvider.KEY_COMPARATOR}
- * orders keys as neoforge:conditions, type, parent, then alphabetical - which is
+ * Emission deliberately goes through
+ * {@link net.minecraft.data.DataProvider#saveStable}, the same writer every
+ * other datagen provider uses. Indentation (2 spaces) and key order are
+ * therefore unchanged from 1.21.1: {@code DataProvider.KEY_COMPARATOR} orders
+ * keys as neoforge:conditions, type, parent, then alphabetical - which is
  * exactly the order the 1.21.1 generator produced.
  *
  * <p>
- * Deliberately <b>not</b> ported, because no caller in Voltaic or Electrodynamics
- * uses them: inline {@code elements}, root {@code transform}, {@code gui_light},
- * and the texture-existence assertions {@code ExistingFileHelper} used to perform.
- * Each is straightforward to add back if a future caller needs it.
+ * Deliberately <b>not</b> ported, because no caller in Voltaic or
+ * Electrodynamics uses them: inline {@code elements}, root {@code transform},
+ * {@code gui_light}, and the texture-existence assertions
+ * {@code ExistingFileHelper} used to perform. Each is straightforward to add
+ * back if a future caller needs it.
  */
 public class ModelFile {
 
@@ -105,8 +107,7 @@ public class ModelFile {
     /**
      * Mark this model as the inline item model of its ClientItem definition, so
      * {@link ModelWriter} writes it into {@code items/<name>.json} instead of
-     * {@code models/item/<name>.json}. Used by
-     * {@link ModelWriter#clientFluidItem}.
+     * {@code models/item/<name>.json}. Used by {@link ModelWriter#clientFluidItem}.
      */
     void setClientItemModel() {
 	this.clientItemModel = true;
@@ -188,8 +189,10 @@ public class ModelFile {
 
     /**
      * Add a sub-model object, e.g. the {@code none}/{@code wire}/{@code inventory}
-     * entries of a cable model. Emitted as {@code {"<key>": {"parent": "<loc>"}}},
-     * which is what {@code WireModelBuilder} wrote in 1.21.1.
+     * entries of a cable model. Emitted as {@code {"<key>": {"parent": "<loc>"}}}.
+     * <p>
+     * Unused since MC 1.21.5 for cables: those three references moved into the
+     * blockstate variant as plain ids - see {@link CableBlockStateModel}.
      */
     public ModelFile model(String key, ModelFile sub) {
 	require();
@@ -298,14 +301,15 @@ public class ModelFile {
 		root.addProperty(entry.getKey(), (String) entry.getValue());
 	}
 
-	if (loader != null) {
+	ResourceLocation lloader = loader;
+	if (lloader != null) {
 	    if (loaderOptional) {
 		JsonObject loaderJson = new JsonObject();
-		loaderJson.addProperty("id", loader.toString());
+		loaderJson.addProperty("id", lloader.toString());
 		loaderJson.addProperty("optional", true);
 		root.add("loader", loaderJson);
 	    } else {
-		root.addProperty("loader", loader.toString());
+		root.addProperty("loader", lloader.toString());
 	    }
 	}
 
@@ -382,7 +386,8 @@ public class ModelFile {
 	}
 
 	/**
-	 * @return {@code null} when every value is at its default, i.e. nothing to write
+	 * @return {@code null} when every value is at its default, i.e. nothing to
+	 *         write
 	 */
 	@Nullable
 	JsonObject toJson() {

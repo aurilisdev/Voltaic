@@ -2,7 +2,7 @@ package voltaic.client.model.block.modelproperties;
 
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
-import net.neoforged.neoforge.client.model.data.ModelProperty;
+import net.neoforged.neoforge.model.data.ModelProperty;
 
 public class ModelPropertySlaveNode extends ModelProperty<ModelPropertySlaveNode.SlaveNodeWrapper> {
 
