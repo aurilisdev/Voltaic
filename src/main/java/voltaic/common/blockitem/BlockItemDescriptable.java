@@ -3,6 +3,7 @@ package voltaic.common.blockitem;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.function.Consumer;
 
 import javax.annotation.Nullable;
 
@@ -14,6 +15,7 @@ import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.block.Block;
 import voltaic.api.electricity.formatting.ChatFormatter;
 import voltaic.api.electricity.formatting.DisplayUnits;
@@ -30,9 +32,17 @@ public class BlockItemDescriptable extends BlockItemVoltaic {
 	super(block, properties, creativeTab);
     }
 
+    /**
+     * MC 1.21.5 replaced the {@code List<Component>} tooltip sink with a
+     * {@code Consumer<Component>} callback plus a {@link TooltipDisplay}. The lines
+     * are buffered and replayed in the same order, so the rendered tooltip is
+     * identical to 1.21.4.
+     */
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flagIn) {
-	super.appendHoverText(stack, context, tooltip, flagIn);
+    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display,
+	    Consumer<Component> tooltipAdder, TooltipFlag flagIn) {
+	List<Component> tooltip = new ArrayList<>();
+	super.appendHoverText(stack, context, display, tooltip::add, flagIn);
 
 	if (!initialized) {
 	    BlockItemDescriptable.initialized = true;
@@ -46,19 +56,20 @@ public class BlockItemDescriptable extends BlockItemVoltaic {
 
 	CustomData blockEntityData = stack.get(DataComponents.BLOCK_ENTITY_DATA);
 	if (blockEntityData != null) {
-	    double joules = blockEntityData.copyTag().getDouble("joules");
+	    double joules = blockEntityData.copyTag().getDoubleOr("joules", 0);
 	    if (joules > 0) {
 		tooltip.add(VoltaicTextUtils.gui("machine.stored",
 			ChatFormatter.getChatDisplayShort(joules, DisplayUnits.JOULES)));
 	    }
 	}
+	tooltip.forEach(tooltipAdder::accept);
     }
 
     @Override
     public int getMaxStackSize(ItemStack stack) {
 	CustomData blockEntityData = stack.get(DataComponents.BLOCK_ENTITY_DATA);
 
-	if (blockEntityData != null && blockEntityData.copyTag().getDouble("joules") > 0)
+	if (blockEntityData != null && blockEntityData.copyTag().getDoubleOr("joules", 0) > 0)
 	    return 1;
 
 	return super.getMaxStackSize(stack);

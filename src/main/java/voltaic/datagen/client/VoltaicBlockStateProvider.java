@@ -6,8 +6,8 @@ import voltaic.datagen.utils.client.BaseBlockstateProvider;
 import voltaic.registers.VoltaicBlocks;
 
 /**
- * MC 1.21.4: the 1.21.1 {@code ExistingFileHelper} constructor parameter is gone
- * with the helper, and the registration hook was renamed from
+ * MC 1.21.4: the 1.21.1 {@code ExistingFileHelper} constructor parameter is
+ * gone with the helper, and the registration hook was renamed from
  * {@code registerStatesAndModels()} to {@code registerModels()} by
  * {@link voltaic.datagen.utils.client.BaseModelProvider}.
  */

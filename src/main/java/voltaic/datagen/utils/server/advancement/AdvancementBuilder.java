@@ -21,6 +21,7 @@ import net.minecraft.advancements.AdvancementRewards;
 import net.minecraft.advancements.AdvancementType;
 import net.minecraft.advancements.Criterion;
 import net.minecraft.advancements.DisplayInfo;
+import net.minecraft.core.ClientAsset;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.RegistryOps;
@@ -69,28 +70,37 @@ public class AdvancementBuilder implements IAdvancementBuilderExtension {
 	    AdvancementBackgrounds background, AdvancementType frame, boolean showToast, boolean announceToChat,
 	    boolean hidden) {
 	return this.display(new DisplayInfo(new ItemStack(item), title, description,
-		Optional.ofNullable(background.loc), frame, showToast, announceToChat, hidden));
+		background.loc == null ? Optional.empty() : Optional.of(new ClientAsset(background.loc)), frame,
+		showToast, announceToChat, hidden));
     }
 
     public AdvancementBuilder display(ItemStack stack, Component title, Component description,
 	    AdvancementBackgrounds background, AdvancementType frame, boolean showToast, boolean announceToChat,
 	    boolean hidden) {
-	return this.display(new DisplayInfo(stack, title, description, Optional.of(background.loc), frame, showToast,
-		announceToChat, hidden));
+	return this.display(new DisplayInfo(stack, title, description,
+		background.loc == null ? Optional.empty() : Optional.of(new ClientAsset(background.loc)), frame,
+		showToast, announceToChat, hidden));
     }
 
+    /**
+     * @param background the advancement background's <em>asset id</em>, not its
+     *                   texture path: 1.21.5 derives {@code textures/<id path>.png}
+     *                   from it, exactly like vanilla JSON does.
+     */
     public AdvancementBuilder display(ItemStack stack, Component title, Component description,
 	    @Nullable ResourceLocation background, AdvancementType frame, boolean showToast, boolean announceToChat,
 	    boolean hidden) {
-	return this.display(new DisplayInfo(stack, title, description, Optional.of(background), frame, showToast,
+	return this.display(new DisplayInfo(stack, title, description,
+		background == null ? Optional.empty() : Optional.of(new ClientAsset(background)), frame, showToast,
 		announceToChat, hidden));
     }
 
     public AdvancementBuilder display(ItemLike item, Component title, Component description,
 	    @Nullable ResourceLocation background, AdvancementType frame, boolean showToast, boolean announceToChat,
 	    boolean hidden) {
-	return this.display(new DisplayInfo(new ItemStack(item.asItem()), title, description, Optional.of(background),
-		frame, showToast, announceToChat, hidden));
+	return this.display(new DisplayInfo(new ItemStack(item.asItem()), title, description,
+		background == null ? Optional.empty() : Optional.of(new ClientAsset(background)), frame, showToast,
+		announceToChat, hidden));
     }
 
     public AdvancementBuilder display(DisplayInfo display) {
@@ -198,12 +208,15 @@ public class AdvancementBuilder implements IAdvancementBuilderExtension {
     public static enum AdvancementBackgrounds {
 
 	NONE(null),
-	// Vanilla
-	ADVENTURE(Voltaic.vanillarl("textures/gui/advancements/backgrounds/adventure.png")), //
-	END(Voltaic.vanillarl("textures/gui/advancements/backgrounds/end.png")), //
-	HUSBANDRY(Voltaic.vanillarl("textures/gui/advancements/backgrounds/husbandry.png")), //
-	NETHER(Voltaic.vanillarl("textures/gui/advancements/backgrounds/nether.png")), //
-	STONE(Voltaic.vanillarl("textures/gui/advancements/backgrounds/stone.png")); //
+	// Vanilla. 1.21.5 stores advancement backgrounds as ClientAsset ids: the
+	// texture path is
+	// derived as "textures/<path>.png", so these ids must not carry that prefix or
+	// suffix.
+	ADVENTURE(Voltaic.vanillarl("gui/advancements/backgrounds/adventure")), //
+	END(Voltaic.vanillarl("gui/advancements/backgrounds/end")), //
+	HUSBANDRY(Voltaic.vanillarl("gui/advancements/backgrounds/husbandry")), //
+	NETHER(Voltaic.vanillarl("gui/advancements/backgrounds/nether")), //
+	STONE(Voltaic.vanillarl("gui/advancements/backgrounds/stone")); //
 
 	@Nullable
 	public final ResourceLocation loc;

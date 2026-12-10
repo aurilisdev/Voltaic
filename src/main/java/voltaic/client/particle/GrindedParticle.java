@@ -100,6 +100,10 @@ public class GrindedParticle extends TextureSheetParticle {
     }
 
     private void updateSprite(BlockPos pos) {
-	setSprite(Minecraft.getInstance().getBlockRenderer().getBlockModelShaper().getTexture(sourceState, level, pos));
+	// MC 1.21.5 dropped BlockModelShaper#getTexture(state, level, pos); the block's
+	// baked model now
+	// carries the particle sprite itself, which is also what a breaking-block
+	// animation uses.
+	setSprite(Minecraft.getInstance().getBlockRenderer().getBlockModelShaper().getParticleIcon(sourceState));
     }
 }

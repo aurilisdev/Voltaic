@@ -3,6 +3,7 @@ package voltaic.common.item;
 import java.text.DecimalFormat;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Consumer;
 
 import org.apache.commons.lang3.StringUtils;
 
@@ -22,6 +23,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import voltaic.common.item.subtype.SubtypeItemUpgrade;
@@ -48,9 +50,17 @@ public class ItemUpgrade extends ItemVoltaic {
 	this.subtype = subtype;
     }
 
+    /**
+     * MC 1.21.5 replaced the {@code List<Component>} tooltip sink with a
+     * {@code Consumer<Component>} callback plus a {@link TooltipDisplay}. The lines
+     * are buffered and replayed in the same order, so the rendered tooltip is
+     * identical to 1.21.4.
+     */
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flagIn) {
-	super.appendHoverText(stack, context, tooltip, flagIn);
+    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display,
+	    Consumer<Component> tooltipAdder, TooltipFlag flagIn) {
+	List<Component> tooltip = new ArrayList<>();
+	super.appendHoverText(stack, context, display, tooltip::add, flagIn);
 	if (subtype == SubtypeItemUpgrade.advancedcapacity || subtype == SubtypeItemUpgrade.basiccapacity) {
 	    double capacityMultiplier = subtype == SubtypeItemUpgrade.advancedcapacity ? 2.25 : 1.5;
 	    double voltageMultiplier = subtype == SubtypeItemUpgrade.advancedcapacity ? 4 : 2;
@@ -113,6 +123,7 @@ public class ItemUpgrade extends ItemVoltaic {
 	if (subtype == SubtypeItemUpgrade.range) {
 	    tooltip.add(VoltaicTextUtils.tooltip("info.range").withStyle(ChatFormatting.GRAY));
 	}
+	tooltip.forEach(tooltipAdder::accept);
     }
 
     @Override

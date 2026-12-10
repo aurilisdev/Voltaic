@@ -7,15 +7,14 @@ import com.mojang.datafixers.util.Pair;
 
 import net.minecraft.core.HolderLookup;
 import net.minecraft.tags.TagKey;
-import voltaic.datagen.utils.server.recipe.VoltaicRecipeIngredients;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.material.Fluid;
 import net.neoforged.neoforge.fluids.FluidStack;
 import voltaic.common.recipe.categories.fluiditem2item.FluidItem2ItemRecipe;
 import voltaic.common.recipe.recipeutils.CountableIngredient;
 import voltaic.common.recipe.recipeutils.FluidIngredient;
+import voltaic.datagen.utils.server.recipe.VoltaicRecipeIngredients;
 
 public class FluidItem2ItemBuilder<T extends FluidItem2ItemRecipe>
 	extends BaseRecipeBuilder<T, FluidItem2ItemBuilder<T>> {
@@ -31,7 +30,8 @@ public class FluidItem2ItemBuilder<T extends FluidItem2ItemRecipe>
     private final List<Pair<TagKey<Fluid>, Integer>> tagFluidIngredients = new ArrayList<>();
 
     public FluidItem2ItemBuilder(FluidItem2ItemRecipe.Factory<T> factory, ItemStack output, RecipeCategory category,
-	    String parent, String name, String group, double experience, int processTime, double usagePerTick, HolderLookup.Provider registries) {
+	    String parent, String name, String group, double experience, int processTime, double usagePerTick,
+	    HolderLookup.Provider registries) {
 	super(category, parent, name, group, experience, processTime, usagePerTick, registries);
 	this.factory = factory;
 	this.output = output;
@@ -49,7 +49,8 @@ public class FluidItem2ItemBuilder<T extends FluidItem2ItemRecipe>
 	    itemIngs.add(new CountableIngredient(VoltaicRecipeIngredients.ofStack(item), item.getCount()));
 	}
 	for (Pair<TagKey<Item>, Integer> pair : tagItemIngredients) {
-	    itemIngs.add(new CountableIngredient(VoltaicRecipeIngredients.ofTag(pair.getFirst(), registries), pair.getSecond()));
+	    itemIngs.add(new CountableIngredient(VoltaicRecipeIngredients.ofTag(pair.getFirst(), registries),
+		    pair.getSecond()));
 	}
 
 	List<FluidIngredient> fluidIngs = new ArrayList<>();

@@ -243,7 +243,8 @@ public final class Location {
     }
 
     public static Location readFromNBT(CompoundTag nbt, String name) {
-	return new Location(nbt.getDouble(name + "X"), nbt.getDouble(name + "Y"), nbt.getDouble(name + "Z"));
+	return new Location(nbt.getDoubleOr(name + "X", 0), nbt.getDoubleOr(name + "Y", 0),
+		nbt.getDoubleOr(name + "Z", 0));
     }
 
     public void writeToNBT(CompoundTag nbt, String name) {

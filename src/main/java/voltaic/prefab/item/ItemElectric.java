@@ -1,6 +1,8 @@
 package voltaic.prefab.item;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Consumer;
 import java.util.function.Function;
 
 import net.minecraft.ChatFormatting;
@@ -15,6 +17,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.TooltipDisplay;
 import voltaic.api.electricity.formatting.ChatFormatter;
 import voltaic.api.electricity.formatting.DisplayUnits;
 import voltaic.api.item.IItemElectric;
@@ -55,9 +58,17 @@ public class ItemElectric extends ItemVoltaic implements IItemElectric {
 	return getJoulesStored(stack) < getMaximumCapacity(stack);
     }
 
+    /**
+     * MC 1.21.5 replaced the {@code List<Component>} tooltip sink with a
+     * {@code Consumer<Component>} callback plus a {@link TooltipDisplay}. The lines
+     * are buffered and replayed in the same order, so the rendered tooltip is
+     * identical to 1.21.4.
+     */
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flagIn) {
-	super.appendHoverText(stack, context, tooltip, flagIn);
+    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display,
+	    Consumer<Component> tooltipAdder, TooltipFlag flagIn) {
+	List<Component> tooltip = new ArrayList<>();
+	super.appendHoverText(stack, context, display, tooltip::add, flagIn);
 	tooltip.add(
 		VoltaicTextUtils
 			.tooltip("item.electric.info",
@@ -74,6 +85,7 @@ public class ItemElectric extends ItemVoltaic implements IItemElectric {
 	if (getDefaultStorageBattery() != Items.AIR) {
 	    IItemElectric.addBatteryTooltip(stack, context, tooltip);
 	}
+	tooltip.forEach(tooltipAdder::accept);
     }
 
     @Override

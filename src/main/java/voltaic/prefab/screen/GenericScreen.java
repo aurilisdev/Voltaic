@@ -92,7 +92,8 @@ public class GenericScreen<T extends GenericContainer> extends AbstractContainer
 	}
 	for (AbstractScreenComponent component : components) {
 	    if (component instanceof ScreenComponentSlot) {
-		// Slot decorations still render and show tooltips; the menu slot owns the click.
+		// Slot decorations still render and show tooltips; the menu slot owns the
+		// click.
 		addRenderableOnly(component);
 	    } else {
 		addRenderableWidget(component);

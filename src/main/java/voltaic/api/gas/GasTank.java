@@ -305,9 +305,9 @@ public class GasTank implements IGasTank, IGasHandler {
 
     public static GasTank readFromNbt(CompoundTag tag) {
 
-	GasStack stack = GasStack.readFromNbt(tag.getCompound("gasstack"));
+	GasStack stack = GasStack.readFromNbt(tag.getCompoundOrEmpty("gasstack"));
 
-	GasTank tank = new GasTank(tag.getInt("capacity"), tag.getInt("maxtemp"), tag.getInt("maxpres"));
+	GasTank tank = new GasTank(tag.getIntOr("capacity", 0), tag.getIntOr("maxtemp", 0), tag.getIntOr("maxpres", 0));
 
 	tank.setGas(stack);
 

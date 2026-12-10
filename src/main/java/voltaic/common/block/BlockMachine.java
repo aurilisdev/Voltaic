@@ -83,25 +83,12 @@ public class BlockMachine extends GenericMachineBlock implements IMultiblockPare
 	}
     }
 
-    @Override
-    public void onRemove(BlockState state, Level worldIn, BlockPos pos, BlockState newState, boolean isMoving) {
-	BlockEntity tile = worldIn.getBlockEntity(pos);
-	if (state.getBlock() != newState.getBlock()
-		|| state.getValue(VoltaicBlockStates.FACING) == newState.getValue(VoltaicBlockStates.FACING)) {
-
-	    if (tile instanceof IMultiblockParentTile multi) {
-		multi.onNodeReplaced(worldIn, pos, true);
-	    }
-	}
-	if (newState.isAir()) {
-	    if (tile instanceof IMultiblockParentTile multi) {
-		multi.onNodeReplaced(worldIn, pos, false);
-	    }
-	}
-
-	super.onRemove(state, worldIn, pos, newState, isMoving);
-
-    }
+    /**
+     * 1.21.5 deleted {@code Block#onRemove}. The multiblock subnode refresh this
+     * override performed now happens in
+     * {@link voltaic.prefab.tile.GenericTile#preRemoveSideEffects}, the only 1.21.5
+     * hook that still sees a valid block entity at the removed position.
+     */
 
     @Override
     public boolean hasMultiBlock() {

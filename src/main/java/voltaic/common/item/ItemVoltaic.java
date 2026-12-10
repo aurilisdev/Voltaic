@@ -5,7 +5,9 @@ import java.util.List;
 import javax.annotation.Nullable;
 
 import net.minecraft.core.Holder;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.CreativeModeTab;
@@ -65,9 +67,16 @@ public class ItemVoltaic extends Item implements CreativeTabSupplier {
 	return super.onEntityItemUpdate(stack, entity);
     }
 
+    /**
+     * MC 1.21.5 narrowed this NeoForge hook from
+     * {@code (ItemStack, Level, Entity, int, boolean)} to
+     * {@code (ItemStack, ServerLevel, Entity, EquipmentSlot)}. The slot index and
+     * selection flag were never used here, and radiation is gameplay state, so the
+     * server-only signature is the correct authority.
+     */
     @Override
-    public void inventoryTick(ItemStack stack, Level world, Entity entity, int itemSlot, boolean isSelected) {
-	super.inventoryTick(stack, world, entity, itemSlot, isSelected);
+    public void inventoryTick(ItemStack stack, ServerLevel world, Entity entity, @Nullable EquipmentSlot slot) {
+	super.inventoryTick(stack, world, entity, slot);
 
 	if (VoltaicConfig.INSTANCE.RADIATION_SYSTEM_ENABLED.isFalse())
 	    return;

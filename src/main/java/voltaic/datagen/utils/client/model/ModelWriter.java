@@ -21,15 +21,16 @@ import net.minecraft.world.level.block.Block;
  *
  * <p>
  * Replaces the two NeoForge 1.21.1 providers {@code BlockStateProvider} and
- * {@code ItemModelProvider}, both of which 1.21.4 deleted. One instance serves a
- * whole mod: models are collected here and written once, rather than each provider
- * writing its own copy of the tree.
+ * {@code ItemModelProvider}, both of which 1.21.4 deleted. One instance serves
+ * a whole mod: models are collected here and written once, rather than each
+ * provider writing its own copy of the tree.
  *
  * <p>
- * Paths follow vanilla's convention exactly - {@code assets/<ns>/models/...} and
- * {@code assets/<ns>/blockstates/...} - via {@link PackOutput.PathProvider}, and
- * files are written through {@link DataProvider#saveStable} so indentation and key
- * order match every other datagen output.
+ * Paths follow vanilla's convention exactly - {@code assets/<ns>/models/...}
+ * and {@code assets/<ns>/blockstates/...} - via
+ * {@link PackOutput.PathProvider}, and files are written through
+ * {@link DataProvider#saveStable} so indentation and key order match every
+ * other datagen output.
  *
  * <p>
  * The 1.21.1 {@code ExistingFileHelper} is gone, so two behaviours it used to
@@ -49,8 +50,8 @@ public class ModelWriter {
      * <p>
      * MC 1.21.4 split item rendering in two: this folder holds the
      * {@code ClientItem} definition that {@code ClientItemInfoLoader} reads, and
-     * {@code models/item/} holds the model that definition points at. An item
-     * with no file here has no baked model at all.
+     * {@code models/item/} holds the model that definition points at. An item with
+     * no file here has no baked model at all.
      */
     public static final String CLIENT_ITEM_FOLDER = "items";
 
@@ -98,7 +99,8 @@ public class ModelWriter {
 	ResourceLocation location = path.contains(":") ? ResourceLocation.parse(path)
 		: ResourceLocation.fromNamespaceAndPath(modId, path);
 	if (!location.getPath().contains("/"))
-	    location = ResourceLocation.fromNamespaceAndPath(location.getNamespace(), folder + "/" + location.getPath());
+	    location = ResourceLocation.fromNamespaceAndPath(location.getNamespace(),
+		    folder + "/" + location.getPath());
 	return register(location, true);
     }
 
@@ -110,7 +112,8 @@ public class ModelWriter {
      * A reference to a model this writer does not own. Only its location is
      * meaningful; it is never written to disk.
      *
-     * <p>The path is used verbatim, so it must already carry its sub-folder.
+     * <p>
+     * The path is used verbatim, so it must already carry its sub-folder.
      */
     public ModelFile getExistingFile(ResourceLocation location) {
 	return register(location, false);
@@ -120,18 +123,19 @@ public class ModelWriter {
      * As {@link #getExistingFile(ResourceLocation)}, but prefixes {@code folder}
      * when the path carries none.
      *
-     * <p>This reproduces 1.21.1's {@code getExistingFile}, which ran its argument
+     * <p>
+     * This reproduces 1.21.1's {@code getExistingFile}, which ran its argument
      * through {@code extendWithFolder}. That single step is what turns a bare
      * {@code minecraft:cube} into the real {@code minecraft:block/cube}, and a bare
-     * {@code voltaic:multisubnode} into {@code voltaic:block/multisubnode} - i.e. it
-     * is what makes a block registry key resolve to the model file it actually
+     * {@code voltaic:multisubnode} into {@code voltaic:block/multisubnode} - i.e.
+     * it is what makes a block registry key resolve to the model file it actually
      * lives at. Omitting it silently produces dangling model references.
      */
     public ModelFile getExistingFile(String folder, ResourceLocation location) {
 	if (location.getPath().contains("/"))
 	    return getExistingFile(location);
-	return getExistingFile(ResourceLocation.fromNamespaceAndPath(location.getNamespace(),
-		folder + "/" + location.getPath()));
+	return getExistingFile(
+		ResourceLocation.fromNamespaceAndPath(location.getNamespace(), folder + "/" + location.getPath()));
     }
 
     public ModelFile getExistingFile(String path) {
@@ -153,8 +157,8 @@ public class ModelWriter {
 
     /**
      * Get (or create) the blockstate builder for a block. The builder stays live
-     * until {@link #save}, so call sites may keep configuring it across calls -
-     * the same contract 1.21.1's {@code getVariantBuilder} had.
+     * until {@link #save}, so call sites may keep configuring it across calls - the
+     * same contract 1.21.1's {@code getVariantBuilder} had.
      */
     public BlockstateBuilder blockstate(Block block) {
 	return blockstates.computeIfAbsent(BuiltInRegistries.BLOCK.getKey(block), $ -> new BlockstateBuilder());
@@ -177,7 +181,8 @@ public class ModelWriter {
      * {@code models/item/<name>.json} was the whole story.
      *
      * @param itemName the item's registry path, i.e. the ClientItem id
-     * @param model    the item model this points at, usually under {@code models/item/}
+     * @param model    the item model this points at, usually under
+     *                 {@code models/item/}
      */
     public void clientItem(String itemName, ModelFile model) {
 	clientItems.put(ResourceLocation.fromNamespaceAndPath(modId, itemName), model);
@@ -188,9 +193,9 @@ public class ModelWriter {
      * referenced. Required for codec-based item models that only exist inside an
      * item definition - {@code neoforge:fluid_container} among them - because
      * {@code minecraft:model} bakes its target as a plain block model, which a
-     * fluid container is not, and the standalone file would then fail to parse.
-     * The model's JSON is written verbatim as the definition's {@code "model"}
-     * object, and no {@code models/item/} file is produced for it.
+     * fluid container is not, and the standalone file would then fail to parse. The
+     * model's JSON is written verbatim as the definition's {@code "model"} object,
+     * and no {@code models/item/} file is produced for it.
      */
     public void clientFluidItem(String itemName, ModelFile model) {
 	model.setClientItemModel();
@@ -198,8 +203,8 @@ public class ModelWriter {
     }
 
     /**
-     * Attach a {@code "tints"} array to the ClientItem definition of an item.
-     * MC 1.21.4 replaced per-layer colour handlers with data-driven
+     * Attach a {@code "tints"} array to the ClientItem definition of an item. MC
+     * 1.21.4 replaced per-layer colour handlers with data-driven
      * {@link net.minecraft.client.color.item.ItemTintSource}s listed here: entry
      * <i>n</i> tints the model layer whose baked tint index is <i>n</i>, matching
      * the old {@code (stack, tintIndex)} handler contract. Call after (or before -
@@ -212,7 +217,9 @@ public class ModelWriter {
 
     // ---------------------------------------------------------------- templates
 
-    /** A model whose parent already exists - 1.21.1's {@code withExistingParent}. */
+    /**
+     * A model whose parent already exists - 1.21.1's {@code withExistingParent}.
+     */
     public ModelFile withExistingParent(String name, ResourceLocation parent) {
 	return withExistingParent(BLOCK_FOLDER, name, parent);
     }
@@ -226,12 +233,18 @@ public class ModelWriter {
 	return getBuilder(folder, name).parent(getExistingFile(folder, parent));
     }
 
-    /** Item-model equivalent of {@link #withExistingParent(String, ResourceLocation)}. */
+    /**
+     * Item-model equivalent of
+     * {@link #withExistingParent(String, ResourceLocation)}.
+     */
     public ModelFile itemWithExistingParent(String name, ResourceLocation parent) {
 	return withExistingParent(ITEM_FOLDER, name, parent);
     }
 
-    /** Item-model equivalent of {@link #getBuilder(String)}, i.e. {@code models/item/...}. */
+    /**
+     * Item-model equivalent of {@link #getBuilder(String)}, i.e.
+     * {@code models/item/...}.
+     */
     public ModelFile itemBuilder(String path) {
 	return getBuilder(ITEM_FOLDER, path);
     }
@@ -242,7 +255,8 @@ public class ModelWriter {
 
     private ModelFile sideBottomTop(String name, String parent, ResourceLocation side, ResourceLocation bottom,
 	    ResourceLocation top) {
-	return withExistingParent(name, mcLoc(parent)).texture("side", side).texture("bottom", bottom).texture("top", top);
+	return withExistingParent(name, mcLoc(parent)).texture("side", side).texture("bottom", bottom).texture("top",
+		top);
     }
 
     public ModelFile cubeAll(String name, ResourceLocation texture) {
@@ -294,8 +308,7 @@ public class ModelWriter {
 	}
 
 	for (Map.Entry<ResourceLocation, ModelFile> entry : clientItems.entrySet()) {
-	    JsonObject json = entry.getValue().isClientItemModel()
-		    ? inlineClientItemJson(entry.getValue().toJson())
+	    JsonObject json = entry.getValue().isClientItemModel() ? inlineClientItemJson(entry.getValue().toJson())
 		    : clientItemJson(entry.getValue().getLocation());
 	    JsonArray tints = clientItemTints.get(entry.getKey());
 	    if (tints != null)
@@ -332,8 +345,8 @@ public class ModelWriter {
      * directly as {@code "model"}, see {@link #clientFluidItem}.
      */
     private static JsonObject inlineClientItemJson(JsonObject model) {
-    JsonObject root = new JsonObject();
-    root.add("model", model);
-    return root;
+	JsonObject root = new JsonObject();
+	root.add("model", model);
+	return root;
     }
 }

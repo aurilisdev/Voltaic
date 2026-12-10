@@ -1,6 +1,7 @@
 package voltaic.common.item.gear;
 
-import java.util.List;
+import java.net.URI;
+import java.util.function.Consumer;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Holder;
@@ -17,6 +18,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.Level;
 import voltaic.common.inventory.container.ContainerGuidebook;
 import voltaic.common.item.ItemVoltaic;
@@ -39,11 +41,17 @@ public class ItemGuidebook extends ItemVoltaic {
 	super(properties.setId(ResourceKey.create(Registries.ITEM, id)), creativeTab);
     }
 
+    /**
+     * MC 1.21.5 replaced the {@code List<Component>} tooltip sink with a
+     * {@code Consumer<Component>} callback plus a {@link TooltipDisplay}. The lines
+     * are emitted in the same order as before.
+     */
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltips, TooltipFlag flag) {
-	tooltips.add(VoltaicTextUtils.tooltip("info.guidebookuse").withStyle(ChatFormatting.LIGHT_PURPLE));
-	tooltips.add(VoltaicTextUtils.tooltip("guidebookname").withStyle(ChatFormatting.LIGHT_PURPLE));
-	super.appendHoverText(stack, context, tooltips, flag);
+    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display,
+	    Consumer<Component> tooltips, TooltipFlag flag) {
+	tooltips.accept(VoltaicTextUtils.tooltip("info.guidebookuse").withStyle(ChatFormatting.LIGHT_PURPLE));
+	tooltips.accept(VoltaicTextUtils.tooltip("guidebookname").withStyle(ChatFormatting.LIGHT_PURPLE));
+	super.appendHoverText(stack, context, display, tooltips, flag);
     }
 
     @Override
@@ -52,9 +60,12 @@ public class ItemGuidebook extends ItemVoltaic {
 	    if (player.isShiftKeyDown()) {
 		// 1.21.4 removed Player#sendSystemMessage; the client-side replacement
 		// displays the clickable wiki link through the local chat instead.
-		player.displayClientMessage(VoltaicTextUtils.chatMessage("guidebookclick")
-			.withStyle(ChatFormatting.BOLD, ChatFormatting.RED)
-			.withStyle(style -> style.withClickEvent(new ClickEvent(ClickEvent.Action.OPEN_URL, LINK))),
+		player.displayClientMessage(
+			VoltaicTextUtils.chatMessage("guidebookclick")
+				.withStyle(ChatFormatting.BOLD, ChatFormatting.RED)
+				// MC 1.21.5 turned ClickEvent into an interface with record implementations;
+				// OPEN_URL became ClickEvent.OpenUrl and now takes a URI rather than a String.
+				.withStyle(style -> style.withClickEvent(new ClickEvent.OpenUrl(URI.create(LINK)))),
 			false);
 		return InteractionResult.PASS;
 	    }

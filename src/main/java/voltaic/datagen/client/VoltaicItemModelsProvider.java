@@ -8,9 +8,10 @@ import voltaic.datagen.utils.client.BaseItemModelsProvider;
 import voltaic.registers.VoltaicItems;
 
 /**
- * MC 1.21.4: the 1.21.1 {@code ExistingFileHelper} constructor parameter is gone
- * with the helper, and the registration hook was renamed from {@code registerModels()}
- * on {@code ItemModelProvider} to the shared {@code registerModels()} on
+ * MC 1.21.4: the 1.21.1 {@code ExistingFileHelper} constructor parameter is
+ * gone with the helper, and the registration hook was renamed from
+ * {@code registerModels()} on {@code ItemModelProvider} to the shared
+ * {@code registerModels()} on
  * {@link voltaic.datagen.utils.client.BaseModelProvider}.
  */
 public class VoltaicItemModelsProvider extends BaseItemModelsProvider {

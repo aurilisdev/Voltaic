@@ -1,154 +1,191 @@
 package voltaic.client.model.block.bakerytypes;
 
-import java.util.HashMap;
+import java.util.ArrayList;
 import java.util.List;
 
-import com.google.common.collect.ImmutableList;
-import com.google.gson.JsonDeserializationContext;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonParseException;
+import javax.annotation.Nullable;
 
-import net.minecraft.client.Minecraft;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.block.model.BakedQuad;
-import net.minecraft.client.renderer.block.model.ItemTransforms;
-import net.minecraft.client.renderer.block.model.TextureSlots;
+import net.minecraft.client.renderer.block.model.BlockModelPart;
+import net.minecraft.client.renderer.block.model.BlockStateModel;
+import net.minecraft.client.renderer.block.model.SimpleModelWrapper;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.resources.model.ModelBaker;
-import net.minecraft.client.resources.model.ModelState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
-import net.minecraft.util.context.ContextMap;
 import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.client.ChunkRenderTypeSet;
-import net.neoforged.neoforge.client.model.AbstractUnbakedModel;
-import net.neoforged.neoforge.client.model.IDynamicBakedModel;
-import net.neoforged.neoforge.client.model.StandardModelParameters;
-import net.neoforged.neoforge.client.model.UnbakedModelLoader;
-import net.neoforged.neoforge.client.model.data.ModelData;
+import net.neoforged.neoforge.client.model.DynamicBlockStateModel;
+import net.neoforged.neoforge.client.model.block.CustomUnbakedBlockStateModel;
+import net.neoforged.neoforge.model.data.ModelData;
 import voltaic.Voltaic;
 import voltaic.api.multiblock.assemblybased.MultiblockSlaveNode;
-import voltaic.api.multiblock.assemblybased.TileMultiblockSlave;
 import voltaic.client.VoltaicClientRegister;
 import voltaic.client.model.block.modelproperties.ModelPropertySlaveNode;
 
 /**
- * Loader for multiblock slave nodes.
+ * The multiblock slave node block model.
  * <p>
- * Ported from the removed {@code IGeometryLoader}/{@code IUnbakedGeometry} API
- * to the MC 1.21.4 / NeoForge 21.4 {@link UnbakedModelLoader} +
- * {@link AbstractUnbakedModel} API.
+ * MC 1.21.5 deleted {@code BakedModel} and NeoForge's
+ * {@code IDynamicBakedModel}, and moved custom models from the model file to
+ * the <em>blockstate</em> file, so this is now a
+ * {@link CustomUnbakedBlockStateModel} reached through a {@code "type"} key in
+ * a blockstate variant rather than an {@code UnbakedModelLoader} reached
+ * through {@code "loader"} in a model file. It is registered in
+ * {@link VoltaicClientRegister#registerBlockStateModels}.
+ * <p>
+ * The emitted blockstate JSON is:
+ *
+ * <pre>
+ * { "variants": { "": { "type": "voltaic:volltaicslavenodeloader" } } }
+ * </pre>
+ *
+ * which replaces the 1.21.4 model file carrying {@code "loader"}, an inline
+ * {@code "model"} object and a {@code render_type}. The referenced multiblock
+ * geometry is no longer a parent: which of the six baked variants to draw is
+ * decided per block position, from the slave node tile's own model id and
+ * facing, which 1.21.5 hands to geometry collection through the level argument.
  */
-public class SlaveNodeModelLoader implements UnbakedModelLoader<SlaveNodeModelLoader.SlaveNodeModelUnbaked> {
+public final class SlaveNodeModelLoader {
 
+    /**
+     * The blockstate model type id. Kept - typo included - identical to the old
+     * model-loader id, so existing wiring and documentation stay meaningful; only
+     * the JSON key it is read from changed.
+     */
     public static final ResourceLocation ID = Voltaic.rl("volltaicslavenodeloader");
 
-    public static final SlaveNodeModelLoader INSTANCE = new SlaveNodeModelLoader();
-
-    @Override
-    public SlaveNodeModelUnbaked read(JsonObject json, JsonDeserializationContext context) throws JsonParseException {
-
-	return new SlaveNodeModelUnbaked(StandardModelParameters.parse(json, context));
+    private SlaveNodeModelLoader() {
     }
 
-    public static class SlaveNodeModelUnbaked extends AbstractUnbakedModel {
+    /**
+     * Unbaked slave node model: nothing to resolve, because all geometry is baked
+     * separately.
+     */
+    public record Unbaked(boolean ambientOcclusion) implements CustomUnbakedBlockStateModel {
 
-	public SlaveNodeModelUnbaked(StandardModelParameters parameters) {
-	    super(parameters);
+	public static final MapCodec<Unbaked> MAP_CODEC = RecordCodecBuilder.mapCodec(instance -> instance
+		.group(Codec.BOOL.optionalFieldOf("ambientocclusion", true).forGetter(Unbaked::ambientOcclusion))
+		.apply(instance, Unbaked::new));
+
+	@Override
+	public BlockStateModel bake(ModelBaker baker) {
+	    return new SlaveNodeModel(ambientOcclusion);
 	}
 
 	@Override
-	public BakedModel bake(TextureSlots slots, ModelBaker baker, ModelState state, boolean useAmbientOcclusion,
-		boolean usesBlockLight, ItemTransforms transforms, ContextMap additionalProperties) {
-	    return new SlaveNodeModel(useAmbientOcclusion, true, usesBlockLight, transforms);
+	public void resolveDependencies(Resolver resolver) {
+	    // The multiblock geometry is looked up by id at render time, not parented here:
+	    // the id is tile
+	    // data, so there is no single dependency this model file could declare.
 	}
 
+	@Override
+	public MapCodec<? extends CustomUnbakedBlockStateModel> codec() {
+	    return MAP_CODEC;
+	}
     }
 
-    public static class SlaveNodeModel implements IDynamicBakedModel {
+    /**
+     * The baked slave node model: forwards to whichever multiblock variant the tile
+     * points at.
+     */
+    public static class SlaveNodeModel implements DynamicBlockStateModel {
 
-	private static final List<BakedQuad> NO_QUADS = ImmutableList.of();
+	private final boolean ambientOcclusion;
 
-	private final HashMap<ResourceLocation, BakedModel> modelMap = new HashMap<>();
+	public SlaveNodeModel(boolean ambientOcclusion) {
+	    this.ambientOcclusion = ambientOcclusion;
+	}
 
-	private final boolean useAmbientOcclusion;
-	private final boolean isGui3d;
-	private final boolean usesBlockLight;
-	private final ItemTransforms transforms;
+	/**
+	 * Re-collects whenever the referenced model or facing changes. The key is
+	 * value-based so a rewired slave re-meshes, and {@code null} while the tile has
+	 * not reported yet so the placeholder does not get cached as "draws nothing".
+	 */
+	@Override
+	@Nullable
+	public Object createGeometryKey(BlockAndTintGetter level, BlockPos pos, BlockState state, RandomSource random) {
+	    ModelData data = level.getModelData(pos);
+	    if (!data.has(ModelPropertySlaveNode.INSTANCE))
+		return null;
 
-	public SlaveNodeModel(boolean useAmbientOcclusion, boolean isGui3d, boolean usesBlockLight,
-		ItemTransforms transforms) {
-	    this.useAmbientOcclusion = useAmbientOcclusion;
-	    this.isGui3d = isGui3d;
-	    this.usesBlockLight = usesBlockLight;
-	    this.transforms = transforms;
+	    ModelPropertySlaveNode.SlaveNodeWrapper wrapper = data.get(ModelPropertySlaveNode.INSTANCE);
+	    if (!MultiblockSlaveNode.hasModel(wrapper.id()))
+		return NO_GEOMETRY;
+
+	    MultiblockModelLoader.MultiblockGeometry geometry = VoltaicClientRegister.multiblockGeometry(wrapper.id());
+	    if (geometry == null)
+		return null;
+
+	    return List.of(wrapper.id(), wrapper.facing().ordinal());
 	}
 
 	@Override
-	public boolean useAmbientOcclusion() {
-	    return useAmbientOcclusion;
+	public void collectParts(BlockAndTintGetter level, BlockPos pos, BlockState state, RandomSource random,
+		List<BlockModelPart> parts) {
+	    ModelData data = level.getModelData(pos);
+	    if (!data.has(ModelPropertySlaveNode.INSTANCE))
+		return;
+
+	    ModelPropertySlaveNode.SlaveNodeWrapper wrapper = data.get(ModelPropertySlaveNode.INSTANCE);
+	    if (!MultiblockSlaveNode.hasModel(wrapper.id()))
+		return;
+
+	    MultiblockModelLoader.MultiblockGeometry geometry = VoltaicClientRegister.multiblockGeometry(wrapper.id());
+	    if (geometry == null)
+		return;
+
+	    parts.add(new Part(ambientOcclusion, geometry.get(wrapper.facing())));
 	}
 
+	/**
+	 * The 1.21.4 model drew the multisubnode texture for block particles; it is a
+	 * custom-atlas sprite rather than a model texture slot, so it still has to come
+	 * from the atlas cache.
+	 */
 	@Override
-	public boolean isGui3d() {
-	    return isGui3d;
-	}
-
-	@Override
-	public boolean usesBlockLight() {
-	    return usesBlockLight;
-	}
-
-	@Override
-	public TextureAtlasSprite getParticleIcon() {
+	public TextureAtlasSprite particleIcon() {
 	    return VoltaicClientRegister.getSprite(VoltaicClientRegister.TEXTURE_MULTISUBNODE);
 	}
 
-	@Override
-	public ItemTransforms getTransforms() {
-	    return transforms;
-	}
+	/**
+	 * Sentinel key meaning "this slave points at no multiblock"; caching it is
+	 * correct and cheap.
+	 */
+	private static final List<Object> NO_GEOMETRY = List.of();
 
-	@Override
-	public ChunkRenderTypeSet getRenderTypes(BlockState state, RandomSource rand, ModelData data) {
-	    if (data.has(ModelPropertySlaveNode.INSTANCE)) {
-		BakedModel model = modelMap.get(data.get(ModelPropertySlaveNode.INSTANCE).id());
-		return model == null ? ChunkRenderTypeSet.none() : model.getRenderTypes(state, rand, data);
+	private record Part(boolean useAmbientOcclusion, SimpleModelWrapper geometry) implements BlockModelPart {
+
+	    private static final List<BakedQuad> NO_QUADS = new ArrayList<>(0);
+
+	    @Override
+	    public List<BakedQuad> getQuads(@Nullable Direction side) {
+		return geometry == null ? NO_QUADS : geometry.getQuads(side);
 	    }
-	    return ChunkRenderTypeSet.none();
-	}
 
-	@Override
-	public List<BakedQuad> getQuads(@org.jetbrains.annotations.Nullable BlockState state,
-		@org.jetbrains.annotations.Nullable Direction side, RandomSource rand, ModelData extraData,
-		@org.jetbrains.annotations.Nullable RenderType renderType) {
-	    ModelPropertySlaveNode.SlaveNodeWrapper data = extraData.get(ModelPropertySlaveNode.INSTANCE);
-	    if (data == null || !MultiblockSlaveNode.hasModel(data.id()))
-		return NO_QUADS;
-	    BakedModel model = modelMap.get(data.id());
-	    if (model instanceof MultiblockModelLoader.MultiblockModel slave)
-		return slave.getQuads(state, side, rand, extraData, renderType);
-
-	    return NO_QUADS;
-	}
-
-	@Override
-	public ModelData getModelData(BlockAndTintGetter level, BlockPos pos, BlockState state, ModelData modelData) {
-	    if (level.getBlockEntity(pos) instanceof TileMultiblockSlave slave
-		    && MultiblockSlaveNode.hasModel(slave.renderModel.getValue())) {
-		if (modelMap.get(slave.renderModel.getValue()) == null) {
-		    modelMap.put(slave.renderModel.getValue(),
-			    Minecraft.getInstance().getModelManager().getStandaloneModel(slave.renderModel.getValue()));
-		}
-		return slave.getModelData();
+	    @Override
+	    public TextureAtlasSprite particleIcon() {
+		return geometry == null ? null : geometry.particleIcon();
 	    }
-	    return modelData;
-	}
 
+	    /**
+	     * The multiblock model files declare no render type, so keep the per-block
+	     * layer (cutout).
+	     */
+	    @Override
+	    public RenderType getRenderType(BlockState state) {
+		return geometry != null && geometry.renderType() != null ? geometry.renderType()
+			: BlockModelPart.super.getRenderType(state);
+	    }
+	}
     }
 
 }

@@ -1,12 +1,19 @@
 package voltaic.api.inventory;
 
+import javax.annotation.Nullable;
+
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.Level;
 
 @FunctionalInterface
 public interface InventoryTickConsumer {
 
-    void apply(ItemStack stack, Level world, Entity entity, Integer slot, Boolean isSelected);
+    /**
+     * Mirrors
+     * {@code Item#inventoryTick(ItemStack, ServerLevel, Entity, EquipmentSlot)}.
+     */
+    void apply(ItemStack stack, ServerLevel world, Entity entity, @Nullable EquipmentSlot slot);
 
 }
