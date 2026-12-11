@@ -5,7 +5,7 @@ import java.util.function.Consumer;
 import javax.annotation.Nullable;
 
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.ResourceLocation;
 import voltaic.Voltaic;
 import voltaic.api.screen.ITexture;
@@ -78,20 +78,20 @@ public class ScreenComponentHorizontalSlider extends ScreenComponentGeneric {
 	// 1.21.4: blit takes (x, y, u, v, width, height, regionWidth, regionHeight,
 	// textureWidth, textureHeight) - u/v before the sizes.
 	ITexture bg = ScreenComponentHorizontalSlider.HorizontalSliderTextures.SLIDER_BACKGROUND;
-	graphics.blit(RenderType.GUI_TEXTURED, bg.getLocation(), guiWidth + xLocation - 1, guiHeight + yLocation,
+	graphics.blit(RenderPipelines.GUI_TEXTURED, bg.getLocation(), guiWidth + xLocation - 1, guiHeight + yLocation,
 		bg.textureU(), bg.textureV(), 1, height, 1, bg.textureHeight(), bg.imageWidth(), bg.imageHeight());
 
 	int permutations = (int) ((width - 2) / 28.0D);
 	int remainder = width - permutations * 28 - 2;
 	for (int i = 0; i < permutations; i++) {
-	    graphics.blit(RenderType.GUI_TEXTURED, bg.getLocation(), guiWidth + xLocation + i * 28,
+	    graphics.blit(RenderPipelines.GUI_TEXTURED, bg.getLocation(), guiWidth + xLocation + i * 28,
 		    guiHeight + yLocation, bg.textureU() + 1, bg.textureV(), 28, height, 28, bg.textureHeight(),
 		    bg.imageWidth(), bg.imageHeight());
 	}
-	graphics.blit(RenderType.GUI_TEXTURED, bg.getLocation(), guiWidth + xLocation + 28 * permutations,
+	graphics.blit(RenderPipelines.GUI_TEXTURED, bg.getLocation(), guiWidth + xLocation + 28 * permutations,
 		guiHeight + yLocation, bg.textureU() + 1, bg.textureV(), remainder, height, remainder,
 		bg.textureHeight(), bg.imageWidth(), bg.imageHeight());
-	graphics.blit(RenderType.GUI_TEXTURED, bg.getLocation(), guiWidth + xLocation + width - 2,
+	graphics.blit(RenderPipelines.GUI_TEXTURED, bg.getLocation(), guiWidth + xLocation + width - 2,
 		guiHeight + yLocation, bg.textureU() + 29, bg.textureV(), 1, height, 1, bg.textureHeight(),
 		bg.imageWidth(), bg.imageHeight());
 
@@ -101,7 +101,7 @@ public class ScreenComponentHorizontalSlider extends ScreenComponentGeneric {
 	} else {
 	    slider = ScreenComponentHorizontalSlider.HorizontalSliderTextures.SLIDER_INACTIVE;
 	}
-	graphics.blit(RenderType.GUI_TEXTURED, slider.getLocation(), guiWidth + xLocation + sliderXOffset,
+	graphics.blit(RenderPipelines.GUI_TEXTURED, slider.getLocation(), guiWidth + xLocation + sliderXOffset,
 		guiHeight + yLocation + 1, slider.textureU(), slider.textureV(), slider.textureWidth(),
 		slider.textureHeight(), slider.textureWidth(), slider.textureHeight(), slider.imageWidth(),
 		slider.imageHeight());

@@ -5,11 +5,10 @@ import java.util.List;
 
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
-import net.neoforged.neoforge.common.util.INBTSerializable;
 import voltaic.prefab.utilities.object.Location;
 import voltaic.registers.VoltaicCapabilities;
 
-public class CapabilityLocationStorage implements ILocationStorage, INBTSerializable<CompoundTag> {
+public class CapabilityLocationStorage implements ILocationStorage {
 
     public CapabilityLocationStorage(int size) {
 	// avoids null errors
@@ -18,7 +17,6 @@ public class CapabilityLocationStorage implements ILocationStorage, INBTSerializ
 	}
     }
 
-    @Override
     public CompoundTag serializeNBT(HolderLookup.Provider provider) {
 	CompoundTag nbt = new CompoundTag();
 	nbt.putInt("size", locations.size());
@@ -28,7 +26,6 @@ public class CapabilityLocationStorage implements ILocationStorage, INBTSerializ
 	return nbt;
     }
 
-    @Override
     public void deserializeNBT(HolderLookup.Provider provider, CompoundTag nbt) {
 	locations.clear();
 	for (int i = 0; i < nbt.getIntOr("size", 0); i++) {

@@ -33,7 +33,7 @@ public class ScreenComponentInventoryIO extends ScreenComponentGeneric {
     public ScreenComponentInventoryIO(int x, int y, Direction side) {
 	super(InventoryIOTextures.DEFAULT, x, y);
 	onTooltip((graphics, component, xAxis, yAxis) -> {
-	    graphics.renderTooltip(requireScreen().getFontRenderer(), getLabelFromDir(), xAxis, yAxis);
+	    graphics.setTooltipForNextFrame(requireScreen().getFontRenderer(), getLabelFromDir(), xAxis, yAxis);
 	});
 	this.side = side;
     }

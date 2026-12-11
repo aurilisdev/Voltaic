@@ -29,7 +29,6 @@ import voltaic.prefab.screen.GenericScreen;
 import voltaic.prefab.tile.GenericTile;
 import voltaic.prefab.tile.components.IComponentType;
 import voltaic.prefab.tile.components.utils.IComponentFluidHandler;
-import voltaic.prefab.utilities.RenderingUtils;
 import voltaic.prefab.utilities.VoltaicTextUtils;
 import voltaic.prefab.utilities.math.Color;
 import voltaic.registers.VoltaicDataComponentTypes;
@@ -56,15 +55,16 @@ public class ScreenComponentFluidGauge extends AbstractScreenComponentGauge {
     }
 
     @Override
-    protected void applyColor() {
+    protected Color applyColor() {
 	IFluidTank tank = fluidInfoHandler.getTank();
 	if (tank != null) {
 	    FluidStack fluidStack = tank.getFluid();
 	    if (!fluidStack.isEmpty()) {
 		IClientFluidTypeExtensions extensions = IClientFluidTypeExtensions.of(fluidStack.getFluid());
-		RenderingUtils.setShaderColor(new Color(extensions.getTintColor(fluidStack)));
+		return new Color(extensions.getTintColor(fluidStack));
 	    }
 	}
+	return Color.WHITE;
     }
 
     @Override
@@ -113,7 +113,12 @@ public class ScreenComponentFluidGauge extends AbstractScreenComponentGauge {
 
     @Override
     public boolean mouseReleased(double mouseX, double mouseY, int button) {
-	if (isValidClick(button)) {
+	// 1.21.8: mirror mouseClicked's guards. Returning true for any left release (as
+	// the
+	// old code did) makes Screen dispatch swallow the event, so
+	// AbstractContainerScreen
+	// never resets its release/skip state and inventory slot clicks misbehave.
+	if (isActiveAndVisible() && isValidClick(button) && isInClickRegion(mouseX, mouseY)) {
 	    onMouseRelease(mouseX, mouseY);
 	    return true;
 	}

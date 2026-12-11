@@ -26,7 +26,7 @@ The replacement, vanilla `net.minecraft.client.data.models.ModelProvider`, is bu
 models (`ModelTemplate` / `ModelTemplates`). It has no concept of Voltaic's three custom
 `UnbakedModelLoader`s, whose JSON is a hard runtime contract with Electrodynamics.
 
-So the model layer writes JSON itself — **but through vanilla's own `DataProvider.saveStable`**,
+So the model layer writes JSON itself - **but through vanilla's own `DataProvider.saveStable`**,
 which applies 2-space indent + `KEY_COMPARATOR` ordering (`neoforge:conditions` -> `type` ->
 `parent` -> alphabetical). That is the same writer every other provider uses, so the output is
 byte-compatible by construction rather than by hand-rolled string building.
@@ -75,12 +75,12 @@ API shifts:
    Arguments restored. This is why the earlier "datagen works" claim was never actually exercised.
    The reasoning is now recorded as a comment above the `clientData` block in `build.gradle`.
 2. **`getExistingFile` lost `extendWithFolder`.** 1.21.1 ran its argument through
-   `extendWithFolder` — that is what turns a bare `minecraft:cube` into the real
+   `extendWithFolder` - that is what turns a bare `minecraft:cube` into the real
    `minecraft:block/cube`, and `voltaic:multisubnode` into `voltaic:block/multisubnode`. Without
    it the slave-node model got a dangling `model.parent`. Fixed via a folder-aware overload; this
-   also cleared a false worry that `wire()` / `getObjModel` were broken — they never were.
+   also cleared a false worry that `wire()` / `getObjModel` were broken - they never were.
 3. **`Parent` enum derived locs from the constant name** (`minecraft:generated`,
-   `minecraft:handheld`) — neither exists. Shipped 1.21.1 assets contain the real
+   `minecraft:handheld`) - neither exists. Shipped 1.21.1 assets contain the real
    `item/generated` / `item/handheld`, so locs are now explicit.
 
 Plus two compile fixes: `Transforms.this` (`Transform` is a sibling inner class, not nested) and a
@@ -93,7 +93,7 @@ raw-type `Property.getName` erasure error.
 | Check | Result |
 |---|---|
 | `gradlew compileJava` | BUILD SUCCESSFUL, 0 unique errors (was 146) |
-| `gradlew runClientData` | runs for real — mods `[voltaic]`, 52 files, no exceptions |
+| `gradlew runClientData` | runs for real - mods `[voltaic]`, 52 files, no exceptions |
 | Diff vs 1.21.1 baseline | all non-recipe output byte-identical; 18 recipe files differ |
 
 Accurate error counting (the shipped `_dgscan.ps1` **double-counts**, reporting 388):
@@ -115,14 +115,14 @@ All reduce to two systematic 1.21.4 format changes, emitted by the real codecs:
 
 Everything else (`neoforge:conditions`, `type`, `category`, `pattern`, `result.count`/`id`,
 `isStrict`) is preserved. The big tag-ingredient risk is **retired**:
-`VoltaicRecipeIngredients.ofTag` ran without throwing and produced correct tag references —
+`VoltaicRecipeIngredients.ofTag` ran without throwing and produced correct tag references -
 `VanillaRegistries.createLookup()` was never a problem.
 
 ---
 
 ## Notes for the Electrodynamics port (future work)
 
-Electrodynamics and the other siblings are **out of scope** here — they are still 1.21.1.
+Electrodynamics and the other siblings are **out of scope** here - they are still 1.21.1.
 Electrodynamics extends `BaseBlockstateProvider` / `BaseItemModelsProvider`, so its datagen port is
 a later task; the base-class API was deliberately kept close to 1.21.1 to make that easier.
 
@@ -139,12 +139,12 @@ a later task; the base-class API was deliberately kept close to 1.21.1 to make t
 
 ## Environment gotchas
 
-- PowerShell here rejects `&&` — use `;`.
-- `cmd /c "\"path.bat\""` mis-quotes — use `& cmd.exe /c '"C:\...\_build_now.bat"'`.
+- PowerShell here rejects `&&` - use `;`.
+- `cmd /c "\"path.bat\""` mis-quotes - use `& cmd.exe /c '"C:\...\_build_now.bat"'`.
 - `_build_now.bat` needs an absolute path; javac's German stderr makes `2>&1` abort, hence the
   bat's separate `build_a_err.txt`.
 - Indentation in `voltaic/datagen`: 4 spaces for members, TAB for method bodies.
-- `editor` refuses to create over an existing file — delete first, then create.
+- `editor` refuses to create over an existing file - delete first, then create.
 - `build.gradle` has mixed line endings, so a multi-line `editor` match can fail; fall back to a
   line-ending-tolerant regex replacement.
 - `editor insert_line` inserts *before* the given line, so mid-file inserts can split a table;
@@ -211,7 +211,7 @@ items all render, and the 16 `No model loaded for default item ID` warnings are 
 
 `itemForBlock` is correct but is **not exercised by Voltaic**, so it cannot be verified here:
 `VoltaicBlocks` registers exactly two blocks (`multisubnode`, `multiblockslave`) and Voltaic
-registers **no `BlockItem` at all** — `Select-String 'BlockItem'` over `src/main/java` returns
+registers **no `BlockItem` at all** - `Select-String 'BlockItem'` over `src/main/java` returns
 0 hits. That is why the 16 `items/*.json` are exactly guidebook + wrench + 14 upgrades, and why
 no block item definitions appear alongside them.
 

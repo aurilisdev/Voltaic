@@ -9,11 +9,11 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.block.model.BlockModelPart;
 import net.minecraft.client.renderer.block.model.BlockStateModel;
 import net.minecraft.client.renderer.block.model.SimpleModelWrapper;
+import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.BlockModelRotation;
 import net.minecraft.client.resources.model.ModelBaker;
@@ -123,8 +123,8 @@ public final class CableModelLoader {
 	 * off the already-baked sub models keeps every cable transparent exactly as its
 	 * 1.21.4 JSON said, without asking dependants to register anything per block.
 	 */
-	private static @Nullable RenderType resolveRenderType(SimpleModelWrapper none, SimpleModelWrapper[] wires,
-		SimpleModelWrapper[] inventories) {
+	private static @Nullable ChunkSectionLayer resolveRenderType(SimpleModelWrapper none,
+		SimpleModelWrapper[] wires, SimpleModelWrapper[] inventories) {
 	    for (SimpleModelWrapper model : new SimpleModelWrapper[] { none, wires[0], inventories[0] })
 		if (model != null && model.renderType() != null)
 		    return model.renderType();
@@ -192,7 +192,7 @@ public final class CableModelLoader {
 	 * model property, or {@code null} when none of them does - in which case parts
 	 * fall back to the per-block layer.
 	 */
-	private final @Nullable RenderType renderType;
+	private final @Nullable ChunkSectionLayer renderType;
 
 	private final boolean ambientOcclusion;
 	private final TextureAtlasSprite particle;
@@ -200,7 +200,7 @@ public final class CableModelLoader {
 	private final SimpleModelWrapper[] wires;
 	private final SimpleModelWrapper[] inventories;
 
-	public CableModel(boolean ambientOcclusion, TextureAtlasSprite particle, @Nullable RenderType renderType,
+	public CableModel(boolean ambientOcclusion, TextureAtlasSprite particle, @Nullable ChunkSectionLayer renderType,
 		SimpleModelWrapper none, SimpleModelWrapper[] wires, SimpleModelWrapper[] inventories) {
 	    this.ambientOcclusion = ambientOcclusion;
 	    this.particle = particle;
@@ -268,9 +268,9 @@ public final class CableModelLoader {
 	// BlockModelPartExtension declares an
 	// ambientOcclusion() returning a TriState, so a record component of that name
 	// would collide with it.
-	private record Part(@Nullable RenderType renderType, boolean useAmbientOcclusion, SimpleModelWrapper none,
-		SimpleModelWrapper[] wires, SimpleModelWrapper[] inventories, EnumConnectType[] connections,
-		TextureAtlasSprite particle) implements BlockModelPart {
+	private record Part(@Nullable ChunkSectionLayer renderType, boolean useAmbientOcclusion,
+		SimpleModelWrapper none, SimpleModelWrapper[] wires, SimpleModelWrapper[] inventories,
+		EnumConnectType[] connections, TextureAtlasSprite particle) implements BlockModelPart {
 
 	    /**
 	     * Forwards the sub models' declared render type; {@code null} keeps NeoForge's
@@ -278,7 +278,7 @@ public final class CableModelLoader {
 	     * something for this block.
 	     */
 	    @Override
-	    public RenderType getRenderType(BlockState state) {
+	    public ChunkSectionLayer getRenderType(BlockState state) {
 		return renderType != null ? renderType : BlockModelPart.super.getRenderType(state);
 	    }
 

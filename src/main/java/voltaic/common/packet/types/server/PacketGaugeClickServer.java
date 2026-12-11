@@ -13,10 +13,10 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.fluids.capability.IFluidHandlerItem;
-import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 import voltaic.api.fluid.PropertyFluidTank;
 import voltaic.api.gas.GasAction;
@@ -56,14 +56,15 @@ public record PacketGaugeClickServer(BlockPos pos, boolean gas, boolean input, i
 	    T[] inputs = inputTanks.apply(component);
 	    for (int i = 0; i < inputs.length; i++) {
 		if (inputs[i] == tank) {
-		    PacketDistributor.sendToServer(new PacketGaugeClickServer(owner.getBlockPos(), gas, true, i));
+		    ClientPacketDistributor.sendToServer(new PacketGaugeClickServer(owner.getBlockPos(), gas, true, i));
 		    return;
 		}
 	    }
 	    T[] outputs = outputTanks.apply(component);
 	    for (int i = 0; i < outputs.length; i++) {
 		if (outputs[i] == tank) {
-		    PacketDistributor.sendToServer(new PacketGaugeClickServer(owner.getBlockPos(), gas, false, i));
+		    ClientPacketDistributor
+			    .sendToServer(new PacketGaugeClickServer(owner.getBlockPos(), gas, false, i));
 		    return;
 		}
 	    }

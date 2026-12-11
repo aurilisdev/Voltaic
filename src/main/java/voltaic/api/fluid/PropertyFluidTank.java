@@ -4,8 +4,10 @@ import java.util.function.Predicate;
 
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
+import voltaic.Voltaic;
 import voltaic.prefab.properties.types.PropertyTypes;
 import voltaic.prefab.properties.variant.SingleProperty;
 import voltaic.prefab.tile.GenericTile;
@@ -58,19 +60,29 @@ public class PropertyFluidTank extends FluidTank {
 		+ "\nCapacity: " + getCapacity();
     }
 
-    @Override
     public CompoundTag writeToNBT(HolderLookup.Provider lookupProvider, CompoundTag nbt) {
 	CompoundTag tag = new CompoundTag();
-	tag.put("fluid", getFluid().save(lookupProvider));
+	// TODO(1.21.8-behaviour-change): FluidStack.save(Provider) was removed in
+	// 1.21.8; fluid stacks
+	// now serialize through FluidStack.CODEC, so the stored "fluid" compound uses
+	// the codec layout
+	// ({id, amount, components}) rather than the old save() form. Unused within
+	// Volt (persistence
+	// runs through the synced fluidStackProperty); kept functional for dependants.
+	FluidStack.CODEC.encodeStart(NbtOps.INSTANCE, getFluid()).resultOrPartial(msg -> Voltaic.LOGGER.error(msg))
+		.ifPresent(encrypted -> tag.put("fluid", encrypted));
 	tag.putInt("capacity", getCapacity());
 	nbt.put(fluidStackProperty.getName() + "tank", tag);
 	return nbt;
     }
 
-    @Override
     public FluidTank readFromNBT(HolderLookup.Provider lookupProvider, CompoundTag nbt) {
 	CompoundTag tag = nbt.getCompoundOrEmpty(fluidStackProperty.getName() + "tank");
-	setFluid(FluidStack.parseOptional(lookupProvider, tag.getCompoundOrEmpty("fluid")));
+	// TODO(1.21.8-behaviour-change): FluidStack.parseOptional removed in 1.21.8;
+	// decode through
+	// FluidStack.CODEC instead (see writeToNBT for the stored-layout note).
+	FluidStack.CODEC.decode(NbtOps.INSTANCE, tag.getCompoundOrEmpty("fluid"))
+		.resultOrPartial(msg -> Voltaic.LOGGER.error(msg)).ifPresent(decoded -> setFluid(decoded.getFirst()));
 	setCapacity(tag.getIntOr("capacity", 0));
 	return this;
     }

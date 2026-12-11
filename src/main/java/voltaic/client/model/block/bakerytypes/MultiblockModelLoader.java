@@ -102,7 +102,7 @@ public class MultiblockModelLoader {
 	 * {@code VoltaicClientRegister#multiblockGeometry}.
 	 */
 	public static StandaloneModelKey<MultiblockGeometry> key(ResourceLocation modelId) {
-	    return new StandaloneModelKey<>(modelId);
+	    return new StandaloneModelKey<>(() -> modelId.toString());
 	}
 
 	@Override

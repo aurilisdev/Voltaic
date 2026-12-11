@@ -2,11 +2,9 @@ package voltaic.prefab.screen.component.types.gauges;
 
 import java.util.List;
 
-import com.mojang.blaze3d.systems.RenderSystem;
-
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.resources.ResourceLocation;
@@ -16,6 +14,7 @@ import net.neoforged.api.distmarker.OnlyIn;
 import voltaic.Voltaic;
 import voltaic.api.screen.ITexture;
 import voltaic.prefab.screen.component.ScreenComponentGeneric;
+import voltaic.prefab.utilities.math.Color;
 
 @OnlyIn(Dist.CLIENT)
 public abstract class AbstractScreenComponentGauge extends ScreenComponentGeneric {
@@ -27,7 +26,10 @@ public abstract class AbstractScreenComponentGauge extends ScreenComponentGeneri
 	onTooltip((graphics, component, xAxis, yAxis) -> {
 	    List<? extends FormattedCharSequence> tooltips = getTooltips();
 	    if (!tooltips.isEmpty()) {
-		graphics.renderTooltip(requireScreen().getFontRenderer(), tooltips, xAxis, yAxis);
+		// TODO(1.21.8-behaviour-change): immediate renderTooltip replaced by the
+		// deferred setTooltipForNextFrame model (1.21.6+). Verify the tooltip still
+		// appears for this custom screen during the client smoke test.
+		graphics.setTooltipForNextFrame(requireScreen().getFontRenderer(), tooltips, xAxis, yAxis);
 	    }
 	});
     }
@@ -43,9 +45,12 @@ public abstract class AbstractScreenComponentGauge extends ScreenComponentGeneri
 	    TextureAtlasSprite sprite = Minecraft.getInstance().getTextureAtlas(blocks).apply(texture);
 	    // 1.21.5 removed the explicit texture binding this used to do: blitSprite
 	    // resolves the sprite's atlas location
-	    // through RenderType.GUI_TEXTURED's TextureStateShard, so the render pass binds
+	    // through RenderPipelines.GUI_TEXTURED's TextureStateShard, so the render pass
+	    // binds
 	    // the sampler itself.
-	    applyColor();
+	    // 1.21.8: RenderSystem.setShaderColor was removed and GuiGraphics has no global
+	    // tint, so the fluid's colour is passed per-blit as the final ARGB argument.
+	    int tint = applyColor().color();
 	    for (int i = 0; i < 16; i += 16) {
 		for (int j = 0; j < scale; j += 16) {
 		    int drawWidth = Math.min(super.texture.textureWidth() - 2 - i, 16);
@@ -55,20 +60,24 @@ public abstract class AbstractScreenComponentGauge extends ScreenComponentGeneri
 		    int drawY = guiHeight + yLocation - 1 + super.texture.textureHeight()
 			    - Math.min(scale - j, super.texture.textureHeight());
 
-		    graphics.blitSprite(RenderType.GUI_TEXTURED, sprite, drawX, drawY, drawWidth, drawHeight);
+		    graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, drawX, drawY, drawWidth, drawHeight,
+			    tint);
 
 		}
 	    }
-	    RenderSystem.setShaderColor(1, 1, 1, 1);
 	}
 
-	graphics.blit(RenderType.GUI_TEXTURED, super.texture.getLocation(), guiWidth + xLocation, guiHeight + yLocation,
-		GaugeTextures.LEVEL_DEFAULT.textureU(), 0, GaugeTextures.LEVEL_DEFAULT.textureWidth(),
-		GaugeTextures.LEVEL_DEFAULT.textureHeight(), GaugeTextures.LEVEL_DEFAULT.imageWidth(),
-		GaugeTextures.LEVEL_DEFAULT.imageHeight());
+	graphics.blit(RenderPipelines.GUI_TEXTURED, super.texture.getLocation(), guiWidth + xLocation,
+		guiHeight + yLocation, GaugeTextures.LEVEL_DEFAULT.textureU(), 0,
+		GaugeTextures.LEVEL_DEFAULT.textureWidth(), GaugeTextures.LEVEL_DEFAULT.textureHeight(),
+		GaugeTextures.LEVEL_DEFAULT.imageWidth(), GaugeTextures.LEVEL_DEFAULT.imageHeight());
     }
 
-    protected abstract void applyColor();
+    // 1.21.8: returns the fluid tint (ARGB) instead of applying it through the
+    // removed
+    // RenderSystem.setShaderColor; renderBackground passes it to each blitSprite
+    // call.
+    protected abstract Color applyColor();
 
     protected abstract int getScaledLevel();
 

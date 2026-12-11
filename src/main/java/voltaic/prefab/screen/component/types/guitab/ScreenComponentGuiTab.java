@@ -3,7 +3,7 @@ package voltaic.prefab.screen.component.types.guitab;
 import java.util.List;
 
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
 import voltaic.Voltaic;
@@ -34,7 +34,7 @@ public class ScreenComponentGuiTab extends AbstractScreenComponentInfo {
 	    return;
 	int slotXOffset = (texture.imageWidth() - iconType.imageWidth()) / 2;
 	int slotYOffset = (texture.imageHeight() - iconType.imageHeight()) / 2;
-	graphics.blit(RenderType.GUI_TEXTURED, iconType.getLocation(), guiWidth + xLocation + slotXOffset,
+	graphics.blit(RenderPipelines.GUI_TEXTURED, iconType.getLocation(), guiWidth + xLocation + slotXOffset,
 		guiHeight + yLocation + slotYOffset, iconType.textureU(), iconType.textureV(), iconType.textureWidth(),
 		iconType.textureHeight(), iconType.imageWidth(), iconType.imageHeight());
     }

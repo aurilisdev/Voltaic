@@ -92,6 +92,11 @@ public class ModelFile {
 	return location;
     }
 
+    @Nullable
+    ResourceLocation getParent() {
+	return parent;
+    }
+
     public boolean isOwned() {
 	return owned;
     }

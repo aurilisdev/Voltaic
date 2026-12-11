@@ -7,7 +7,7 @@ import javax.annotation.Nullable;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.resources.FileToIdConverter;
@@ -124,7 +124,7 @@ public class VoltaicClientRegister {
      * here. Dependants should call this during client setup for every transparent
      * block they register.
      */
-    public static void registerRenderLayer(Block block, RenderType renderType) {
+    public static void registerRenderLayer(Block block, ChunkSectionLayer renderType) {
 	ItemBlockRenderTypes.setRenderLayer(block, renderType);
     }
 
@@ -193,8 +193,8 @@ public class VoltaicClientRegister {
     @SubscribeEvent
     public static void registerRenderTypes(FMLClientSetupEvent event) {
 	event.enqueueWork(() -> {
-	    registerRenderLayer(VoltaicBlocks.BLOCK_MULTISUBNODE.get(), RenderType.cutout());
-	    registerRenderLayer(VoltaicBlocks.BLOCK_MULTIBLOCK_SLAVE.get(), RenderType.cutout());
+	    registerRenderLayer(VoltaicBlocks.BLOCK_MULTISUBNODE.get(), ChunkSectionLayer.CUTOUT);
+	    registerRenderLayer(VoltaicBlocks.BLOCK_MULTIBLOCK_SLAVE.get(), ChunkSectionLayer.CUTOUT);
 	});
     }
 

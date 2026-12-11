@@ -15,6 +15,7 @@ import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.stats.Stats;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.Nameable;
@@ -29,6 +30,8 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.BlockHitResult;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.common.util.TriPredicate;
@@ -127,11 +130,19 @@ public abstract class GenericTile extends BlockEntity implements Nameable, IProp
 
     // called when tile is created/loaded from memory
     @Override
-    protected void loadAdditional(CompoundTag compound, HolderLookup.Provider registries) {
-	super.loadAdditional(compound, registries);
+    protected void loadAdditional(ValueInput input) {
+	super.loadAdditional(input);
+	// 1.21.8 bridge: BlockEntity persistence moved to ValueInput/ValueOutput.
+	// Reconstruct the CompoundTag
+	// the component/property layer expects, so its existing serializers and the
+	// on-disk layout are kept.
+	CompoundTag compound = new CompoundTag();
+	for (String key : input.keySet()) {
+	    input.read(key, ExtraCodecs.NBT).ifPresent(tag -> compound.put(key, tag));
+	}
 	if (compound.contains(PropertyManager.NBT_KEY)) {
 	    CompoundTag propertyData = compound.getCompoundOrEmpty(PropertyManager.NBT_KEY);
-	    propertyManager.loadFromTag(propertyData, registries);
+	    propertyManager.loadFromTag(propertyData, input.lookup());
 	    compound.remove(PropertyManager.NBT_KEY);
 	}
 	for (IComponent component : components) {
@@ -142,7 +153,16 @@ public abstract class GenericTile extends BlockEntity implements Nameable, IProp
     }
 
     @Override
-    protected void saveAdditional(CompoundTag compound, HolderLookup.Provider registries) {
+    protected void saveAdditional(ValueOutput output) {
+	super.saveAdditional(output);
+	// 1.21.8 bridge: build the tag exactly as before, then store its entries at the
+	// root of the value
+	// output (NeoForge ValueOutputExtension.store(CompoundTag)) so the on-disk
+	// layout is preserved.
+	CompoundTag compound = new CompoundTag();
+	Level level = getLevel();
+	HolderLookup.Provider registries = level != null ? level.registryAccess()
+		: net.minecraft.core.RegistryAccess.EMPTY;
 	CompoundTag propertyData = new CompoundTag();
 	propertyManager.saveToTag(propertyData, registries);
 	compound.put(PropertyManager.NBT_KEY, propertyData);
@@ -151,7 +171,7 @@ public abstract class GenericTile extends BlockEntity implements Nameable, IProp
 		component.saveToNBT(compound);
 	    }
 	}
-	super.saveAdditional(compound, registries);
+	output.store(compound);
     }
 
     // called either from initial client sync
