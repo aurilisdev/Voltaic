@@ -19,8 +19,8 @@ public abstract class AbstractScreenComponentInfo extends ScreenComponentGeneric
     public AbstractScreenComponentInfo(ITexture texture, TextPropertySupplier infoHandler, int x, int y) {
 	super(texture, x, y);
 	this.infoHandler = infoHandler;
-	onTooltip((graphics, component, xAxis, yAxis) -> graphics.renderTooltip(requireScreen().getFontRenderer(),
-		getInfo(infoHandler.getInfo()), xAxis, yAxis));
+	onTooltip((graphics, component, xAxis, yAxis) -> graphics.setTooltipForNextFrame(
+		requireScreen().getFontRenderer(), getInfo(infoHandler.getInfo()), xAxis, yAxis));
     }
 
     protected abstract List<? extends FormattedCharSequence> getInfo(List<? extends FormattedCharSequence> list);

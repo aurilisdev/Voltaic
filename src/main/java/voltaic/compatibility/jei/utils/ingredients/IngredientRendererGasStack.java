@@ -3,13 +3,11 @@ package voltaic.compatibility.jei.utils.ingredients;
 import java.util.ArrayList;
 import java.util.List;
 
-import com.mojang.blaze3d.vertex.PoseStack;
-
 import mezz.jei.api.gui.builder.ITooltipBuilder;
 import mezz.jei.api.ingredients.IIngredientRenderer;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.TooltipFlag;
 import voltaic.api.electricity.formatting.ChatFormatter;
@@ -18,7 +16,6 @@ import voltaic.api.gas.GasStack;
 import voltaic.client.VoltaicClientRegister;
 import voltaic.compatibility.jei.utils.gui.types.gasgauge.IGasGaugeTexture;
 import voltaic.prefab.screen.component.types.gauges.ScreenComponentGasGauge;
-import voltaic.prefab.utilities.RenderingUtils;
 
 public class IngredientRendererGasStack implements IIngredientRenderer<GasStack> {
 
@@ -26,10 +23,12 @@ public class IngredientRendererGasStack implements IIngredientRenderer<GasStack>
 
 	@Override
 	public void render(GuiGraphics graphics, GasStack ingredient) {
-	    RenderingUtils.setShaderColor(ingredient.getGas().getColor());
-	    graphics.blitSprite(RenderType.GUI_TEXTURED,
-		    VoltaicClientRegister.getSprite(VoltaicClientRegister.TEXTURE_GAS), 0, 0, 16, 16);
-	    RenderingUtils.resetShaderColor();
+	    // 1.21.8: RenderSystem.setShaderColor removed; the gas colour is passed
+	    // per-blit
+	    // as the final ARGB argument instead of through the global shader state.
+	    graphics.blitSprite(RenderPipelines.GUI_TEXTURED,
+		    VoltaicClientRegister.getSprite(VoltaicClientRegister.TEXTURE_GAS), 0, 0, 16, 16,
+		    ingredient.getGas().getColor().color());
 	}
 
 	@Override
@@ -60,9 +59,6 @@ public class IngredientRendererGasStack implements IIngredientRenderer<GasStack>
     public void render(GuiGraphics graphics, GasStack ingredient) {
 	if (ingredient.isEmpty())
 	    return;
-	PoseStack stack = graphics.pose();
-
-	stack.pushPose();
 
 	float amt = ingredient.getAmount();
 
@@ -83,11 +79,10 @@ public class IngredientRendererGasStack implements IIngredientRenderer<GasStack>
 
 	ScreenComponentGasGauge.renderMercuryTexture(graphics, 0, mercuryOffset, ratio);
 
-	graphics.blit(RenderType.GUI_TEXTURED, bars.getLocation(), bars.getXOffset(), mercuryOffset + bars.getYOffset(),
-		bars.textureU(), bars.textureV(), bars.textureWidth(), bars.textureHeight(), bars.imageWidth(),
-		bars.imageHeight());
+	graphics.blit(RenderPipelines.GUI_TEXTURED, bars.getLocation(), bars.getXOffset(),
+		mercuryOffset + bars.getYOffset(), bars.textureU(), bars.textureV(), bars.textureWidth(),
+		bars.textureHeight(), bars.imageWidth(), bars.imageHeight());
 
-	stack.popPose();
     }
 
     @Override

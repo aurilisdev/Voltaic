@@ -3,11 +3,10 @@ package voltaic.prefab.screen.component;
 import javax.annotation.Nullable;
 
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.RenderPipelines;
 import voltaic.api.screen.ITexture;
 import voltaic.api.screen.ITexture.Textures;
 import voltaic.prefab.screen.component.utils.AbstractScreenComponent;
-import voltaic.prefab.utilities.RenderingUtils;
 import voltaic.prefab.utilities.math.Color;
 
 /**
@@ -58,26 +57,33 @@ public class ScreenComponentGeneric extends AbstractScreenComponent {
     public void renderBackground(GuiGraphics graphics, int xAxis, int yAxis, int guiWidth, int guiHeight) {
 	if (!isVisible())
 	    return;
-	RenderingUtils.setShaderColor(color);
-	graphics.blit(RenderType.GUI_TEXTURED, texture.getLocation(), guiWidth + xLocation, guiHeight + yLocation,
+	// 1.21.8: RenderSystem.setShaderColor was removed and GuiGraphics has no global
+	// tint,
+	// so the component colour is passed per-blit as the final ARGB argument
+	// instead.
+	int tint = color.color();
+	graphics.blit(RenderPipelines.GUI_TEXTURED, texture.getLocation(), guiWidth + xLocation, guiHeight + yLocation,
 		texture.textureU(), texture.textureV(), texture.textureWidth(), texture.textureHeight(),
-		texture.imageWidth(), texture.imageHeight());
+		texture.imageWidth(), texture.imageHeight(), tint);
 	ITexture icon = this.icon;
 	if (icon != null) {
 	    int xOffset = (texture.imageWidth() - icon.imageWidth()) / 2;
 	    int yOffset = (texture.imageHeight() - icon.imageHeight()) / 2;
-	    graphics.blit(RenderType.GUI_TEXTURED, icon.getLocation(), guiWidth + xLocation + xOffset,
+	    graphics.blit(RenderPipelines.GUI_TEXTURED, icon.getLocation(), guiWidth + xLocation + xOffset,
 		    guiHeight + yLocation + yOffset, icon.textureU(), icon.textureV(), icon.textureWidth(),
-		    icon.textureHeight(), icon.imageWidth(), icon.imageHeight());
+		    icon.textureHeight(), icon.imageWidth(), icon.imageHeight(), tint);
 	}
-	RenderingUtils.resetShaderColor();
     }
 
     @Override
     public void renderForeground(GuiGraphics graphics, int xAxis, int yAxis, int guiWidth, int guiHeight) {
 	super.renderForeground(graphics, xAxis, yAxis, guiWidth, guiHeight);
 	if (isVisible() && isHovered() && onTooltip != null) {
-	    onTooltip.onTooltip(graphics, this, xAxis, yAxis);
+	    // 1.21.8: setTooltipForNextFrame positions the deferred tooltip in screen
+	    // space,
+	    // but xAxis/yAxis arrive GUI-relative. Re-add the GUI offset so hover tooltips
+	    // track the cursor instead of collapsing toward the top-left of the screen.
+	    onTooltip.onTooltip(graphics, this, xAxis + guiWidth, yAxis + guiHeight);
 	}
     }
 

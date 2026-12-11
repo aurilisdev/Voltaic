@@ -8,7 +8,7 @@ import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
@@ -42,7 +42,7 @@ public class ScreenComponentSlot extends ScreenComponentGeneric {
 	onTooltip((graphics, component, xAxis, yAxis) -> {
 	    TextSupplier pTooltip = tooltip;
 	    if (pTooltip != null) {
-		graphics.renderTooltip(requireScreen().getFontRenderer(), pTooltip.getText(), xAxis, yAxis);
+		graphics.setTooltipForNextFrame(requireScreen().getFontRenderer(), pTooltip.getText(), xAxis, yAxis);
 	    }
 	});
     }
@@ -75,7 +75,7 @@ public class ScreenComponentSlot extends ScreenComponentGeneric {
 
 	int slotXOffset = (slotType.imageWidth() - iconType.imageWidth()) / 2;
 	int slotYOffset = (slotType.imageHeight() - iconType.imageHeight()) / 2;
-	graphics.blit(RenderType.GUI_TEXTURED, iconType.getLocation(), guiWidth + xLocation + slotXOffset,
+	graphics.blit(RenderPipelines.GUI_TEXTURED, iconType.getLocation(), guiWidth + xLocation + slotXOffset,
 		guiHeight + yLocation + slotYOffset, iconType.textureU(), iconType.textureV(), iconType.textureWidth(),
 		iconType.textureHeight(), iconType.imageWidth(), iconType.imageHeight());
     }
@@ -94,7 +94,9 @@ public class ScreenComponentSlot extends ScreenComponentGeneric {
 		for (SubtypeItemUpgrade item : upgrade.getUpgrades()) {
 		    tooltips.add(item.name.withStyle(ChatFormatting.GRAY).getVisualOrderText());
 		}
-		graphics.renderTooltip(requireScreen().getFontRenderer(), tooltips, xAxis, yAxis);
+		// Tooltip positions are screen-space; xAxis/yAxis are GUI-relative.
+		graphics.setTooltipForNextFrame(requireScreen().getFontRenderer(), tooltips, xAxis + guiWidth,
+			yAxis + guiHeight);
 	    }
 	}
     }

@@ -9,7 +9,6 @@ import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.culling.Frustum;
-import net.neoforged.neoforge.client.event.RenderLevelStageEvent.Stage;
 
 /**
  * A note about using this event: It is IMPERATIVE that the event be as
@@ -23,7 +22,16 @@ import net.neoforged.neoforge.client.event.RenderLevelStageEvent.Stage;
  */
 public abstract class AbstractLevelStageHandler {
 
-    public abstract boolean shouldRender(Stage stage);
+    // TODO(1.21.8-open-question): RenderLevelStageEvent.Stage was removed in
+    // 1.21.8; the
+    // render stages are now distinct event subclasses (AfterSky, AfterOpaqueBlocks,
+    // AfterTranslucentBlocks, ...). Stage gating therefore happens by subscribing
+    // to a
+    // specific subclass rather than filtering on an enum value, so the parameter is
+    // gone.
+    // Dependants that overrode shouldRender(Stage) must drop the parameter; see
+    // PORTING_NOTES_1.21.8.md §Voltaic.
+    public abstract boolean shouldRender();
 
     public abstract void render(Camera camera, Frustum frustum, LevelRenderer renderer, PoseStack stack,
 	    Matrix4f projectionMatrix, Minecraft minecraft, int renderTick, DeltaTracker deltaTracker);

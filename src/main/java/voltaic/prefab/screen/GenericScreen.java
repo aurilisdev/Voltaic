@@ -2,14 +2,16 @@ package voltaic.prefab.screen;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 import javax.annotation.Nullable;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
@@ -128,7 +130,7 @@ public class GenericScreen<T extends GenericContainer> extends AbstractContainer
 
 	int y = guiHeight;
 
-	graphics.blit(RenderType.GUI_TEXTURED, defaultResource, guiWidth, y, 0, 0, 176, 4, 176, 18);
+	graphics.blit(RenderPipelines.GUI_TEXTURED, defaultResource, guiWidth, y, 0, 0, 176, 4, 176, 18);
 
 	y += 4;
 
@@ -136,14 +138,35 @@ public class GenericScreen<T extends GenericContainer> extends AbstractContainer
 	int remainder = (imageHeight - 8) % 10;
 
 	for (int i = 0; i < wholeHeight; i++) {
-	    graphics.blit(RenderType.GUI_TEXTURED, defaultResource, guiWidth, y, 0, 4, 176, 10, 176, 18);
+	    graphics.blit(RenderPipelines.GUI_TEXTURED, defaultResource, guiWidth, y, 0, 4, 176, 10, 176, 18);
 	    y += 10;
 	}
 
-	graphics.blit(RenderType.GUI_TEXTURED, defaultResource, guiWidth, y, 0, 4, 176, remainder, 176, 18);
+	graphics.blit(RenderPipelines.GUI_TEXTURED, defaultResource, guiWidth, y, 0, 4, 176, remainder, 176, 18);
 	y += remainder;
 
-	graphics.blit(RenderType.GUI_TEXTURED, defaultResource, guiWidth, y, 0, 14, 176, 4, 176, 18);
+	graphics.blit(RenderPipelines.GUI_TEXTURED, defaultResource, guiWidth, y, 0, 14, 176, 4, 176, 18);
+    }
+
+    @Override
+    public Optional<GuiEventListener> getChildAt(double mouseX, double mouseY) {
+	for (GuiEventListener child : children()) {
+	    if (child instanceof AbstractScreenComponent component && !component.isActiveAndVisible()) {
+		continue;
+	    }
+	    if (child.isMouseOver(mouseX, mouseY)) {
+		// In 1.21.8 a child hit blocks the slot press even when the child returns
+		// false.
+		// Overlay panels that replace slots must deactivate those slots while open.
+		for (Slot slot : menu.slots) {
+		    if (slot.isActive() && isHovering(slot.x, slot.y, 16, 16, mouseX, mouseY)) {
+			return Optional.empty();
+		    }
+		}
+		return Optional.of(child);
+	    }
+	}
+	return Optional.empty();
     }
 
     @Override

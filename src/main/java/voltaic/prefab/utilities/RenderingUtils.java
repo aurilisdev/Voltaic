@@ -7,7 +7,6 @@ import javax.annotation.Nullable;
 
 import org.joml.Matrix4f;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 
@@ -21,6 +20,7 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.MultiBufferSource.BufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.block.model.BlockModelPart;
+import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlas;
@@ -121,12 +121,20 @@ public class RenderingUtils {
      *                        lighting into the quads, so it no longer reaches the
      *                        tesselator
      */
-    public static void renderModel(@Nullable BlockModelPart part, RenderType type, PoseStack stack,
+    public static void renderModel(@Nullable BlockModelPart part, ChunkSectionLayer type, PoseStack stack,
 	    MultiBufferSource buffer, int combinedLightIn, int combinedOverlayIn) {
 	if (part == null)
 	    return;
 
-	RenderType entityType = type.getChunkLayerId() == -1 ? type : RenderTypeHelper.getEntityRenderType(type);
+	// TODO(1.21.8-open-question): the whole model part is tessellated into a single
+	// ChunkSectionLayer buffer, so faces whose textures are transparent or
+	// translucent do
+	// not get their own render layer here. If transparent sub-model parts (tank
+	// glass,
+	// fluid windows, etc.) render incorrectly in-world, per-layer tessellation is
+	// the
+	// likely fix. Visual parity is unverified.
+	RenderType entityType = RenderTypeHelper.getEntityRenderType(type);
 	stack.pushPose();
 	try {
 	    stack.translate(-0.5F, -0.5F, -0.5F);
@@ -355,7 +363,16 @@ public class RenderingUtils {
 	Minecraft minecraft = Minecraft.getInstance();
 	ItemRenderer itemRenderer = minecraft.getItemRenderer();
 
-	PoseStack poseStack = graphics.pose();
+	// TODO(1.21.8-behaviour-change): GuiGraphics.pose() now returns a JOML
+	// Matrix3x2fStack and no longer
+	// exposes a PoseStack, so the GUI's own 3D transform cannot be borrowed here.
+	// Using a fresh local
+	// PoseStack keeps renderStatic compiling, but the on-screen placement/scale of
+	// this guidebook item is
+	// no longer tied to the GUI projection. Revisit against GuiGraphics.renderItem
+	// or an explicit GUI
+	// projection if the icon renders incorrectly. See PORTING_NOTES_1.21.8.md.
+	PoseStack poseStack = new PoseStack();
 
 	poseStack.pushPose();
 	poseStack.translate(x + 8, y + 8, 150);
@@ -366,7 +383,8 @@ public class RenderingUtils {
 	    poseStack.scale(scale, scale, scale);
 	    itemRenderer.renderStatic(stack, ItemDisplayContext.GUI, 15728880, OverlayTexture.NO_OVERLAY, poseStack,
 		    minecraft.renderBuffers().bufferSource(), null, 0);
-	    graphics.flush();
+	    // 1.21.8: GuiGraphics.flush() was removed; the item buffer source is submitted
+	    // per frame by the renderer.
 	} catch (Throwable throwable) {
 	    CrashReport crashreport = CrashReport.forThrowable(throwable, "Rendering item");
 	    CrashReportCategory crashreportcategory = crashreport.addCategory("Item being rendered");
@@ -390,7 +408,13 @@ public class RenderingUtils {
     // they cannot use.
 
     public static void setShaderColor(Color color) {
-	RenderSystem.setShaderColor(color.rFloat(), color.gFloat(), color.bFloat(), color.aFloat());
+	// TODO(1.21.8-open-question):
+	// RenderSystem.setShaderColor(float,float,float,float) was removed in MC 1.21.8
+	// and GuiGraphics exposes no global shader-colour state either. GUI tinting now
+	// requires a per-blit colour passed via the colour-taking blitSprite/blit
+	// overloads at each call site. Left as a no-op so the seven
+	// setShaderColor/resetShaderColor caller pairs still compile; visual tinting is
+	// lost until those sites are migrated. See PORTING_NOTES_1.21.8.md.
     }
 
     public static RenderType beaconType() {

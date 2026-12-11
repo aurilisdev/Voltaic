@@ -15,7 +15,7 @@ public class TextWrapperObject extends AbstractWrapperObject<TextWrapperObject> 
 
     public static final TextWrapperObject BLANK_LINE = new TextWrapperObject(Component.empty());
 
-    public static final Color DEFAULT_COLOR = new Color(4210752);
+    public static final Color DEFAULT_COLOR = new Color(0xFF404040);
 
     public static final Color LIGHT_GREY = new Color(170, 170, 170, 255);
 

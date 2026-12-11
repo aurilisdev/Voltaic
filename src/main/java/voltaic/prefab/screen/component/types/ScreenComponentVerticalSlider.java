@@ -5,7 +5,7 @@ import java.util.function.Consumer;
 import javax.annotation.Nullable;
 
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.ResourceLocation;
 import voltaic.Voltaic;
 import voltaic.api.screen.ITexture;
@@ -78,20 +78,20 @@ public class ScreenComponentVerticalSlider extends ScreenComponentGeneric {
 	// 1.21.4: blit takes (x, y, u, v, width, height, regionWidth, regionHeight,
 	// textureWidth, textureHeight) - u/v before the sizes.
 	ITexture bg = VerticalSliderTextures.SLIDER_BACKGROUND;
-	graphics.blit(RenderType.GUI_TEXTURED, bg.getLocation(), guiWidth + xLocation - 1, guiHeight + yLocation,
+	graphics.blit(RenderPipelines.GUI_TEXTURED, bg.getLocation(), guiWidth + xLocation - 1, guiHeight + yLocation,
 		bg.textureU(), bg.textureV(), width, 1, bg.textureWidth(), 1, bg.imageWidth(), bg.imageHeight());
 
 	int permutations = (int) ((height - 2) / 28.0D);
 	int remainder = height - permutations * 28 - 2;
 	for (int i = 0; i < permutations; i++) {
-	    graphics.blit(RenderType.GUI_TEXTURED, bg.getLocation(), guiWidth + xLocation - 1,
+	    graphics.blit(RenderPipelines.GUI_TEXTURED, bg.getLocation(), guiWidth + xLocation - 1,
 		    guiHeight + yLocation + 1 + i * 28, bg.textureU(), bg.textureV() + 1, width, 28, bg.textureWidth(),
 		    28, bg.imageWidth(), bg.imageHeight());
 	}
-	graphics.blit(RenderType.GUI_TEXTURED, bg.getLocation(), guiWidth + xLocation - 1,
+	graphics.blit(RenderPipelines.GUI_TEXTURED, bg.getLocation(), guiWidth + xLocation - 1,
 		guiHeight + yLocation + 1 + 28 * permutations, bg.textureU(), bg.textureV() + 1, width, remainder,
 		bg.textureWidth(), remainder, bg.imageWidth(), bg.imageHeight());
-	graphics.blit(RenderType.GUI_TEXTURED, bg.getLocation(), guiWidth + xLocation - 1,
+	graphics.blit(RenderPipelines.GUI_TEXTURED, bg.getLocation(), guiWidth + xLocation - 1,
 		guiHeight + yLocation + height - 1, bg.textureU(), bg.textureV() + 29, width, 1, bg.textureWidth(), 1,
 		bg.imageWidth(), bg.imageHeight());
 
@@ -101,7 +101,7 @@ public class ScreenComponentVerticalSlider extends ScreenComponentGeneric {
 	} else {
 	    slider = VerticalSliderTextures.SLIDER_INACTIVE;
 	}
-	graphics.blit(RenderType.GUI_TEXTURED, slider.getLocation(), guiWidth + xLocation,
+	graphics.blit(RenderPipelines.GUI_TEXTURED, slider.getLocation(), guiWidth + xLocation,
 		guiHeight + yLocation + 1 + sliderYOffset, slider.textureU(), slider.textureV(), slider.textureWidth(),
 		slider.textureHeight(), slider.textureWidth(), slider.textureHeight(), slider.imageWidth(),
 		slider.imageHeight());

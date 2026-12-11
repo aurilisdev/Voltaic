@@ -65,7 +65,7 @@ public class WrapperInventoryIO {
 			tooltips.add(VoltaicTextUtils.tooltip("inventoryio.presstohide")
 				.withStyle(ChatFormatting.ITALIC, ChatFormatting.GRAY));
 		    }
-		    graphics.renderComponentTooltip(screen.getFontRenderer(), tooltips, xAxis, yAxis);
+		    graphics.setComponentTooltipForNextFrame(screen.getFontRenderer(), tooltips, xAxis, yAxis);
 
 		}).setIcon(ScreenComponentSlot.IconType.INVENTORY_IO));
 

@@ -3,7 +3,7 @@ package voltaic.prefab.screen.component.types;
 import java.util.function.DoubleSupplier;
 
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
@@ -35,19 +35,19 @@ public class ScreenComponentProgress extends ScreenComponentGeneric {
 	case PROGRESS_ARROW_LEFT:
 	    progress = (int) (progressInfoHandler.getAsDouble() * on.textureWidth());
 	    int xStart = on.textureU() + on.textureWidth() - progress;
-	    graphics.blit(RenderType.GUI_TEXTURED, on.getLocation(),
+	    graphics.blit(RenderPipelines.GUI_TEXTURED, on.getLocation(),
 		    guiWidth + xLocation + on.textureWidth() - progress, guiHeight + yLocation, xStart, on.textureV(),
 		    progress, on.textureHeight(), on.imageWidth(), on.imageHeight());
 	    break;
 	case COUNTDOWN_FLAME, FAN:
 	    progress = (int) (progressInfoHandler.getAsDouble() * on.textureHeight());
-	    graphics.blit(RenderType.GUI_TEXTURED, on.getLocation(), guiWidth + xLocation,
+	    graphics.blit(RenderPipelines.GUI_TEXTURED, on.getLocation(), guiWidth + xLocation,
 		    guiHeight + yLocation + on.textureHeight() - progress, on.textureU(),
 		    on.textureV() + on.textureHeight() - progress, on.textureWidth(), progress, on.imageWidth(),
 		    on.imageHeight());
 	    break;
 	case PROGRESS_ARROW_RIGHT, BATTERY_CHARGE_RIGHT, PROGRESS_ARROW_RIGHT_BIG:
-	    graphics.blit(RenderType.GUI_TEXTURED, on.getLocation(), guiWidth + xLocation, guiHeight + yLocation,
+	    graphics.blit(RenderPipelines.GUI_TEXTURED, on.getLocation(), guiWidth + xLocation, guiHeight + yLocation,
 		    on.textureU(), on.textureV(), (int) (progressInfoHandler.getAsDouble() * on.textureWidth()),
 		    on.textureHeight(), on.imageWidth(), on.imageHeight());
 	    break;

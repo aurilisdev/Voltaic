@@ -7,7 +7,7 @@ import java.util.function.Supplier;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
@@ -65,9 +65,9 @@ public class ScreenComponentGasGauge extends ScreenComponentGeneric {
 
 	GasGaugeTextures texture = GasGaugeTextures.LEVEL_DEFAULT;
 
-	graphics.blit(RenderType.GUI_TEXTURED, texture.getLocation(), guiWidth + xLocation, guiHeight + yLocation + 1,
-		texture.textureU(), texture.textureV(), texture.textureWidth(), texture.textureHeight(),
-		texture.imageWidth(), texture.imageHeight());
+	graphics.blit(RenderPipelines.GUI_TEXTURED, texture.getLocation(), guiWidth + xLocation,
+		guiHeight + yLocation + 1, texture.textureU(), texture.textureV(), texture.textureWidth(),
+		texture.textureHeight(), texture.imageWidth(), texture.imageHeight());
 
     }
 
@@ -105,7 +105,11 @@ public class ScreenComponentGasGauge extends ScreenComponentGeneric {
 
 	    }
 
-	    graphics.renderTooltip(requireScreen().getFontRenderer(), tooltips, xAxis, yAxis);
+	    // Tooltip positions are screen-space; xAxis/yAxis are GUI-relative (the hit
+	    // test
+	    // above intentionally stays GUI-relative against xLocation/yLocation).
+	    graphics.setTooltipForNextFrame(requireScreen().getFontRenderer(), tooltips, xAxis + guiWidth,
+		    yAxis + guiHeight);
 
 	}
     }
@@ -124,9 +128,9 @@ public class ScreenComponentGasGauge extends ScreenComponentGeneric {
      * {@link GuiGraphics#blit} gained an overload that takes a destination
      * rectangle separately from the source rectangle, which is exactly the "stretch
      * a UV window" quad this used to build, so the rendering is unchanged. The
-     * texture itself is bound implicitly: {@code RenderType.GUI_TEXTURED} captures
-     * the resource location in its {@code TextureStateShard} and the render pass
-     * binds the sampler from it, which is why the old explicit
+     * texture itself is bound implicitly: {@code RenderPipelines.GUI_TEXTURED}
+     * captures the resource location in its {@code TextureStateShard} and the
+     * render pass binds the sampler from it, which is why the old explicit
      * {@code RenderingUtils.bindTexture} call is gone as well.
      */
     public static void renderMercuryTexture(GuiGraphics graphics, int x, int y, float progress) {
@@ -156,7 +160,7 @@ public class ScreenComponentGasGauge extends ScreenComponentGeneric {
 	// bottom edge
 	float minV2 = maxV - deltaV * progress;
 
-	graphics.blit(RenderType.GUI_TEXTURED, mercury.atlasLocation(), x, y + MERCURY_HEIGHT - height,
+	graphics.blit(RenderPipelines.GUI_TEXTURED, mercury.atlasLocation(), x, y + MERCURY_HEIGHT - height,
 		minU * texelScale, minV2 * texelScale, 12, height, (int) ((maxU - minU) * texelScale),
 		(int) (deltaV * texelScale), texelScale, texelScale);
 
@@ -175,7 +179,12 @@ public class ScreenComponentGasGauge extends ScreenComponentGeneric {
 
     @Override
     public boolean mouseReleased(double mouseX, double mouseY, int button) {
-	if (isValidClick(button)) {
+	// 1.21.8: mirror mouseClicked's guards so a release outside this component is
+	// not
+	// swallowed (an unguarded return true blocks AbstractContainerScreen's slot
+	// handling
+	// for releases meant for inventory slots).
+	if (isActiveAndVisible() && isValidClick(button) && isInClickRegion(mouseX, mouseY)) {
 	    onMouseRelease(mouseX, mouseY);
 	    return true;
 	}

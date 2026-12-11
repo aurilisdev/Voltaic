@@ -4,16 +4,16 @@ import java.util.function.Supplier;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
 import net.neoforged.neoforge.fluids.capability.IFluidHandlerItem;
-import net.neoforged.neoforge.network.PacketDistributor;
 import voltaic.common.packet.types.server.PacketGaugeClickServer;
 import voltaic.prefab.inventory.container.types.GenericContainerBlockEntity;
 import voltaic.prefab.properties.variant.SingleProperty;
@@ -40,7 +40,7 @@ public class ScreenComponentCondensedFluid extends ScreenComponentGeneric {
 	    return;
 
 	IconType fluidFull = IconType.FLUID_BLUE;
-	graphics.blit(RenderType.GUI_TEXTURED, fluidFull.getLocation(), guiWidth + xLocation + 1,
+	graphics.blit(RenderPipelines.GUI_TEXTURED, fluidFull.getLocation(), guiWidth + xLocation + 1,
 		guiHeight + yLocation + 1, fluidFull.textureU(), fluidFull.textureV(), fluidFull.textureWidth(),
 		fluidFull.textureHeight(), fluidFull.imageWidth(), fluidFull.imageHeight());
     }
@@ -56,7 +56,12 @@ public class ScreenComponentCondensedFluid extends ScreenComponentGeneric {
 
     @Override
     public boolean mouseReleased(double mouseX, double mouseY, int button) {
-	if (isValidClick(button)) {
+	// 1.21.8: mirror mouseClicked's guards so a release outside this component is
+	// not
+	// swallowed (an unguarded return true blocks AbstractContainerScreen's slot
+	// handling
+	// for releases meant for inventory slots).
+	if (isActiveAndVisible() && isValidClick(button) && isInClickRegion(mouseX, mouseY)) {
 	    onMouseRelease(mouseX, mouseY);
 	    return true;
 	}
@@ -96,7 +101,7 @@ public class ScreenComponentCondensedFluid extends ScreenComponentGeneric {
 	stack = handler.getContainer();
 	menu.setCarried(stack);
 
-	PacketDistributor.sendToServer(
+	ClientPacketDistributor.sendToServer(
 		new PacketGaugeClickServer(owner.getBlockPos(), false, false, PacketGaugeClickServer.CONDENSED_INDEX));
     }
 

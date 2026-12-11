@@ -1,12 +1,11 @@
 package voltaic.prefab.screen.component.button.type;
 
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.ResourceLocation;
 import voltaic.Voltaic;
 import voltaic.api.screen.ITexture;
 import voltaic.prefab.screen.component.button.ScreenComponentButton;
-import voltaic.prefab.utilities.RenderingUtils;
 
 public class ButtonTankSlider extends ScreenComponentButton<ButtonTankSlider> {
 
@@ -20,12 +19,12 @@ public class ButtonTankSlider extends ScreenComponentButton<ButtonTankSlider> {
     @Override
     public void renderBackground(GuiGraphics graphics, int xAxis, int yAxis, int guiWidth, int guiHeight) {
 	if (isVisible() && isHovered()) {
-	    RenderingUtils.setShaderColor(color);
+	    // 1.21.8: RenderSystem.setShaderColor removed; the colour is passed per-blit
+	    // as the final ARGB argument instead of through the global shader state.
 	    ITexture on = pair.on;
-	    graphics.blit(RenderType.GUI_TEXTURED, on.getLocation(), guiWidth + xLocation, guiHeight + yLocation,
+	    graphics.blit(RenderPipelines.GUI_TEXTURED, on.getLocation(), guiWidth + xLocation, guiHeight + yLocation,
 		    on.textureU(), on.textureV(), on.textureWidth(), on.textureHeight(), on.imageWidth(),
-		    on.imageHeight());
-	    RenderingUtils.resetShaderColor();
+		    on.imageHeight(), color.color());
 	} else {
 	    super.renderBackground(graphics, xAxis, yAxis, guiWidth, guiHeight);
 	}

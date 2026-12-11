@@ -3,7 +3,7 @@ package voltaic.prefab.properties.variant;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import voltaic.Voltaic;
 import voltaic.common.packet.types.server.PacketSendUpdatePropertiesServer;
 import voltaic.prefab.properties.PropertyManager;
@@ -165,7 +165,7 @@ public abstract class AbstractProperty<T, PROPERTYTYPE extends IPropertyType> {
 	} else {
 	    CompoundTag data = new CompoundTag();
 	    saveToTag(data, level.registryAccess());
-	    PacketDistributor
+	    ClientPacketDistributor
 		    .sendToServer(new PacketSendUpdatePropertiesServer(data, index(), owningEntity.getBlockPos()));
 	}
     }
@@ -182,7 +182,8 @@ public abstract class AbstractProperty<T, PROPERTYTYPE extends IPropertyType> {
 
 	CompoundTag data = new CompoundTag();
 	saveToTag(data, level.registryAccess());
-	PacketDistributor.sendToServer(new PacketSendUpdatePropertiesServer(data, index(), owningEntity.getBlockPos()));
+	ClientPacketDistributor
+		.sendToServer(new PacketSendUpdatePropertiesServer(data, index(), owningEntity.getBlockPos()));
     }
 
 }

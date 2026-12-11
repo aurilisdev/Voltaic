@@ -8,7 +8,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.WidgetSprites;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.network.chat.Component;
@@ -17,7 +17,6 @@ import net.minecraft.sounds.SoundEvents;
 import voltaic.Voltaic;
 import voltaic.api.screen.ITexture;
 import voltaic.prefab.screen.component.ScreenComponentGeneric;
-import voltaic.prefab.utilities.RenderingUtils;
 
 /**
  * A modification of the vanilla button to integrate it with the Electrodynamics
@@ -85,28 +84,25 @@ public class ScreenComponentButton<T extends ScreenComponentButton<?>> extends S
     public void renderBackground(GuiGraphics graphics, int xAxis, int yAxis, int guiWidth, int guiHeight) {
 	if (isVanillaRender && isVisible()) {
 	    Minecraft minecraft = Minecraft.getInstance();
-	    RenderingUtils.setShaderColor(color);
-	    // 1.21.5 removed RenderSystem#enableBlend / #enableDepthTest: blending and
-	    // depth are pipeline
-	    // state now, and every GuiGraphics blit configures them from its own render
-	    // type.
-	    graphics.blitSprite(RenderType.GUI_TEXTURED,
+	    // 1.21.8: RenderSystem.setShaderColor removed; the button colour is passed
+	    // per-blit as the final ARGB argument instead of through global shader state.
+	    int tint = color.color();
+	    graphics.blitSprite(RenderPipelines.GUI_TEXTURED,
 		    VANILLA_BUTTON_SPRITES.get(isActive(), isHovered() || isPressed), xLocation + guiWidth,
-		    yLocation + guiHeight, width, height);
+		    yLocation + guiHeight, width, height, tint);
 	    ITexture icon = this.icon;
 	    if (icon != null) {
 		int xOffset = (width - icon.imageWidth()) / 2;
 		int yOffset = (height - icon.imageHeight()) / 2;
-		graphics.blit(RenderType.GUI_TEXTURED, icon.getLocation(), guiWidth + xLocation + xOffset,
+		graphics.blit(RenderPipelines.GUI_TEXTURED, icon.getLocation(), guiWidth + xLocation + xOffset,
 			guiHeight + yLocation + yOffset, icon.textureU(), icon.textureV(), icon.textureWidth(),
-			icon.textureHeight(), icon.imageWidth(), icon.imageHeight());
+			icon.textureHeight(), icon.imageWidth(), icon.imageHeight(), tint);
 	    }
 	    Font font = minecraft.font;
 	    if (label != null) {
 		graphics.drawCenteredString(font, label.get(), xLocation + guiWidth + width / 2,
 			yLocation + guiHeight + (height - 8) / 2, color.color());
 	    }
-	    RenderingUtils.resetShaderColor();
 	} else {
 	    super.renderBackground(graphics, xAxis, yAxis, guiWidth, guiHeight);
 	}
@@ -134,7 +130,14 @@ public class ScreenComponentButton<T extends ScreenComponentButton<?>> extends S
 
     @Override
     public boolean mouseReleased(double mouseX, double mouseY, int button) {
-	if (isValidClick(button)) {
+	// 1.21.8: mirror mouseClicked's guards. Returning true for any left release
+	// made
+	// Screen dispatch swallow the event, so AbstractContainerScreen never processed
+	// the
+	// release (skipping its skipNextRelease/quick-craft handling) and inventory
+	// slot
+	// clicks misbehaved in screens containing a Voltaic button.
+	if (isActiveAndVisible() && isValidClick(button) && isInClickRegion(mouseX, mouseY)) {
 	    onMouseRelease(mouseX, mouseY);
 	    return true;
 	}

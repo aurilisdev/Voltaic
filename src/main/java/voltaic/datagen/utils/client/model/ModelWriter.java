@@ -64,6 +64,7 @@ public class ModelWriter {
     private final Map<ResourceLocation, BlockstateBuilder> blockstates = new LinkedHashMap<>();
     private final Map<ResourceLocation, ModelFile> clientItems = new LinkedHashMap<>();
     private final Map<ResourceLocation, JsonArray> clientItemTints = new LinkedHashMap<>();
+    private final Map<ResourceLocation, ResourceLocation> translucentParts = new LinkedHashMap<>();
 
     public ModelWriter(PackOutput output, String modId) {
 	this.modId = modId;
@@ -74,6 +75,15 @@ public class ModelWriter {
 
     public String modId() {
 	return modId;
+    }
+
+    /**
+     * Mark authored solid models that have a companion {@code _translucent} model.
+     */
+    public void layeredBlockModels(String... names) {
+	for (String name : names) {
+	    translucentParts.put(modLoc("block/" + name), modLoc("block/" + name + "_translucent"));
+	}
     }
 
     public ResourceLocation modLoc(String path) {
@@ -304,14 +314,16 @@ public class ModelWriter {
 	}
 
 	for (Map.Entry<ResourceLocation, BlockstateBuilder> entry : blockstates.entrySet()) {
-	    futures.add(DataProvider.saveStable(cache, entry.getValue().toJson(), blockstatePath.json(entry.getKey())));
+	    futures.add(DataProvider.saveStable(cache, entry.getValue().toJson(this::layeredVariant),
+		    blockstatePath.json(entry.getKey())));
 	}
 
 	for (Map.Entry<ResourceLocation, ModelFile> entry : clientItems.entrySet()) {
-	    JsonObject json = entry.getValue().isClientItemModel() ? inlineClientItemJson(entry.getValue().toJson())
-		    : clientItemJson(entry.getValue().getLocation());
+	    ModelFile model = entry.getValue();
 	    JsonArray tints = clientItemTints.get(entry.getKey());
-	    if (tints != null)
+	    JsonObject json = model.isClientItemModel() ? inlineClientItemJson(model.toJson())
+		    : layeredClientItem(model, tints, cache, futures);
+	    if (tints != null && model.isClientItemModel())
 		json.getAsJsonObject("model").add("tints", tints);
 	    futures.add(DataProvider.saveStable(cache, json, clientItemPath.json(entry.getKey())));
 	}
@@ -330,14 +342,60 @@ public class ModelWriter {
      * {@code ModelBakery} only records properties that differ from the default, so
      * leaving it out keeps the output identical to a fully specified file.
      */
-    private static JsonObject clientItemJson(ResourceLocation model) {
+    private JsonObject layeredVariant(JsonObject solid) {
+	if (!solid.has("model"))
+	    return solid;
+	ResourceLocation translucent = translucentParts.get(ResourceLocation.parse(solid.get("model").getAsString()));
+	if (translucent == null)
+	    return solid;
+	JsonObject composite = new JsonObject();
+	composite.addProperty("type", "neoforge:composite");
+	if (solid.has("weight"))
+	    composite.add("weight", solid.remove("weight"));
+	JsonObject glass = solid.deepCopy();
+	glass.addProperty("model", translucent.toString());
+	JsonArray parts = new JsonArray();
+	parts.add(solid);
+	parts.add(glass);
+	composite.add("models", parts);
+	return composite;
+    }
+
+    private JsonObject layeredClientItem(ModelFile model, JsonArray tints, CachedOutput cache,
+	    List<CompletableFuture<?>> futures) {
+	JsonObject solid = itemModelJson(model.getLocation(), tints);
+	ResourceLocation translucent = translucentParts.get(model.getParent());
+	if (translucent == null)
+	    return inlineClientItemJson(solid);
+
+	// Composite item layers apply their display transforms independently. Keep
+	// custom item transforms on both layers without changing the block models.
+	JsonObject display = model.toJson().getAsJsonObject("display");
+	if (display != null) {
+	    ResourceLocation itemLayer = model.getLocation().withSuffix("_translucent");
+	    JsonObject wrapper = new JsonObject();
+	    wrapper.addProperty("parent", translucent.toString());
+	    wrapper.add("display", display);
+	    futures.add(DataProvider.saveStable(cache, wrapper, modelPath.json(itemLayer)));
+	    translucent = itemLayer;
+	}
+
+	JsonObject composite = new JsonObject();
+	composite.addProperty("type", "minecraft:composite");
+	JsonArray parts = new JsonArray();
+	parts.add(solid);
+	parts.add(itemModelJson(translucent, tints));
+	composite.add("models", parts);
+	return inlineClientItemJson(composite);
+    }
+
+    private static JsonObject itemModelJson(ResourceLocation model, JsonArray tints) {
 	JsonObject modelJson = new JsonObject();
 	modelJson.addProperty("type", "minecraft:model");
 	modelJson.addProperty("model", model.toString());
-
-	JsonObject root = new JsonObject();
-	root.add("model", modelJson);
-	return root;
+	if (tints != null)
+	    modelJson.add("tints", tints);
+	return modelJson;
     }
 
     /**

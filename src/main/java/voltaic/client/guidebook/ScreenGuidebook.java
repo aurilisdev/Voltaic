@@ -13,7 +13,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
@@ -612,10 +612,10 @@ public class ScreenGuidebook extends GenericScreen<ContainerGuidebook> {
 	int guiWidth = (width - imageWidth) / 2;
 	int guiHeight = (height - imageHeight) / 2;
 
-	graphics.blit(RenderType.GUI_TEXTURED, PAGE_TEXTURE_LEFT, guiWidth + LEFT_X_SHIFT, guiHeight, 0, 0,
+	graphics.blit(RenderPipelines.GUI_TEXTURED, PAGE_TEXTURE_LEFT, guiWidth + LEFT_X_SHIFT, guiHeight, 0, 0,
 		LEFT_TEXTURE_WIDTH, LEFT_TEXTURE_HEIGHT, PAGE_TEXTURE_WIDTH, PAGE_TEXTURE_HEIGHT);
 
-	graphics.blit(RenderType.GUI_TEXTURED, PAGE_TEXTURE_RIGHT, guiWidth + RIGHT_X_SHIFT, guiHeight, 0, 0,
+	graphics.blit(RenderPipelines.GUI_TEXTURED, PAGE_TEXTURE_RIGHT, guiWidth + RIGHT_X_SHIFT, guiHeight, 0, 0,
 		RIGHT_TEXTURE_WIDTH, RIGHT_TEXTURE_HEIGHT, PAGE_TEXTURE_WIDTH, PAGE_TEXTURE_HEIGHT);
 
 	updatePageArrowVis();

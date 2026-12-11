@@ -9,11 +9,11 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.block.model.BlockModelPart;
 import net.minecraft.client.renderer.block.model.BlockStateModel;
 import net.minecraft.client.renderer.block.model.SimpleModelWrapper;
+import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.ModelBaker;
 import net.minecraft.core.BlockPos;
@@ -181,7 +181,7 @@ public final class SlaveNodeModelLoader {
 	     * layer (cutout).
 	     */
 	    @Override
-	    public RenderType getRenderType(BlockState state) {
+	    public ChunkSectionLayer getRenderType(BlockState state) {
 		return geometry != null && geometry.renderType() != null ? geometry.renderType()
 			: BlockModelPart.super.getRenderType(state);
 	    }

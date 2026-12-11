@@ -96,14 +96,14 @@ public abstract class AbstractScreenComponent implements GuiEventListener, Rende
 	    float reverse = 1 / scale;
 	    float yAdd = 4 - scale * 8 / 2F;
 
-	    graphics.pose().pushPose();
+	    graphics.pose().pushMatrix();
 
-	    graphics.pose().scale(scale, scale, scale);
+	    graphics.pose().scale(scale, scale);
 
 	    graphics.drawString(requireScreen().getFontRenderer(), text, (int) (x * reverse),
 		    (int) (y * reverse + yAdd), color);
 
-	    graphics.pose().popPose();
+	    graphics.pose().popMatrix();
 	}
     }
 

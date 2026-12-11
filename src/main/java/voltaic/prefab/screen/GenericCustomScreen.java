@@ -1,10 +1,8 @@
 package voltaic.prefab.screen;
 
-import com.mojang.blaze3d.systems.RenderSystem;
-
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
@@ -24,9 +22,10 @@ public abstract class GenericCustomScreen<T extends AbstractContainerMenu> exten
 
     @Override
     protected void renderBg(GuiGraphics graphics, float partialTicks, int mouseX, int mouseY) {
-	RenderSystem.setShaderColor(1, 1, 1, 1);
-	graphics.blit(RenderType.GUI_TEXTURED, getScreenBackground(), leftPos, topPos, 0, 0, imageWidth, imageHeight,
-		imageWidth, imageHeight);
+	// 1.21.8: RenderSystem.setShaderColor removed; global tint reset is a no-op
+	// (see RenderingUtils).
+	graphics.blit(RenderPipelines.GUI_TEXTURED, getScreenBackground(), leftPos, topPos, 0, 0, imageWidth,
+		imageHeight, imageWidth, imageHeight);
     }
 
     public abstract ResourceLocation getScreenBackground();

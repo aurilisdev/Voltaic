@@ -102,7 +102,7 @@ public abstract class AbstractGraphicWrapper<T extends AbstractGraphicWrapper<?>
 	public OnKeyPress onKeyPress = null;
 
 	public GraphicTextDescriptor(int xOffsetFromImage, int yOffsetFromImage, Component text) {
-	    this(xOffsetFromImage, yOffsetFromImage, 4210752, text);
+	    this(xOffsetFromImage, yOffsetFromImage, 0xFF404040, text);
 	}
 
 	public GraphicTextDescriptor(int xOffsetFromImage, int yOffsetFromImage, int color, Component text) {

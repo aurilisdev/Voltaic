@@ -76,7 +76,7 @@ public abstract class AbstractTileRenderer<T extends GenericTile> implements Blo
      * file behind it.
      */
     public static StandaloneModelKey<SimpleModelWrapper> standaloneKey(ResourceLocation modelId) {
-	return new StandaloneModelKey<>(modelId);
+	return new StandaloneModelKey<>(() -> modelId.toString());
     }
 
     public void renderItem(ItemStack stack, ItemDisplayContext context, int light, int overlay, PoseStack poseStack,

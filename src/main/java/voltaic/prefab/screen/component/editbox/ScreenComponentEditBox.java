@@ -12,7 +12,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Style;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
@@ -460,8 +460,9 @@ public class ScreenComponentEditBox extends ScreenComponentGeneric {
 
 	if (!displayedText.isEmpty()) {
 	    String highlightedText = isHighlightedValid ? displayedText.substring(0, highlightedSize) : displayedText;
-	    textStartPre = graphics.drawString(font, formatter.apply(highlightedText, displayPos), textStartX,
-		    textStartY, textColor.color());
+	    textStartPre = textStartX + font.width(formatter.apply(highlightedText, displayPos));
+	    graphics.drawString(font, formatter.apply(highlightedText, displayPos), textStartX, textStartY,
+		    textColor.color());
 	}
 
 	boolean isCursorPastLength = cursorPos < value.length() || value.length() >= getMaxLength();
@@ -486,8 +487,7 @@ public class ScreenComponentEditBox extends ScreenComponentGeneric {
 
 	if (blinkCursor) {
 	    if (isCursorPastLength) {
-		graphics.fill(RenderType.guiOverlay(), textStartPreCopy, textStartY - 1, textStartPreCopy + 1,
-			textStartY + 1 + 9, -3092272);
+		graphics.fill(textStartPreCopy, textStartY - 1, textStartPreCopy + 1, textStartY + 1 + 9, -3092272);
 	    } else {
 		graphics.drawString(font, "_", textStartPreCopy, textStartY, textColor.color());
 	    }
@@ -526,7 +526,7 @@ public class ScreenComponentEditBox extends ScreenComponentGeneric {
 	    pMinX = xLocation + width;
 	}
 
-	graphics.fill(RenderType.guiTextHighlight(), pMinX, pMinY, pMaxX, pMaxY, -16776961);
+	graphics.fill(RenderPipelines.GUI_TEXT_HIGHLIGHT, pMinX, pMinY, pMaxX, pMaxY, -16776961);
     }
 
     /**
@@ -660,10 +660,11 @@ public class ScreenComponentEditBox extends ScreenComponentGeneric {
 	// unlike 1.21.1's (x, y, width, height, u, v, ...).
 	if (boxWidth < 18) {
 	    if (boxHeight < 18) {
-		graphics.blit(RenderType.GUI_TEXTURED, texture, x, y, 0, 0, boxWidth, boxHeight, boxWidth, boxHeight,
-			boxWidth, boxHeight);
+		graphics.blit(RenderPipelines.GUI_TEXTURED, texture, x, y, 0, 0, boxWidth, boxHeight, boxWidth,
+			boxHeight, boxWidth, boxHeight);
 	    } else {
-		graphics.blit(RenderType.GUI_TEXTURED, texture, x, y, 0, 0, boxWidth, 7, boxWidth, 7, boxWidth, 18);
+		graphics.blit(RenderPipelines.GUI_TEXTURED, texture, x, y, 0, 0, boxWidth, 7, boxWidth, 7, boxWidth,
+			18);
 
 		int sectionHeight = boxHeight - 14;
 		int heightIterations = sectionHeight / 4;
@@ -671,18 +672,18 @@ public class ScreenComponentEditBox extends ScreenComponentGeneric {
 
 		int heightOffset = 7;
 		for (int i = 0; i < heightIterations; i++) {
-		    graphics.blit(RenderType.GUI_TEXTURED, texture, x, y + heightOffset, 0, 7, boxWidth, 4, boxWidth, 4,
-			    boxWidth, 18);
+		    graphics.blit(RenderPipelines.GUI_TEXTURED, texture, x, y + heightOffset, 0, 7, boxWidth, 4,
+			    boxWidth, 4, boxWidth, 18);
 		    heightOffset += 4;
 		}
-		graphics.blit(RenderType.GUI_TEXTURED, texture, x, y + heightOffset, 0, 7, boxWidth, remainderHeight,
-			boxWidth, remainderHeight, boxWidth, 18);
+		graphics.blit(RenderPipelines.GUI_TEXTURED, texture, x, y + heightOffset, 0, 7, boxWidth,
+			remainderHeight, boxWidth, remainderHeight, boxWidth, 18);
 
-		graphics.blit(RenderType.GUI_TEXTURED, texture, x, y + boxHeight - 7, 0, 11, boxWidth, 7, boxWidth, 7,
-			boxWidth, 18);
+		graphics.blit(RenderPipelines.GUI_TEXTURED, texture, x, y + boxHeight - 7, 0, 11, boxWidth, 7, boxWidth,
+			7, boxWidth, 18);
 	    }
 	} else if (boxHeight < 18) {
-	    graphics.blit(RenderType.GUI_TEXTURED, texture, x, y, 0, 0, 7, boxHeight, 7, boxHeight, 18, boxHeight);
+	    graphics.blit(RenderPipelines.GUI_TEXTURED, texture, x, y, 0, 0, 7, boxHeight, 7, boxHeight, 18, boxHeight);
 
 	    int sectionWidth = boxWidth - 14;
 	    int widthIterations = sectionWidth / 4;
@@ -690,15 +691,15 @@ public class ScreenComponentEditBox extends ScreenComponentGeneric {
 
 	    int widthOffset = 7;
 	    for (int i = 0; i < widthIterations; i++) {
-		graphics.blit(RenderType.GUI_TEXTURED, texture, x + widthOffset, y, 7, 0, 4, boxHeight, 4, boxHeight,
-			18, boxHeight);
+		graphics.blit(RenderPipelines.GUI_TEXTURED, texture, x + widthOffset, y, 7, 0, 4, boxHeight, 4,
+			boxHeight, 18, boxHeight);
 		widthOffset += 4;
 	    }
-	    graphics.blit(RenderType.GUI_TEXTURED, texture, x + widthOffset, y, 7, 0, remainderWidth, boxHeight,
+	    graphics.blit(RenderPipelines.GUI_TEXTURED, texture, x + widthOffset, y, 7, 0, remainderWidth, boxHeight,
 		    remainderWidth, boxHeight, 18, boxHeight);
 
-	    graphics.blit(RenderType.GUI_TEXTURED, texture, x + boxWidth - 7, y, 11, 0, 7, boxHeight, 7, boxHeight, 18,
-		    boxHeight);
+	    graphics.blit(RenderPipelines.GUI_TEXTURED, texture, x + boxWidth - 7, y, 11, 0, 7, boxHeight, 7, boxHeight,
+		    18, boxHeight);
 	} else {
 	    // the button is >= 18x18 at this point
 
@@ -786,8 +787,8 @@ public class ScreenComponentEditBox extends ScreenComponentGeneric {
 
     private static void draw(GuiGraphics graphics, ResourceLocation texture, int x, int y, int widthOffset,
 	    int heightOffset, int textXOffset, int textYOffset, int width, int height) {
-	graphics.blit(RenderType.GUI_TEXTURED, texture, x + widthOffset, y + heightOffset, textXOffset, textYOffset,
-		width, height, width, height, 18, 18);
+	graphics.blit(RenderPipelines.GUI_TEXTURED, texture, x + widthOffset, y + heightOffset, textXOffset,
+		textYOffset, width, height, width, height, 18, 18);
     }
 
     public static Predicate<String> getValidator(char[] validChars) {

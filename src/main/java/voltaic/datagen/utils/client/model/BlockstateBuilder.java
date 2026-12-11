@@ -5,6 +5,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
+import java.util.function.UnaryOperator;
 
 import javax.annotation.Nullable;
 
@@ -49,21 +50,22 @@ public class BlockstateBuilder {
 	return new Variant();
     }
 
-    JsonObject toJson() {
+    JsonObject toJson(UnaryOperator<JsonObject> models) {
 	JsonObject variantJson = new JsonObject();
 	for (Map.Entry<String, List<ConfiguredModel>> entry : variants.entrySet())
-	    variantJson.add(entry.getKey(), entry.getValue().size() == 1 ? entry.getValue().get(0).toJson(false)
-		    : toJsonArray(entry.getValue()));
+	    variantJson.add(entry.getKey(),
+		    entry.getValue().size() == 1 ? models.apply(entry.getValue().getFirst().toJson(false))
+			    : toJsonArray(entry.getValue(), models));
 
 	JsonObject root = new JsonObject();
 	root.add("variants", variantJson);
 	return root;
     }
 
-    private static JsonElement toJsonArray(List<ConfiguredModel> models) {
+    private static JsonElement toJsonArray(List<ConfiguredModel> models, UnaryOperator<JsonObject> transform) {
 	JsonArray array = new JsonArray();
 	for (ConfiguredModel model : models)
-	    array.add(model.toJson(true));
+	    array.add(transform.apply(model.toJson(true)));
 	return array;
     }
 
