@@ -9,7 +9,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Block;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -132,10 +132,10 @@ public class VoltaicDataComponentTypes {
 	    .register("blockpos", () -> DataComponentType.<BlockPos>builder().persistent(BlockPos.CODEC)
 		    .networkSynchronized(BlockPos.STREAM_CODEC).cacheEncoding().build());
 
-    public static final DeferredHolder<DataComponentType<?>, DataComponentType<ResourceLocation>> RESOURCE_LOCATION = DATA_COMPONENT_TYPES
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Identifier>> RESOURCE_LOCATION = DATA_COMPONENT_TYPES
 	    .register("resourcelocation",
-		    () -> DataComponentType.<ResourceLocation>builder().persistent(ResourceLocation.CODEC)
-			    .networkSynchronized(ResourceLocation.STREAM_CODEC).cacheEncoding().build());
+		    () -> DataComponentType.<Identifier>builder().persistent(Identifier.CODEC)
+			    .networkSynchronized(Identifier.STREAM_CODEC).cacheEncoding().build());
 
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<List<Direction>>> DIRECTIONS = DATA_COMPONENT_TYPES
 	    .register("direction_list",

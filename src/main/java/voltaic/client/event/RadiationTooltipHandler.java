@@ -3,7 +3,7 @@ package voltaic.client.event;
 import com.mojang.datafixers.util.Either;
 
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.BlockItem;
@@ -26,7 +26,7 @@ public class RadiationTooltipHandler {
 
     @SubscribeEvent
     public static void renderTooltip(RenderTooltipEvent.GatherComponents event) {
-	if (Screen.hasShiftDown()) {
+	if (Minecraft.getInstance().hasShiftDown()) {
 	    ItemStack stack = event.getItemStack();
 	    if (stack.isEmpty())
 		return;
@@ -52,7 +52,7 @@ public class RadiationTooltipHandler {
 							.withStyle(ChatFormatting.GRAY))
 					.withStyle(ChatFormatting.DARK_GRAY)));
 	    }
-	} else if (Screen.hasControlDown() && !event.getItemStack().isEmpty()) {
+	} else if (Minecraft.getInstance().hasControlDown() && !event.getItemStack().isEmpty()) {
 	    event.getTooltipElements()
 		    .add(Either.left(ChatFormatter.getChatDisplayShort(
 			    RadioactiveItemRegister.getValue(event.getItemStack().getItem()).amount(), DisplayUnits.RAD)

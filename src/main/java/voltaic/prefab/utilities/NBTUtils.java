@@ -15,7 +15,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.IntArrayTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import voltaic.registers.VoltaicDataComponentTypes;
@@ -55,12 +55,12 @@ public class NBTUtils {
 
     public static CompoundTag writeDimensionToTag(ResourceKey<Level> level) {
 	CompoundTag tag = new CompoundTag();
-	tag.putString(DIMENSION, level.location().toString());
+	tag.putString(DIMENSION, level.identifier().toString());
 	return tag;
     }
 
     public static ResourceKey<Level> readDimensionFromTag(CompoundTag tag) {
-	return ResourceKey.create(Registries.DIMENSION, ResourceLocation.parse(tag.getStringOr(DIMENSION, "")));
+	return ResourceKey.create(Registries.DIMENSION, Identifier.parse(tag.getStringOr(DIMENSION, "")));
     }
 
     /*

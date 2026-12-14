@@ -9,7 +9,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.Level;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -43,7 +43,7 @@ public record Multiblock(Map<Direction, List<MultiblockSlaveNode>> nodes) {
 	return level.registryAccess().lookupOrThrow(Multiblock.REGISTRY_KEY).getOrThrow(id).value().nodes().get(facing);
     }
 
-    public static ResourceKey makeKey(ResourceLocation id) {
+    public static ResourceKey makeKey(Identifier id) {
 	return ResourceKey.create(REGISTRY_KEY, id);
     }
 

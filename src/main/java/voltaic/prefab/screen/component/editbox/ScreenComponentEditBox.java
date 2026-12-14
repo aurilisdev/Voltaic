@@ -7,25 +7,24 @@ import java.util.function.Predicate;
 
 import javax.annotation.Nullable;
 
-import net.minecraft.Util;
+import net.minecraft.client.input.CharacterEvent;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.util.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Style;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import net.minecraft.util.StringUtil;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import voltaic.Voltaic;
 import voltaic.api.screen.ITexture;
 import voltaic.prefab.screen.component.ScreenComponentGeneric;
 import voltaic.prefab.utilities.math.Color;
 
-@OnlyIn(Dist.CLIENT)
 /**
  * A modified variant of the EditBox class integrated into the Electrodynamics
  * render system and fixing certain issues with the vanilla-provided class
@@ -36,7 +35,7 @@ import voltaic.prefab.utilities.math.Color;
  */
 public class ScreenComponentEditBox extends ScreenComponentGeneric {
 
-    public static final ResourceLocation TEXTURE = Voltaic.rl("textures/screen/component/textinputbar.png");
+    public static final Identifier TEXTURE = Voltaic.rl("textures/screen/component/textinputbar.png");
 
     public static final char[] POSITIVE_DECIMAL = { '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '.' };
     public static final char[] DECIMAL = { '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '.', '-' };
@@ -168,8 +167,8 @@ public class ScreenComponentEditBox extends ScreenComponentGeneric {
 
     }
 
-    private void deleteText(int count) {
-	if (Screen.hasControlDown()) {
+    private void deleteText(int count, boolean ctrlDown) {
+	if (ctrlDown) {
 	    deleteWords(count);
 	} else {
 	    deleteChars(count);
@@ -309,27 +308,28 @@ public class ScreenComponentEditBox extends ScreenComponentGeneric {
     }
 
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+    public boolean keyPressed(KeyEvent event) {
 	if (!canConsumeInput())
 	    return false;
-	shiftPressed = Screen.hasShiftDown();
-	if (Screen.isSelectAll(keyCode)) {
+	int keyCode = event.key();
+	shiftPressed = event.hasShiftDown();
+	if (event.isSelectAll()) {
 	    moveCursorToEnd();
 	    setHighlightPos(0);
 	    return true;
 	}
-	if (Screen.isCopy(keyCode)) {
+	if (event.isCopy()) {
 	    Minecraft.getInstance().keyboardHandler.setClipboard(getHighlighted());
 	    return true;
 	}
-	if (Screen.isPaste(keyCode)) {
+	if (event.isPaste()) {
 	    if (isEditable) {
 		insertText(Minecraft.getInstance().keyboardHandler.getClipboard());
 	    }
 
 	    return true;
 	}
-	if (Screen.isCut(keyCode)) {
+	if (event.isCut()) {
 	    Minecraft.getInstance().keyboardHandler.setClipboard(getHighlighted());
 	    if (isEditable) {
 		insertText("");
@@ -341,8 +341,8 @@ public class ScreenComponentEditBox extends ScreenComponentGeneric {
 	case 259:
 	    if (isEditable) {
 		shiftPressed = false;
-		deleteText(-1);
-		shiftPressed = Screen.hasShiftDown();
+		deleteText(-1, event.hasControlDown());
+		shiftPressed = event.hasShiftDown();
 	    }
 
 	    return true;
@@ -356,13 +356,13 @@ public class ScreenComponentEditBox extends ScreenComponentGeneric {
 	case 261:
 	    if (isEditable) {
 		shiftPressed = false;
-		deleteText(1);
-		shiftPressed = Screen.hasShiftDown();
+		deleteText(1, event.hasControlDown());
+		shiftPressed = event.hasShiftDown();
 	    }
 
 	    return true;
 	case 262:
-	    if (Screen.hasControlDown()) {
+	    if (event.hasControlDown()) {
 		moveCursorTo(this.getWordPosition(1));
 	    } else {
 		moveCursor(1);
@@ -370,7 +370,7 @@ public class ScreenComponentEditBox extends ScreenComponentGeneric {
 
 	    return true;
 	case 263:
-	    if (Screen.hasControlDown()) {
+	    if (event.hasControlDown()) {
 		moveCursorTo(this.getWordPosition(-1));
 	    } else {
 		moveCursor(-1);
@@ -391,27 +391,27 @@ public class ScreenComponentEditBox extends ScreenComponentGeneric {
     }
 
     @Override
-    public boolean charTyped(char codePoint, int modifiers) {
-	if (!canConsumeInput() || !StringUtil.isAllowedChatCharacter(codePoint))
+    public boolean charTyped(CharacterEvent event) {
+	if (!canConsumeInput() || !event.isAllowedChatCharacter())
 	    return false;
 	if (isEditable) {
-	    insertText(Character.toString(codePoint));
+	    insertText(event.codepointAsString());
 	}
 
 	return true;
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
 	if (!isVisible())
 	    return false;
-	boolean mouseOver = isMouseOver(mouseX, mouseY);
+	boolean mouseOver = isMouseOver(event.x(), event.y());
 	if (canLoseFocus) {
 	    setFocus(mouseOver);
 	}
 
-	if (isFocused() && mouseOver && button == 0) {
-	    int exitBoxXPos = Mth.floor(mouseX) - xLocation - (int) requireScreen().getGuiWidth() - 4;
+	if (isFocused() && mouseOver && event.button() == 0) {
+	    int exitBoxXPos = Mth.floor(event.x()) - xLocation - (int) requireScreen().getGuiWidth() - 4;
 
 	    String text = font.plainSubstrByWidth(value.substring(displayPos), getInnerWidth());
 	    moveCursorTo(font.plainSubstrByWidth(text, exitBoxXPos).length() + displayPos);
@@ -653,7 +653,7 @@ public class ScreenComponentEditBox extends ScreenComponentGeneric {
 	xLocation = xPos;
     }
 
-    public static void drawExpandedBox(GuiGraphics graphics, ResourceLocation texture, int x, int y, int boxWidth,
+    public static void drawExpandedBox(GuiGraphics graphics, Identifier texture, int x, int y, int boxWidth,
 	    int boxHeight) {
 	// 1.21.4: the blit overload takes (x, y, u, v, width, height, regionWidth,
 	// regionHeight, textureWidth, textureHeight) - u/v come before the sizes,
@@ -785,7 +785,7 @@ public class ScreenComponentEditBox extends ScreenComponentGeneric {
 
     }
 
-    private static void draw(GuiGraphics graphics, ResourceLocation texture, int x, int y, int widthOffset,
+    private static void draw(GuiGraphics graphics, Identifier texture, int x, int y, int widthOffset,
 	    int heightOffset, int textXOffset, int textYOffset, int width, int height) {
 	graphics.blit(RenderPipelines.GUI_TEXTURED, texture, x + widthOffset, y + heightOffset, textXOffset,
 		textYOffset, width, height, width, height, 18, 18);
@@ -823,10 +823,10 @@ public class ScreenComponentEditBox extends ScreenComponentGeneric {
 	private final int textureV;
 	private final int imageWidth;
 	private final int imageHeight;
-	private final ResourceLocation loc;
+	private final Identifier loc;
 
 	TextInputTextures(int textureWidth, int textureHeight, int textureU, int textureV, int imageWidth,
-		int imageHeight, ResourceLocation loc) {
+		int imageHeight, Identifier loc) {
 	    this.textureWidth = textureWidth;
 	    this.textureHeight = textureHeight;
 	    this.textureU = textureU;
@@ -837,7 +837,7 @@ public class ScreenComponentEditBox extends ScreenComponentGeneric {
 	}
 
 	@Override
-	public ResourceLocation getLocation() {
+	public Identifier getLocation() {
 	    return loc;
 	}
 

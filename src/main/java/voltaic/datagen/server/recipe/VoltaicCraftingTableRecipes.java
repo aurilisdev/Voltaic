@@ -58,8 +58,9 @@ public class VoltaicCraftingTableRecipes extends AbstractRecipeGenerator {
 		.addPattern("CGC")
 		//
 		.addKey('P', Tags.Items.INGOTS_IRON)
+		// TODO(1.21.11-behaviour-change): plain chain no longer exists in 1.21.11 (verify recipe appearance in-game)
 		//
-		.addKey('G', Items.CHAIN)
+		.addKey('G', Items.IRON_CHAIN)
 		//
 		.addKey('B', VoltaicItems.ITEMS_UPGRADE.getValue(SubtypeItemUpgrade.basicspeed))
 		//
@@ -102,8 +103,9 @@ public class VoltaicCraftingTableRecipes extends AbstractRecipeGenerator {
 		.addPattern("CGC")
 		//
 		.addKey('P', Tags.Items.INGOTS_IRON)
+		// TODO(1.21.11-behaviour-change): plain chain no longer exists in 1.21.11 (verify recipe appearance in-game)
 		//
-		.addKey('G', Items.CHAIN)
+		.addKey('G', Items.IRON_CHAIN)
 		//
 		.addKey('W', Items.SUGAR)
 		//

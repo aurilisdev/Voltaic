@@ -11,8 +11,7 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import voltaic.registers.VoltaicParticles;
 
-public class ParticleOptionLavaWithPhysics extends ParticleType<ParticleOptionLavaWithPhysics>
-	implements ParticleOptions {
+public class ParticleOptionLavaWithPhysics implements ParticleOptions {
 
     public float scale;
     public double bounceFactor;
@@ -31,10 +30,6 @@ public class ParticleOptionLavaWithPhysics extends ParticleType<ParticleOptionLa
 		    (scale, lifetime, bounceFactor) -> new ParticleOptionLavaWithPhysics().setParameters(scale,
 			    lifetime, bounceFactor));
 
-    public ParticleOptionLavaWithPhysics() {
-	super(false);
-    }
-
     public ParticleOptionLavaWithPhysics setParameters(float scale, int lifetime, double bounceFactor) {
 	this.scale = scale;
 	this.lifetime = lifetime;
@@ -45,15 +40,5 @@ public class ParticleOptionLavaWithPhysics extends ParticleType<ParticleOptionLa
     @Override
     public ParticleType<?> getType() {
 	return VoltaicParticles.PARTICLE_LAVAWITHPHYSICS.get();
-    }
-
-    @Override
-    public MapCodec<ParticleOptionLavaWithPhysics> codec() {
-	return CODEC;
-    }
-
-    @Override
-    public StreamCodec<? super RegistryFriendlyByteBuf, ParticleOptionLavaWithPhysics> streamCodec() {
-	return STREAM_CODEC;
     }
 }

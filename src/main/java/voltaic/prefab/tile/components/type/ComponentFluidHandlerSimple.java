@@ -12,7 +12,9 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 import voltaic.api.fluid.PropertyFluidTank;
 import voltaic.common.block.states.VoltaicBlockStates;
 import voltaic.prefab.tile.GenericTile;
@@ -46,8 +48,9 @@ public class ComponentFluidHandlerSimple extends PropertyFluidTank implements IC
 
     private final HashSet<Fluid> validatorFluids = new HashSet<>();
 
-    private final SidedCapabilityHandler<IFluidHandler> sidedHandler = new SidedCapabilityHandler<>(
-	    IFluidHandler[]::new);
+    @SuppressWarnings("unchecked")
+    private final SidedCapabilityHandler<ResourceHandler<FluidResource>> sidedHandler = new SidedCapabilityHandler<>(
+	    n -> (ResourceHandler<FluidResource>[]) new ResourceHandler<?>[n]);
 
     public ComponentFluidHandlerSimple(int capacity, Predicate<FluidStack> validator, GenericTile holder, String key) {
 	super(capacity, validator, holder, key);
@@ -111,7 +114,7 @@ public class ComponentFluidHandlerSimple extends PropertyFluidTank implements IC
     }
 
     @Override
-    public @Nullable IFluidHandler getCapability(@Nullable Direction side, CapabilityInputType type) {
+    public @Nullable ResourceHandler<FluidResource> getCapability(@Nullable Direction side, CapabilityInputType type) {
 	return sidedHandler.get(side, this);
     }
 
@@ -163,13 +166,8 @@ public class ComponentFluidHandlerSimple extends PropertyFluidTank implements IC
 	}
 
 	@Override
-	public FluidStack drain(FluidStack resource, FluidAction action) {
-	    return FluidStack.EMPTY;
-	}
-
-	@Override
-	public FluidStack drain(int maxDrain, FluidAction action) {
-	    return FluidStack.EMPTY;
+	public int extract(int index, FluidResource resource, int amount, TransactionContext transaction) {
+	    return 0;
 	}
 
     }
@@ -181,7 +179,7 @@ public class ComponentFluidHandlerSimple extends PropertyFluidTank implements IC
 	}
 
 	@Override
-	public int fill(FluidStack resource, FluidAction action) {
+	public int insert(int index, FluidResource resource, int amount, TransactionContext transaction) {
 	    return 0;
 	}
 

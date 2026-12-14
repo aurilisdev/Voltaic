@@ -3,9 +3,9 @@ package voltaic.client.guidebook.utils.pagedata.graphics;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.texture.TextureAtlas;
+import net.minecraft.data.AtlasIds;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.material.Fluid;
 import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
 import voltaic.client.guidebook.utils.components.Page;
@@ -25,10 +25,11 @@ public class FluidWrapperObject extends AbstractGraphicWrapper<FluidWrapperObjec
     public void render(GuiGraphics graphics, int wrapperX, int wrapperY, int xShift, int guiWidth, int guiHeight,
 	    Page page) {
 
-	ResourceLocation texture = IClientFluidTypeExtensions.of(fluid).getStillTexture();
+	Identifier texture = IClientFluidTypeExtensions.of(fluid).getStillTexture();
 
-	TextureAtlasSprite sprite = Minecraft.getInstance().getTextureAtlas(TextureAtlas.LOCATION_BLOCKS)
-		.apply(texture);
+	// MC 1.21.9 removed Minecraft#getTextureAtlas; the atlas manager replaces it.
+	TextureAtlasSprite sprite = Minecraft.getInstance().getAtlasManager()
+		.getAtlasOrThrow(AtlasIds.BLOCKS).getSprite(texture);
 
 	// 1.21.8: RenderSystem.setShaderColor removed; the fluid tint is passed
 	// per-blit as

@@ -12,7 +12,7 @@ public class CommandWipeRadiationSources {
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
 
-	dispatcher.register(Commands.literal(Voltaic.ID).requires(source -> source.hasPermission(3))
+	dispatcher.register(Commands.literal(Voltaic.ID).requires(Commands.hasPermission(Commands.LEVEL_ADMINS))
 		.then(Commands.literal("wiperadiationsources").executes(source -> {
 
 		    RadiationSystem.wipeAllSources(source.getSource().getLevel());

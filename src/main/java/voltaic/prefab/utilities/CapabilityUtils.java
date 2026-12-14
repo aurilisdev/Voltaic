@@ -1,8 +1,13 @@
 package voltaic.prefab.utilities;
 
-import net.neoforged.neoforge.energy.IEnergyStorage;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import java.util.Objects;
+
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.energy.EmptyEnergyHandler;
+import net.neoforged.neoforge.transfer.energy.EnergyHandler;
+import net.neoforged.neoforge.transfer.energy.LimitingEnergyHandler;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 import voltaic.api.gas.GasAction;
 import voltaic.api.gas.GasStack;
 import voltaic.api.gas.IGasHandler;
@@ -68,153 +73,67 @@ public class CapabilityUtils {
 
     };
 
-    public static final IFluidHandler EMPTY_FLUID = new IFluidHandler() {
+    /** Single-slot fluid null object: nothing contained, nothing accepted. */
+    public static final ResourceHandler<FluidResource> EMPTY_FLUID = new ResourceHandler<>() {
 
 	@Override
-	public int getTanks() {
+	public int size() {
 	    return 1;
 	}
 
 	@Override
-	public FluidStack getFluidInTank(int tank) {
-	    return FluidStack.EMPTY;
+	public FluidResource getResource(int index) {
+	    Objects.checkIndex(index, 1);
+	    return FluidResource.EMPTY;
 	}
 
 	@Override
-	public int getTankCapacity(int tank) {
+	public long getAmountAsLong(int index) {
+	    Objects.checkIndex(index, 1);
 	    return 0;
 	}
 
 	@Override
-	public boolean isFluidValid(int tank, FluidStack stack) {
+	public long getCapacityAsLong(int index, FluidResource resource) {
+	    Objects.checkIndex(index, 1);
+	    return 0;
+	}
+
+	@Override
+	public boolean isValid(int index, FluidResource resource) {
 	    return false;
 	}
 
 	@Override
-	public int fill(FluidStack resource, FluidAction action) {
+	public int insert(int index, FluidResource resource, int amount, TransactionContext transaction) {
+	    Objects.checkIndex(index, 1);
 	    return 0;
 	}
 
 	@Override
-	public FluidStack drain(FluidStack resource, FluidAction action) {
-	    return FluidStack.EMPTY;
-	}
-
-	@Override
-	public FluidStack drain(int maxDrain, FluidAction action) {
-	    return FluidStack.EMPTY;
+	public int extract(int index, FluidResource resource, int amount, TransactionContext transaction) {
+	    Objects.checkIndex(index, 1);
+	    return 0;
 	}
 
     };
 
-    public static final IEnergyStorage EMPTY_FE = new IEnergyStorage() {
-	@Override
-	public int receiveEnergy(int toReceive, boolean simulate) {
-	    return 0;
-	}
+    public static final EnergyHandler EMPTY_FE = EmptyEnergyHandler.INSTANCE;
 
-	@Override
-	public int extractEnergy(int toExtract, boolean simulate) {
-	    return 0;
-	}
+    /** Exposes a handler as insert-only. */
+    public static class FEInputDispatcher extends LimitingEnergyHandler {
 
-	@Override
-	public int getEnergyStored() {
-	    return 0;
-	}
-
-	@Override
-	public int getMaxEnergyStored() {
-	    return 0;
-	}
-
-	@Override
-	public boolean canExtract() {
-	    return false;
-	}
-
-	@Override
-	public boolean canReceive() {
-	    return false;
-	}
-    };
-
-    public static class FEInputDispatcher implements IEnergyStorage {
-
-	private final IEnergyStorage parent;
-
-	public FEInputDispatcher(IEnergyStorage parent) {
-	    this.parent = parent;
-	}
-
-	@Override
-	public int receiveEnergy(int maxReceive, boolean simulate) {
-	    return parent.receiveEnergy(maxReceive, simulate);
-	}
-
-	@Override
-	public int extractEnergy(int maxExtract, boolean simulate) {
-	    return 0;
-	}
-
-	@Override
-	public int getEnergyStored() {
-	    return parent.getEnergyStored();
-	}
-
-	@Override
-	public int getMaxEnergyStored() {
-	    return parent.getMaxEnergyStored();
-	}
-
-	@Override
-	public boolean canExtract() {
-	    return false;
-	}
-
-	@Override
-	public boolean canReceive() {
-	    return true;
+	public FEInputDispatcher(EnergyHandler parent) {
+	    super(parent, Integer.MAX_VALUE, 0);
 	}
 
     }
 
-    public static class FEOutputDispatcher implements IEnergyStorage {
+    /** Exposes a handler as extract-only. */
+    public static class FEOutputDispatcher extends LimitingEnergyHandler {
 
-	private final IEnergyStorage parent;
-
-	public FEOutputDispatcher(IEnergyStorage parent) {
-	    this.parent = parent;
-	}
-
-	@Override
-	public int receiveEnergy(int maxReceive, boolean simulate) {
-	    return 0;
-	}
-
-	@Override
-	public int extractEnergy(int maxExtract, boolean simulate) {
-	    return parent.extractEnergy(maxExtract, simulate);
-	}
-
-	@Override
-	public int getEnergyStored() {
-	    return parent.getEnergyStored();
-	}
-
-	@Override
-	public int getMaxEnergyStored() {
-	    return parent.getMaxEnergyStored();
-	}
-
-	@Override
-	public boolean canExtract() {
-	    return true;
-	}
-
-	@Override
-	public boolean canReceive() {
-	    return false;
+	public FEOutputDispatcher(EnergyHandler parent) {
+	    super(parent, 0, Integer.MAX_VALUE);
 	}
 
     }

@@ -5,7 +5,7 @@ import javax.annotation.Nullable;
 import mezz.jei.api.ingredients.IIngredientHelper;
 import mezz.jei.api.ingredients.IIngredientType;
 import mezz.jei.api.ingredients.subtypes.UidContext;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import voltaic.api.gas.GasStack;
 import voltaic.registers.VoltaicGases;
 
@@ -32,7 +32,7 @@ public class IngredientHelperGasStack implements IIngredientHelper<GasStack> {
     }
 
     @Override
-    public ResourceLocation getResourceLocation(GasStack ingredient) {
+    public Identifier getIdentifier(GasStack ingredient) {
 	return getGasId(ingredient);
     }
 
@@ -46,8 +46,8 @@ public class IngredientHelperGasStack implements IIngredientHelper<GasStack> {
 	return ingredient == null ? "null" : ingredient.toString();
     }
 
-    private static ResourceLocation getGasId(GasStack ingredient) {
-	ResourceLocation id = VoltaicGases.GAS_REGISTRY.getKey(ingredient.getGas());
+    private static Identifier getGasId(GasStack ingredient) {
+	Identifier id = VoltaicGases.GAS_REGISTRY.getKey(ingredient.getGas());
 	if (id == null)
 	    throw new IllegalArgumentException("Gas is not registered: " + ingredient.getGas());
 	return id;

@@ -2,21 +2,23 @@ package voltaic.client.particle.lavawithphysics;
 
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
-import net.minecraft.client.particle.ParticleEngine;
 import net.minecraft.client.particle.ParticleProvider;
-import net.minecraft.client.particle.ParticleRenderType;
+import net.minecraft.client.particle.ParticleResources;
+import net.minecraft.client.particle.SingleQuadParticle;
 import net.minecraft.client.particle.SpriteSet;
-import net.minecraft.client.particle.TextureSheetParticle;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.util.RandomSource;
 
-public class ParticleLavaWithPhysics extends TextureSheetParticle {
+public class ParticleLavaWithPhysics extends SingleQuadParticle {
 
     private final SpriteSet sprites;
     private final double bounceFactor;
 
     public ParticleLavaWithPhysics(ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed,
 	    double zSpeed, ParticleOptionLavaWithPhysics options, SpriteSet sprites) {
-	super(level, x, y, z, xSpeed, ySpeed, zSpeed);
+	// The 8-arg super needs a starting sprite; the body below re-picks it from
+	// age, and first() consumes no randomness.
+	super(level, x, y, z, xSpeed, ySpeed, zSpeed, sprites.first());
 	this.sprites = sprites;
 	gravity = 0.75F;
 	friction = 0.999F;
@@ -31,8 +33,9 @@ public class ParticleLavaWithPhysics extends TextureSheetParticle {
     }
 
     @Override
-    public ParticleRenderType getRenderType() {
-	return ParticleRenderType.PARTICLE_SHEET_OPAQUE;
+    public Layer getLayer() {
+	// 1.21.8 ParticleRenderType.PARTICLE_SHEET_OPAQUE
+	return Layer.OPAQUE;
     }
 
     @Override
@@ -68,7 +71,7 @@ public class ParticleLavaWithPhysics extends TextureSheetParticle {
     }
 
     public static class Factory implements ParticleProvider<ParticleOptionLavaWithPhysics>,
-	    ParticleEngine.SpriteParticleRegistration<ParticleOptionLavaWithPhysics> {
+	    ParticleResources.SpriteParticleRegistration<ParticleOptionLavaWithPhysics> {
 
 	private final SpriteSet sprites;
 
@@ -78,7 +81,7 @@ public class ParticleLavaWithPhysics extends TextureSheetParticle {
 
 	@Override
 	public Particle createParticle(ParticleOptionLavaWithPhysics type, ClientLevel level, double x, double y,
-		double z, double xSpeed, double ySpeed, double zSpeed) {
+		double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random) {
 	    return new ParticleLavaWithPhysics(level, x, y, z, xSpeed, ySpeed, zSpeed, type, sprites);
 	}
 

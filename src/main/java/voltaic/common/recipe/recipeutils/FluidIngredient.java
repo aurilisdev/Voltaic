@@ -86,7 +86,7 @@ public class FluidIngredient implements Predicate<FluidStack>, ICustomIngredient
 	    TagKey<Fluid> tag = ing.tag;
 	    if (tag != null) {
 		buf.writeByte(TYPE_TAG);
-		buf.writeResourceLocation(tag.location());
+		buf.writeIdentifier(tag.location());
 		buf.writeInt(ing.amount);
 		return;
 	    }
@@ -106,7 +106,7 @@ public class FluidIngredient implements Predicate<FluidStack>, ICustomIngredient
 
 	    return switch (buf.readByte()) {
 	    case TYPE_TAG ->
-		new FluidIngredient(TagKey.create(Registries.FLUID, buf.readResourceLocation()), buf.readInt());
+		new FluidIngredient(TagKey.create(Registries.FLUID, buf.readIdentifier()), buf.readInt());
 
 	    case TYPE_FLUID -> new FluidIngredient(FluidStack.STREAM_CODEC.decode(buf));
 

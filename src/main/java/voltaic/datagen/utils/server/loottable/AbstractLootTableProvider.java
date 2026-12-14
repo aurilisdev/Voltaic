@@ -4,6 +4,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+import com.google.gson.JsonParser;
+import com.mojang.serialization.JsonOps;
+
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -13,6 +16,7 @@ import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.storage.loot.ContainerComponentManipulators;
+import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.entries.AlternativesEntry;
@@ -25,6 +29,7 @@ import net.minecraft.world.level.storage.loot.functions.CopyNameFunction;
 import net.minecraft.world.level.storage.loot.functions.SetContainerContents;
 import net.minecraft.world.level.storage.loot.functions.SetItemCountFunction;
 import net.minecraft.world.level.storage.loot.providers.nbt.ContextNbtProvider;
+import net.minecraft.world.level.storage.loot.providers.nbt.NbtProvider;
 import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
 import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
 import voltaic.Voltaic;
@@ -41,7 +46,7 @@ public abstract class AbstractLootTableProvider extends VanillaBlockLoot {
 
     public LootTable.Builder machineTable(String name, Block block, BlockEntityType<?> type, boolean items,
 	    boolean fluids, boolean gases, boolean energy, boolean additional) {
-	CopyCustomDataFunction.Builder function = CopyCustomDataFunction.copyData(ContextNbtProvider.BLOCK_ENTITY);
+	CopyCustomDataFunction.Builder function = CopyCustomDataFunction.copyData(blockEntityNbtProvider());
 
 	if (items) {
 	    function = function.copy("Items", "BlockEntityTag", CopyCustomDataFunction.MergeStrategy.REPLACE);
@@ -76,7 +81,7 @@ public abstract class AbstractLootTableProvider extends VanillaBlockLoot {
 			//
 			LootItem.lootTableItem(block)
 				//
-				.apply(CopyNameFunction.copyName(CopyNameFunction.NameSource.BLOCK_ENTITY))
+				.apply(CopyNameFunction.copyName(LootContext.BlockEntityTarget.BLOCK_ENTITY))
 				//
 				.apply(function)
 				//
@@ -152,10 +157,26 @@ public abstract class AbstractLootTableProvider extends VanillaBlockLoot {
     protected Iterable<Block> getKnownBlocks() {
 
 	return BuiltInRegistries.BLOCK.entrySet().stream().filter(
-		e -> e.getKey().location().getNamespace().equals(modID) && !getExcludedBlocks().contains(e.getValue()))
+		e -> e.getKey().identifier().getNamespace().equals(modID) && !getExcludedBlocks().contains(e.getValue()))
 		.map(Map.Entry::getValue).collect(Collectors.toList());
     }
 
     public abstract List<Block> getExcludedBlocks();
+
+    /**
+     * 1.21.11 removed the ContextNbtProvider.BLOCK_ENTITY constant; the block
+     * entity NBT provider is now only reachable through its codecs, so build it
+     * from JSON instead. INLINE_CODEC takes the bare serialized target name
+     * (BlockEntityTarget.BLOCK_ENTITY serializes as "block_entity"); the
+     * registry form MAP_CODEC would need the {"target": "..."} wrapper object.
+     */
+    private static NbtProvider blockEntityNbtProvider() {
+	return ContextNbtProvider.INLINE_CODEC
+		.parse(JsonOps.INSTANCE, JsonParser.parseString("\"block_entity\""))
+		.resultOrPartial(error -> {
+		    throw new IllegalStateException(error);
+		})
+		.orElseThrow(() -> new IllegalStateException("No block entity NBT provider result"));
+    }
 
 }

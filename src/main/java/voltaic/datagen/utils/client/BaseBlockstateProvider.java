@@ -5,7 +5,7 @@ import javax.annotation.Nullable;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.PackOutput;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.PressurePlateBlock;
 import net.minecraft.world.level.block.SnowyDirtBlock;
@@ -66,26 +66,26 @@ public abstract class BaseBlockstateProvider extends BaseModelProvider {
 	return null;
     }
 
-    public @Nullable ModelFile simpleBlock(DeferredHolder<Block, ? extends Block> block, ResourceLocation texture,
+    public @Nullable ModelFile simpleBlock(DeferredHolder<Block, ? extends Block> block, Identifier texture,
 	    boolean registerItem) {
 	return simpleBlock(block.get(), texture, registerItem);
     }
 
-    public @Nullable ModelFile simpleBlock(Block block, ResourceLocation texture, boolean registerItem) {
+    public @Nullable ModelFile simpleBlock(Block block, Identifier texture, boolean registerItem) {
 	return simpleBlock(block, models.cubeAll(name(block), texture), registerItem);
     }
 
-    public @Nullable ModelFile glassBlock(DeferredHolder<Block, ? extends Block> block, ResourceLocation texture,
+    public @Nullable ModelFile glassBlock(DeferredHolder<Block, ? extends Block> block, Identifier texture,
 	    boolean registerItem) {
 	return glassBlock(block.get(), texture, registerItem);
     }
 
-    public @Nullable ModelFile glassBlock(Block block, ResourceLocation texture, boolean registerItem) {
+    public @Nullable ModelFile glassBlock(Block block, Identifier texture, boolean registerItem) {
 	return simpleBlockCustomRenderType(block, texture, Voltaic.vanillarl("cutout"), registerItem);
     }
 
-    public @Nullable ModelFile simpleBlockCustomRenderType(Block block, ResourceLocation texture,
-	    ResourceLocation renderType, boolean registerItem) {
+    public @Nullable ModelFile simpleBlockCustomRenderType(Block block, Identifier texture,
+	    Identifier renderType, boolean registerItem) {
 	ModelFile builder = models.cubeAll(name(block), texture).renderType(renderType);
 	simpleBlock(block, builder);
 	if (registerItem)
@@ -94,7 +94,7 @@ public abstract class BaseBlockstateProvider extends BaseModelProvider {
     }
 
     public @Nullable ModelFile simpleBlockCustomRenderType(DeferredHolder<Block, ? extends Block> block,
-	    ResourceLocation texture, ResourceLocation renderType, boolean registerItem) {
+	    Identifier texture, Identifier renderType, boolean registerItem) {
 	return simpleBlockCustomRenderType(block.get(), texture, renderType, registerItem);
     }
 
@@ -112,13 +112,13 @@ public abstract class BaseBlockstateProvider extends BaseModelProvider {
 	return null;
     }
 
-    public @Nullable ModelFile bottomSlabBlock(DeferredHolder<Block, ? extends Block> block, ResourceLocation side,
-	    ResourceLocation bottom, ResourceLocation top, boolean registerItem) {
+    public @Nullable ModelFile bottomSlabBlock(DeferredHolder<Block, ? extends Block> block, Identifier side,
+	    Identifier bottom, Identifier top, boolean registerItem) {
 	return bottomSlabBlock(block.get(), side, bottom, top, registerItem);
     }
 
-    public @Nullable ModelFile bottomSlabBlock(Block block, ResourceLocation side, ResourceLocation bottom,
-	    ResourceLocation top, boolean registerItem) {
+    public @Nullable ModelFile bottomSlabBlock(Block block, Identifier side, Identifier bottom,
+	    Identifier top, boolean registerItem) {
 	ModelFile builder = models.slab(name(block), side, bottom, top);
 	simpleBlock(block, builder);
 	if (registerItem)
@@ -247,8 +247,8 @@ public abstract class BaseBlockstateProvider extends BaseModelProvider {
     }
 
     // gotta love dealing with mojank
-    public @Nullable ModelFile pressurePlateBlock(PressurePlateBlock block, ResourceLocation texture,
-	    @Nullable ResourceLocation renderType, boolean registerItem) {
+    public @Nullable ModelFile pressurePlateBlock(PressurePlateBlock block, Identifier texture,
+	    @Nullable Identifier renderType, boolean registerItem) {
 	ModelFile pressurePlate = models.pressurePlate(name(block), texture);
 	ModelFile pressurePlateDown = models.pressurePlateDown(name(block) + "_down", texture);
 	if (renderType != null) {
@@ -259,7 +259,7 @@ public abstract class BaseBlockstateProvider extends BaseModelProvider {
     }
 
     public @Nullable ModelFile pressurePlateBlock(PressurePlateBlock block, ModelFile pressurePlate,
-	    ModelFile pressurePlateDown, @Nullable ResourceLocation renderType, boolean registerItem) {
+	    ModelFile pressurePlateDown, @Nullable Identifier renderType, boolean registerItem) {
 	models.blockstate(block).variant().with(PressurePlateBlock.POWERED, true).model(pressurePlateDown).end()
 		.variant().with(PressurePlateBlock.POWERED, false).model(pressurePlate).end();
 
@@ -268,7 +268,7 @@ public abstract class BaseBlockstateProvider extends BaseModelProvider {
 	return null;
     }
 
-    public @Nullable ModelFile simpleColumnBlock(Block block, ResourceLocation side, ResourceLocation top,
+    public @Nullable ModelFile simpleColumnBlock(Block block, Identifier side, Identifier top,
 	    boolean registerItem) {
 	ModelFile builder = models.cubeColumn(name(block), side, top);
 	simpleBlock(block, builder);
@@ -277,12 +277,12 @@ public abstract class BaseBlockstateProvider extends BaseModelProvider {
 	return null;
     }
 
-    public @Nullable ModelFile crossBlock(DeferredHolder<Block, ? extends Block> block, ResourceLocation texture,
-	    @Nullable ResourceLocation renderType, boolean registerItem) {
+    public @Nullable ModelFile crossBlock(DeferredHolder<Block, ? extends Block> block, Identifier texture,
+	    @Nullable Identifier renderType, boolean registerItem) {
 	return crossBlock(block.get(), texture, renderType, registerItem);
     }
 
-    public @Nullable ModelFile crossBlock(Block block, ResourceLocation texture, @Nullable ResourceLocation renderType,
+    public @Nullable ModelFile crossBlock(Block block, Identifier texture, @Nullable Identifier renderType,
 	    boolean registerItem) {
 	ModelFile cross;
 	if (renderType == null) {
@@ -311,9 +311,9 @@ public abstract class BaseBlockstateProvider extends BaseModelProvider {
     public ModelFile blockTopBottom(DeferredHolder<Block, ? extends Block> block, String top, String bottom,
 	    String side) {
 	return models.cubeBottomTop(BuiltInRegistries.BLOCK.getKey(block.get()).getPath(),
-		ResourceLocation.fromNamespaceAndPath(modID, side),
-		ResourceLocation.fromNamespaceAndPath(modID, bottom),
-		ResourceLocation.fromNamespaceAndPath(modID, top));
+		Identifier.fromNamespaceAndPath(modID, side),
+		Identifier.fromNamespaceAndPath(modID, bottom),
+		Identifier.fromNamespaceAndPath(modID, top));
     }
 
     public ModelFile blockItem(Block block, ModelFile model) {
@@ -332,11 +332,11 @@ public abstract class BaseBlockstateProvider extends BaseModelProvider {
 	return existingBlock(BuiltInRegistries.BLOCK.getKey(block));
     }
 
-    public ModelFile existingBlock(ResourceLocation loc) {
+    public ModelFile existingBlock(Identifier loc) {
 	return models.getExistingFile(ModelWriter.BLOCK_FOLDER, loc);
     }
 
-    public ResourceLocation modelLoc(String texture) {
+    public Identifier modelLoc(String texture) {
 	return modLoc("model/" + texture);
     }
 }

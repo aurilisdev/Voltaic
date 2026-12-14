@@ -7,6 +7,7 @@ import java.util.Optional;
 
 import javax.annotation.Nullable;
 
+import mezz.jei.api.gui.builder.IClickableIngredientFactory;
 import mezz.jei.api.gui.handlers.IGuiContainerHandler;
 import mezz.jei.api.runtime.IClickableIngredient;
 import net.minecraft.client.renderer.Rect2i;
@@ -26,8 +27,8 @@ import voltaic.compatibility.jei.screenhandlers.clickableingredients.ClickableIt
 public class ScreenHandlerGuidebook implements IGuiContainerHandler<ScreenGuidebook> {
 
     @Override
-    public Optional<IClickableIngredient<?>> getClickableIngredientUnderMouse(ScreenGuidebook screen, double mouseX,
-	    double mouseY) {
+    public Optional<IClickableIngredient<?>> getClickableIngredientUnderMouse(IClickableIngredientFactory factory,
+	    ScreenGuidebook screen, double mouseX, double mouseY) {
 
 	int refX = screen.getXRef();
 	int refY = screen.getYRef();

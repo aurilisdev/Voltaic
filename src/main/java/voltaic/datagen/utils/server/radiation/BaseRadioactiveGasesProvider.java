@@ -9,7 +9,7 @@ import com.mojang.serialization.JsonOps;
 import net.minecraft.data.CachedOutput;
 import net.minecraft.data.DataProvider;
 import net.minecraft.data.PackOutput;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import voltaic.Voltaic;
 import voltaic.api.gas.Gas;
@@ -42,7 +42,7 @@ public abstract class BaseRadioactiveGasesProvider implements DataProvider {
 
     public void addGas(Gas gas, double radiationAmount, double radiationStrength, JsonObject json) {
 	JsonObject data = new JsonObject();
-	ResourceLocation key = VoltaicGases.GAS_REGISTRY.getKey(gas);
+	Identifier key = VoltaicGases.GAS_REGISTRY.getKey(gas);
 	if (key == null)
 	    throw new IllegalStateException("Cannot add unregistered gas: " + gas);
 

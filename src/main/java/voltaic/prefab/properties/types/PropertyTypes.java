@@ -14,7 +14,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -278,13 +278,13 @@ public class PropertyTypes {
     //
     );
 
-    public static final SinglePropertyType<ResourceLocation, ByteBuf> RESOURCE_LOCATION = new SinglePropertyType<>(
+    public static final SinglePropertyType<Identifier, ByteBuf> RESOURCE_LOCATION = new SinglePropertyType<>(
 	    //
 	    Objects::equals,
 	    //
-	    ResourceLocation.STREAM_CODEC,
+	    Identifier.STREAM_CODEC,
 	    //
-	    ResourceLocation.CODEC
+	    Identifier.CODEC
     //
     );
 

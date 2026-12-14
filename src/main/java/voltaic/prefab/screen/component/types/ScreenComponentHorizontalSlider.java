@@ -5,8 +5,9 @@ import java.util.function.Consumer;
 import javax.annotation.Nullable;
 
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import voltaic.Voltaic;
 import voltaic.api.screen.ITexture;
 import voltaic.prefab.screen.component.ScreenComponentGeneric;
@@ -35,9 +36,9 @@ public class ScreenComponentHorizontalSlider extends ScreenComponentGeneric {
     }
 
     @Override
-    public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
-	if (isValidClick(button)) {
-	    onMouseDrag(mouseX, mouseY, dragX, dragY);
+    public boolean mouseDragged(MouseButtonEvent event, double dragX, double dragY) {
+	if (isValidClick(event.button())) {
+	    onMouseDrag(event.x(), event.y(), dragX, dragY);
 	    return true;
 	}
 	return false;
@@ -53,18 +54,18 @@ public class ScreenComponentHorizontalSlider extends ScreenComponentGeneric {
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
-	if (!isHeld && isPointInSlider(xLocation, yLocation, mouseX - requireScreen().getGuiWidth(),
-		mouseY - requireScreen().getGuiHeight(), width, height) && sliderClickConsumer != null) {
-	    sliderClickConsumer.accept((int) (mouseX - requireScreen().getGuiWidth()));
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+	if (!isHeld && isPointInSlider(xLocation, yLocation, event.x() - requireScreen().getGuiWidth(),
+		event.y() - requireScreen().getGuiHeight(), width, height) && sliderClickConsumer != null) {
+	    sliderClickConsumer.accept((int) (event.x() - requireScreen().getGuiWidth()));
 	}
-	return super.mouseClicked(mouseX, mouseY, button);
+	return super.mouseClicked(event, doubleClick);
     }
 
     @Override
-    public boolean mouseReleased(double mouseX, double mouseY, int button) {
+    public boolean mouseReleased(MouseButtonEvent event) {
 	isHeld = false;
-	return super.mouseReleased(mouseX, mouseY, button);
+	return super.mouseReleased(event);
     }
 
     @Override
@@ -141,10 +142,10 @@ public class ScreenComponentHorizontalSlider extends ScreenComponentGeneric {
 	private final int textureV;
 	private final int imageWidth;
 	private final int imageHeight;
-	private final ResourceLocation loc;
+	private final Identifier loc;
 
 	private HorizontalSliderTextures(int textureWidth, int textureHeight, int textureU, int textureV,
-		int imageWidth, int imageHeight, ResourceLocation loc) {
+		int imageWidth, int imageHeight, Identifier loc) {
 	    this.textureWidth = textureWidth;
 	    this.textureHeight = textureHeight;
 	    this.textureU = textureU;
@@ -155,7 +156,7 @@ public class ScreenComponentHorizontalSlider extends ScreenComponentGeneric {
 	}
 
 	@Override
-	public ResourceLocation getLocation() {
+	public Identifier getLocation() {
 	    return loc;
 	}
 

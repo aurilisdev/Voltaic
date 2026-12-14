@@ -11,13 +11,12 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import voltaic.Voltaic;
 import voltaic.api.screen.IScreenWrapper;
 import voltaic.api.screen.component.ISlotTexture;
@@ -31,10 +30,9 @@ import voltaic.prefab.screen.component.utils.AbstractScreenComponent;
 import voltaic.prefab.screen.component.utils.SlotTextureProvider;
 import voltaic.prefab.utilities.math.Color;
 
-@OnlyIn(Dist.CLIENT)
 public class GenericScreen<T extends GenericContainer> extends AbstractContainerScreen<T> implements IScreenWrapper {
 
-    protected ResourceLocation defaultResource = Voltaic.rl("textures/screen/component/base.png");
+    protected Identifier defaultResource = Voltaic.rl("textures/screen/component/base.png");
     private final List<AbstractScreenComponent> components = new ArrayList<>();
     public List<ScreenComponentSlot> slots = new ArrayList<>();
     private final List<ScreenComponentEditBox> editBoxes = new ArrayList<>();
@@ -170,13 +168,13 @@ public class GenericScreen<T extends GenericContainer> extends AbstractContainer
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
 
 	for (AbstractScreenComponent component : components) {
-	    component.preOnMouseClick(mouseX, mouseY, button);
+	    component.preOnMouseClick(event.x(), event.y(), event.button());
 	}
 
-	return super.mouseClicked(mouseX, mouseY, button);
+	return super.mouseClicked(event, doubleClick);
     }
 
     @Override
@@ -185,13 +183,13 @@ public class GenericScreen<T extends GenericContainer> extends AbstractContainer
     }
 
     @Override
-    public void resize(Minecraft pMinecraft, int pWidth, int pHeight) {
+    public void resize(int pWidth, int pHeight) {
 	List<String> strings = new ArrayList<>();
 	List<ScreenComponentEditBox> boxes = new ArrayList<>(editBoxes);
 	for (ScreenComponentEditBox box : boxes) {
 	    strings.add(box.getValue());
 	}
-	super.resize(pMinecraft, pWidth, pHeight);
+	super.resize(pWidth, pHeight);
 	for (int i = 0; i < boxes.size(); i++) {
 	    boxes.get(i).setValue(strings.get(i));
 	}

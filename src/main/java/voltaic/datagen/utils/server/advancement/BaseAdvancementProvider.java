@@ -14,7 +14,7 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.data.CachedOutput;
 import net.minecraft.data.DataProvider;
 import net.minecraft.data.PackOutput;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 public abstract class BaseAdvancementProvider implements DataProvider {
 
@@ -40,7 +40,7 @@ public abstract class BaseAdvancementProvider implements DataProvider {
 
 	    List<CompletableFuture<?>> list = new ArrayList<>();
 
-	    Set<ResourceLocation> advancementIds = new HashSet<>();
+	    Set<Identifier> advancementIds = new HashSet<>();
 
 	    for (AdvancementBuilder builder : builders) {
 
@@ -66,7 +66,7 @@ public abstract class BaseAdvancementProvider implements DataProvider {
     }
 
     public AdvancementBuilder advancement(String name) {
-	AdvancementBuilder builder = create(ResourceLocation.fromNamespaceAndPath(modID, name));
+	AdvancementBuilder builder = create(Identifier.fromNamespaceAndPath(modID, name));
 	builders.add(builder);
 	return builder;
     }

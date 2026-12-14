@@ -11,7 +11,7 @@ import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.item.ItemStack;
 import voltaic.Voltaic;
@@ -35,10 +35,11 @@ import voltaic.prefab.utilities.VoltaicTextUtils;
 import voltaic.registers.VoltaicCapabilities;
 import voltaic.registers.VoltaicDataComponentTypes;
 import voltaic.registers.VoltaicSounds;
+import net.minecraft.client.input.MouseButtonEvent;
 
 public class ScreenComponentGasGauge extends ScreenComponentGeneric {
 
-    public static final ResourceLocation TEXTURE = Voltaic.rl("textures/screen/component/gas.png");
+    public static final Identifier TEXTURE = Voltaic.rl("textures/screen/component/gas.png");
 
     /** Height in pixels of the mercury slot this gauge fills. */
     public static final int MERCURY_HEIGHT = 47;
@@ -167,10 +168,10 @@ public class ScreenComponentGasGauge extends ScreenComponentGeneric {
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
-	if (isActiveAndVisible() && isValidClick(button) && isInClickRegion(mouseX, mouseY)) {
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+	if (isActiveAndVisible() && isValidClick(event.button()) && isInClickRegion(event.x(), event.y())) {
 
-	    onMouseClick(mouseX, mouseY);
+	    onMouseClick(event.x(), event.y());
 
 	    return true;
 	}
@@ -178,14 +179,14 @@ public class ScreenComponentGasGauge extends ScreenComponentGeneric {
     }
 
     @Override
-    public boolean mouseReleased(double mouseX, double mouseY, int button) {
+    public boolean mouseReleased(MouseButtonEvent event) {
 	// 1.21.8: mirror mouseClicked's guards so a release outside this component is
 	// not
 	// swallowed (an unguarded return true blocks AbstractContainerScreen's slot
 	// handling
 	// for releases meant for inventory slots).
-	if (isActiveAndVisible() && isValidClick(button) && isInClickRegion(mouseX, mouseY)) {
-	    onMouseRelease(mouseX, mouseY);
+	if (isActiveAndVisible() && isValidClick(event.button()) && isInClickRegion(event.x(), event.y())) {
+	    onMouseRelease(event.x(), event.y());
 	    return true;
 	}
 	return false;
@@ -263,10 +264,10 @@ public class ScreenComponentGasGauge extends ScreenComponentGeneric {
 	private final int textureV;
 	private final int imageWidth;
 	private final int imageHeight;
-	private final ResourceLocation loc;
+	private final Identifier loc;
 
 	GasGaugeTextures(int textureWidth, int textureHeight, int textureU, int textureV, int imageWidth,
-		int imageHeight, ResourceLocation loc) {
+		int imageHeight, Identifier loc) {
 	    this.textureWidth = textureWidth;
 	    this.textureHeight = textureHeight;
 	    this.textureU = textureU;
@@ -277,7 +278,7 @@ public class ScreenComponentGasGauge extends ScreenComponentGeneric {
 	}
 
 	@Override
-	public ResourceLocation getLocation() {
+	public Identifier getLocation() {
 	    return loc;
 	}
 

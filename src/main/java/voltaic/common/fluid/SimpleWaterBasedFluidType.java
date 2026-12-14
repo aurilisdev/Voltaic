@@ -3,7 +3,7 @@ package voltaic.common.fluid;
 import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.BlockGetter;
@@ -17,7 +17,7 @@ public class SimpleWaterBasedFluidType extends FluidType {
 
     public static final Color DEFAULT_COLOR_TINT = new Color(63, 118, 228, 255);
 
-    public final ResourceLocation texture;
+    public final Identifier texture;
     public final Color color;
 
     public SimpleWaterBasedFluidType(String modId, String id, String texture, Color color) {
@@ -26,7 +26,7 @@ public class SimpleWaterBasedFluidType extends FluidType {
 		.sound(SoundActions.BUCKET_FILL, SoundEvents.BUCKET_FILL)
 		.sound(SoundActions.BUCKET_EMPTY, SoundEvents.BUCKET_EMPTY)
 		.sound(SoundActions.FLUID_VAPORIZE, SoundEvents.FIRE_EXTINGUISH).canHydrate(true));
-	this.texture = ResourceLocation.fromNamespaceAndPath(modId, "block/fluid/" + texture);
+	this.texture = Identifier.fromNamespaceAndPath(modId, "block/fluid/" + texture);
 	this.color = color;
     }
 

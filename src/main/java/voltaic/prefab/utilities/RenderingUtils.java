@@ -10,20 +10,18 @@ import org.joml.Matrix4f;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 
-import net.minecraft.CrashReport;
-import net.minecraft.CrashReportCategory;
-import net.minecraft.ReportedException;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.MultiBufferSource.BufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.block.model.BlockModelPart;
 import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.client.renderer.texture.TextureAtlas;
+import net.minecraft.data.AtlasIds;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -44,8 +42,6 @@ import voltaic.prefab.utilities.math.MathUtils;
 
 public class RenderingUtils {
 
-    private static final Matrix4f ITEM_MATRIX = new Matrix4f().scaling(1.0F, -1.0F, 1.0F);
-
     public static final boolean[] ALL_FACES = { true, true, true, true, true, true }; // DUNSWE
 
     public static void renderStar(PoseStack stack, MultiBufferSource bufferIn, float time, int starFrags, float r,
@@ -54,7 +50,7 @@ public class RenderingUtils {
 	try {
 	    float f5 = time / 200.0F;
 	    Random random = new Random(432L);
-	    VertexConsumer vertexconsumer2 = bufferIn.getBuffer(RenderType.lightning());
+	    VertexConsumer vertexconsumer2 = bufferIn.getBuffer(RenderTypes.lightning());
 	    stack.pushPose();
 	    stack.translate(0.0D, -1.0D, 0.0D);
 
@@ -94,7 +90,7 @@ public class RenderingUtils {
 
 	    stack.popPose();
 	    if (bufferIn instanceof BufferSource source) {
-		source.endBatch(RenderType.lightning());
+		source.endBatch(RenderTypes.lightning());
 	    }
 	} catch (Exception e) {
 	    e.printStackTrace();
@@ -169,8 +165,8 @@ public class RenderingUtils {
 
     public static void renderSolidColorBox(PoseStack stack, Minecraft minecraft, VertexConsumer builder, AABB box,
 	    float r, float g, float b, float a, int light, int overlay, boolean[] renderedFaces) {
-	TextureAtlasSprite sp = minecraft.getTextureAtlas(TextureAtlas.LOCATION_BLOCKS)
-		.apply(Voltaic.vanillarl("block/white_wool"));
+	TextureAtlasSprite sp = minecraft.getAtlasManager().getAtlasOrThrow(AtlasIds.BLOCKS)
+		.getSprite(Voltaic.vanillarl("block/white_wool"));
 	renderFilledBox(stack, builder, box, r, g, b, a, sp.getU0(), sp.getV0(), sp.getU1(), sp.getV1(), light, overlay,
 		renderedFaces);
     }
@@ -179,8 +175,8 @@ public class RenderingUtils {
 	    FluidStack fluidStack, int light, int overlay, boolean[] renderedFaces) {
 	IClientFluidTypeExtensions attributes = IClientFluidTypeExtensions.of(fluidStack.getFluid());
 
-	TextureAtlasSprite sp = minecraft.getTextureAtlas(TextureAtlas.LOCATION_BLOCKS)
-		.apply(attributes.getStillTexture());
+	TextureAtlasSprite sp = minecraft.getAtlasManager().getAtlasOrThrow(AtlasIds.BLOCKS)
+		.getSprite(attributes.getStillTexture());
 	Color color = new Color(attributes.getTintColor(fluidStack));
 	renderFilledBox(stack, builder, box, color.rFloat(), color.gFloat(), color.bFloat(), color.aFloat(), sp.getU0(),
 		sp.getV0(), sp.getU1(), sp.getV1(), light, overlay, renderedFaces);
@@ -360,47 +356,22 @@ public class RenderingUtils {
 
     public static void renderItemScaled(GuiGraphics graphics, Item item, int x, int y, float scale) {
 	ItemStack stack = new ItemStack(item);
-	Minecraft minecraft = Minecraft.getInstance();
-	ItemRenderer itemRenderer = minecraft.getItemRenderer();
 
-	// TODO(1.21.8-behaviour-change): GuiGraphics.pose() now returns a JOML
-	// Matrix3x2fStack and no longer
-	// exposes a PoseStack, so the GUI's own 3D transform cannot be borrowed here.
-	// Using a fresh local
-	// PoseStack keeps renderStatic compiling, but the on-screen placement/scale of
-	// this guidebook item is
-	// no longer tied to the GUI projection. Revisit against GuiGraphics.renderItem
-	// or an explicit GUI
-	// projection if the icon renders incorrectly. See PORTING_NOTES_1.21.8.md.
-	PoseStack poseStack = new PoseStack();
-
-	poseStack.pushPose();
-	poseStack.translate(x + 8, y + 8, 150);
-
-	try {
-	    poseStack.mulPose(ITEM_MATRIX);
-	    poseStack.scale(16.0F, 16.0F, 16.0F);
-	    poseStack.scale(scale, scale, scale);
-	    itemRenderer.renderStatic(stack, ItemDisplayContext.GUI, 15728880, OverlayTexture.NO_OVERLAY, poseStack,
-		    minecraft.renderBuffers().bufferSource(), null, 0);
-	    // 1.21.8: GuiGraphics.flush() was removed; the item buffer source is submitted
-	    // per frame by the renderer.
-	} catch (Throwable throwable) {
-	    CrashReport crashreport = CrashReport.forThrowable(throwable, "Rendering item");
-	    CrashReportCategory crashreportcategory = crashreport.addCategory("Item being rendered");
-	    crashreportcategory.setDetail("Item Type", () -> String.valueOf(stack.getItem()));
-	    crashreportcategory.setDetail("Item Components", () -> String.valueOf(stack.getComponents()));
-	    crashreportcategory.setDetail("Item Foil", () -> String.valueOf(stack.hasFoil()));
-	    throw new ReportedException(crashreport);
-	}
-
-	poseStack.popPose();
+	// MC 1.21.11 removed ItemRenderer#renderStatic; GuiGraphics.renderItem captures
+	// the current GUI pose transform, so the legacy centre-based scaling is restored
+	// properly here: translate to the 16px icon centre, scale about it, draw at -8,-8.
+	// This also resolves the 1.21.8 TODO that flagged placement as unverified.
+	graphics.pose().pushMatrix();
+	graphics.pose().translate(x + 8.0F, y + 8.0F);
+	graphics.pose().scale(scale, scale);
+	graphics.renderItem(stack, -8, -8);
+	graphics.pose().popMatrix();
 
     }
 
     // MC 1.21.5 removed blitCustomShader and bindTexture with them: RenderSystem no
     // longer takes a
-    // CompiledShaderProgram or a ResourceLocation (only a GpuTexture), and every
+    // CompiledShaderProgram or a Identifier (only a GpuTexture), and every
     // GUI blit in Volt now
     // goes through GuiGraphics, which binds the texture and configures the pipeline
     // itself. Neither had
@@ -418,7 +389,7 @@ public class RenderingUtils {
     }
 
     public static RenderType beaconType() {
-	return RenderType.beaconBeam(Voltaic.vanillarl("textures/entity/beacon_beam.png"), true);
+	return RenderTypes.beaconBeam(Voltaic.vanillarl("textures/entity/beacon_beam.png"), true);
     }
 
     public static void resetShaderColor() {

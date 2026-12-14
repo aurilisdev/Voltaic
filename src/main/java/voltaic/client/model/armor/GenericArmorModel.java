@@ -7,9 +7,10 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 public abstract class GenericArmorModel<T extends HumanoidRenderState> extends HumanoidModel<T> {
 
@@ -29,7 +30,7 @@ public abstract class GenericArmorModel<T extends HumanoidRenderState> extends H
     protected static final String RIGHT_LEG = "right_leg";
     protected static final String LEFT_LEG = "left_leg";
 
-    public GenericArmorModel(ModelPart root, Function<ResourceLocation, RenderType> function) {
+    public GenericArmorModel(ModelPart root, Function<Identifier, RenderType> function) {
 	super(root, function);
 	parentHat = root.getChild(HAT);
 	parentHead = root.getChild(HEAD);
@@ -41,7 +42,7 @@ public abstract class GenericArmorModel<T extends HumanoidRenderState> extends H
     }
 
     public GenericArmorModel(ModelPart root) {
-	this(root, RenderType::entityCutoutNoCull);
+	this(root, RenderTypes::entityCutoutNoCull);
     }
 
     protected VertexConsumer getCustomConsumer(RenderType type) {

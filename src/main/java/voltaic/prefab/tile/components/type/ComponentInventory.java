@@ -21,8 +21,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.common.util.TriPredicate;
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.IItemHandlerModifiable;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemResource;
 import voltaic.api.inventory.IndexedSidedInvWrapper;
 import voltaic.common.block.states.VoltaicBlockStates;
 import voltaic.common.item.subtype.SubtypeItemUpgrade;
@@ -47,7 +47,7 @@ public class ComponentInventory implements IComponent, WorldlyContainer {
     protected int inventorySize;
     @Nullable
     protected Function<Direction, Collection<Integer>> getSlotsFunction;
-    private final IItemHandlerModifiable[] sidedOptionals = IndexedSidedInvWrapper.create(this, Direction.values());
+    private final ResourceHandler<ItemResource>[] sidedOptionals = IndexedSidedInvWrapper.create(this, Direction.values());
 
     private static int[][] createArr() {
 	int[][] arr = new int[6][];
@@ -196,18 +196,18 @@ public class ComponentInventory implements IComponent, WorldlyContainer {
 	return this;
     }
 
-    @Override
+    // The vanilla default methods this used to override no longer exist in 1.21.11;
+    // callers (menu provider and BlockEntity.removed) invoke these directly.
     public void startOpen(Player player) {
 	viewing.add(player);
     }
 
-    @Override
     public void stopOpen(Player player) {
 	viewing.remove(player);
     }
 
     @Nullable
-    public IItemHandler getCapability(@Nullable Direction side, CapabilityInputType type) {
+    public ResourceHandler<ItemResource> getCapability(@Nullable Direction side, CapabilityInputType type) {
 	if (side == null)
 	    return null;
 	return sidedOptionals[side.ordinal()];

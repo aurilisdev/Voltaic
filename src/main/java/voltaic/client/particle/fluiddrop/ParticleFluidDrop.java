@@ -2,20 +2,22 @@ package voltaic.client.particle.fluiddrop;
 
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
-import net.minecraft.client.particle.ParticleEngine;
 import net.minecraft.client.particle.ParticleProvider;
-import net.minecraft.client.particle.ParticleRenderType;
+import net.minecraft.client.particle.ParticleResources;
+import net.minecraft.client.particle.SingleQuadParticle;
 import net.minecraft.client.particle.SpriteSet;
-import net.minecraft.client.particle.TextureSheetParticle;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 
-public class ParticleFluidDrop extends TextureSheetParticle {
+public class ParticleFluidDrop extends SingleQuadParticle {
 
     private final SpriteSet sprites;
 
     public ParticleFluidDrop(ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed,
 	    double zSpeed, ParticleOptionFluidDrop options, SpriteSet set) {
-	super(level, x, y, z, xSpeed, ySpeed, zSpeed);
+	// The 8-arg super needs a starting sprite; the body below re-picks it from
+	// age, and first() consumes no randomness.
+	super(level, x, y, z, xSpeed, ySpeed, zSpeed, set.first());
 	sprites = set;
 	friction = 0.96F;
 	speedUpWhenYMotionIsBlocked = true;
@@ -30,8 +32,9 @@ public class ParticleFluidDrop extends TextureSheetParticle {
     }
 
     @Override
-    public ParticleRenderType getRenderType() {
-	return ParticleRenderType.PARTICLE_SHEET_OPAQUE;
+    public Layer getLayer() {
+	// 1.21.8 ParticleRenderType.PARTICLE_SHEET_OPAQUE
+	return Layer.OPAQUE;
     }
 
     @Override
@@ -46,7 +49,7 @@ public class ParticleFluidDrop extends TextureSheetParticle {
     }
 
     public static class Factory implements ParticleProvider<ParticleOptionFluidDrop>,
-	    ParticleEngine.SpriteParticleRegistration<ParticleOptionFluidDrop> {
+	    ParticleResources.SpriteParticleRegistration<ParticleOptionFluidDrop> {
 
 	private final SpriteSet sprites;
 
@@ -56,7 +59,7 @@ public class ParticleFluidDrop extends TextureSheetParticle {
 
 	@Override
 	public Particle createParticle(ParticleOptionFluidDrop type, ClientLevel level, double x, double y, double z,
-		double xSpeed, double ySpeed, double zSpeed) {
+		double xSpeed, double ySpeed, double zSpeed, RandomSource random) {
 	    return new ParticleFluidDrop(level, x, y, z, xSpeed, ySpeed, zSpeed, type, sprites);
 	}
 

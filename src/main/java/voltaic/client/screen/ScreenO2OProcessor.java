@@ -2,8 +2,6 @@ package voltaic.client.screen;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import voltaic.common.inventory.container.ContainerO2OProcessor;
 import voltaic.prefab.screen.GenericScreen;
 import voltaic.prefab.screen.component.types.ScreenComponentProgress;
@@ -13,7 +11,6 @@ import voltaic.prefab.screen.component.utils.AbstractScreenComponentInfo;
 import voltaic.prefab.tile.components.IComponentType;
 import voltaic.prefab.tile.components.type.ComponentProcessor;
 
-@OnlyIn(Dist.CLIENT)
 public class ScreenO2OProcessor extends GenericScreen<ContainerO2OProcessor> {
     public ScreenO2OProcessor(ContainerO2OProcessor container, Inventory playerInventory, Component title) {
 	super(container, playerInventory, title);

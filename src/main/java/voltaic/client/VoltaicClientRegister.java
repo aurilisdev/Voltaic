@@ -11,11 +11,10 @@ import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.resources.FileToIdConverter;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.world.level.block.Block;
 import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
@@ -40,32 +39,30 @@ import voltaic.client.screen.ScreenDO2OProcessor;
 import voltaic.client.screen.ScreenO2OProcessor;
 import voltaic.client.screen.ScreenO2OProcessorDouble;
 import voltaic.client.screen.ScreenO2OProcessorTriple;
-import voltaic.client.texture.atlas.AtlasHolderVoltaicCustom;
 import voltaic.registers.VoltaicBlocks;
 import voltaic.registers.VoltaicMenuTypes;
 import voltaic.registers.VoltaicParticles;
 
-@OnlyIn(Dist.CLIENT)
 @EventBusSubscriber(modid = Voltaic.ID, value = { Dist.CLIENT })
 public class VoltaicClientRegister {
 
-    public static final ResourceLocation ON = Voltaic.vanillarl("on");
+    public static final Identifier ON = Voltaic.vanillarl("on");
 
     // Custom Textures
-    public static final ResourceLocation TEXTURE_WHITE = Voltaic.forgerl("white");
-    public static final ResourceLocation TEXTURE_MERCURY = Voltaic.rl("block/custom/mercury");
-    public static final ResourceLocation TEXTURE_GAS = Voltaic.rl("block/custom/gastexture");
-    public static final ResourceLocation TEXTURE_MULTISUBNODE = Voltaic.rl("block/multisubnode");
+    public static final Identifier TEXTURE_WHITE = Voltaic.forgerl("white");
+    public static final Identifier TEXTURE_MERCURY = Voltaic.rl("block/custom/mercury");
+    public static final Identifier TEXTURE_GAS = Voltaic.rl("block/custom/gastexture");
+    public static final Identifier TEXTURE_MULTISUBNODE = Voltaic.rl("block/multisubnode");
 
     private static final String MULTIBLOCK_API_MODEL_FOLDER = "multiblockmodels";
 
-    private static final HashMap<ResourceLocation, TextureAtlasSprite> CACHED_TEXTUREATLASSPRITES = new HashMap<>();
+    private static final HashMap<Identifier, TextureAtlasSprite> CACHED_TEXTUREATLASSPRITES = new HashMap<>();
     // Rebuilt on every model reload: standalone keys are compared by identity, so
     // the same key instance
     // has to be used for both registration and lookup.
-    private static final HashMap<ResourceLocation, StandaloneModelKey<MultiblockGeometry>> MULTIBLOCK_MODELS = new HashMap<>();
+    private static final HashMap<Identifier, StandaloneModelKey<MultiblockGeometry>> MULTIBLOCK_MODELS = new HashMap<>();
     // for registration purposes only!
-    private static final List<ResourceLocation> CUSTOM_TEXTURES = List.of(VoltaicClientRegister.TEXTURE_WHITE,
+    private static final List<Identifier> CUSTOM_TEXTURES = List.of(VoltaicClientRegister.TEXTURE_WHITE,
 	    VoltaicClientRegister.TEXTURE_MERCURY, VoltaicClientRegister.TEXTURE_GAS,
 	    VoltaicClientRegister.TEXTURE_MULTISUBNODE);
 
@@ -94,7 +91,7 @@ public class VoltaicClientRegister {
 	ResourceManager manager = Minecraft.getInstance().getResourceManager();
 	FileToIdConverter converter = FileToIdConverter.json("models/" + MULTIBLOCK_API_MODEL_FOLDER);
 	converter.listMatchingResources(manager).forEach((location, resource) -> {
-	    ResourceLocation id = converter.fileToId(location).withPrefix(MULTIBLOCK_API_MODEL_FOLDER + "/");
+	    Identifier id = converter.fileToId(location).withPrefix(MULTIBLOCK_API_MODEL_FOLDER + "/");
 	    StandaloneModelKey<MultiblockGeometry> key = MultiblockModelLoader.Unbaked.key(id);
 	    MULTIBLOCK_MODELS.put(id, key);
 	    event.register(key, new MultiblockModelLoader.Unbaked(id));
@@ -106,7 +103,7 @@ public class VoltaicClientRegister {
      *         such model was discovered or its bake failed
      */
     @Nullable
-    public static MultiblockGeometry multiblockGeometry(ResourceLocation id) {
+    public static MultiblockGeometry multiblockGeometry(Identifier id) {
 	StandaloneModelKey<MultiblockGeometry> key = MULTIBLOCK_MODELS.get(id);
 	return key == null ? null : Minecraft.getInstance().getModelManager().getStandaloneModel(key);
     }
@@ -141,7 +138,7 @@ public class VoltaicClientRegister {
     public static void cacheCustomTextureAtlases(TextureAtlasStitchedEvent event) {
 	if (event.getAtlas().location().equals(TextureAtlas.LOCATION_BLOCKS)) {
 	    CACHED_TEXTUREATLASSPRITES.clear();
-	    for (ResourceLocation loc : CUSTOM_TEXTURES) {
+	    for (Identifier loc : CUSTOM_TEXTURES) {
 		VoltaicClientRegister.CACHED_TEXTUREATLASSPRITES.put(loc, event.getAtlas().getSprite(loc));
 	    }
 	}
@@ -156,8 +153,10 @@ public class VoltaicClientRegister {
 
     @SubscribeEvent
     public static void registerClientReloadListeners(AddClientReloadListenersEvent event) {
-	event.addListener(Voltaic.rl("voltaic_atlas"),
-		AtlasHolderVoltaicCustom.initialize(Minecraft.getInstance().getTextureManager()));
+	// The voltaic_atlas listener was removed with AtlasHolderVoltaicCustom in the
+	// 1.21.11 port: its source texture (textures/voltaic/electrodynamics_custom.png)
+	// does not exist in any campaign repo, no code ever read a sprite from it, and
+	// vanilla TextureAtlasHolder is gone in 1.21.11. See PORTING_NOTES_1.21.11.md.
 	event.addListener(Voltaic.rl("reset_guidebook"), new ReloadListenerResetGuidebook());
     }
 
@@ -198,7 +197,7 @@ public class VoltaicClientRegister {
 	});
     }
 
-    public static TextureAtlasSprite getSprite(ResourceLocation sprite) {
+    public static TextureAtlasSprite getSprite(Identifier sprite) {
 	return CACHED_TEXTUREATLASSPRITES.getOrDefault(sprite, CACHED_TEXTUREATLASSPRITES.get(TEXTURE_WHITE));
     }
 

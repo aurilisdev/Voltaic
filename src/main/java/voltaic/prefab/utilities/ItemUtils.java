@@ -3,7 +3,7 @@ package voltaic.prefab.utilities;
 import javax.annotation.Nullable;
 
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -30,7 +30,7 @@ public class ItemUtils {
      */
     @Nullable
     public static Ingredient getIngredientFromTag(String location, String tag) {
-	return BuiltInRegistries.ITEM.get(ItemTags.create(ResourceLocation.fromNamespaceAndPath(location, tag)))
+	return BuiltInRegistries.ITEM.get(ItemTags.create(Identifier.fromNamespaceAndPath(location, tag)))
 		.map(set -> Ingredient.of(set)).orElse(null);
     }
 

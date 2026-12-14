@@ -5,7 +5,7 @@ import java.util.List;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
+import voltaic.api.fluid.PropertyFluidTank;
 import voltaic.api.gas.GasStack;
 import voltaic.api.gas.GasTank;
 import voltaic.api.radiation.RadiationSystem;
@@ -114,12 +114,12 @@ public class RadiationUtils {
 		shouldCombine);
     }
 
-    public static void handleRadioactiveFluids(Level level, GenericTile tile, FluidTank[] tanks, int radius,
+    public static void handleRadioactiveFluids(Level level, GenericTile tile, PropertyFluidTank[] tanks, int radius,
 	    boolean isTemp, int ticks, boolean shouldLinger, boolean shouldCombine) {
 	double totRadiation = 0;
 	double totStrength = 0;
 
-	for (FluidTank tank : tanks) {
+	for (PropertyFluidTank tank : tanks) {
 	    if (tank.isEmpty()) {
 		continue;
 	    }

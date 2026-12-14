@@ -5,7 +5,7 @@ import javax.annotation.Nullable;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
@@ -17,12 +17,13 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
-import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.model.data.ModelData;
 import voltaic.Voltaic;
 import voltaic.api.electricity.ICapabilityElectrodynamic;
+import voltaic.api.fluid.PropertyFluidTank;
 import voltaic.api.gas.GasTank;
 import voltaic.api.gas.IGasHandler;
 import voltaic.client.model.block.modelproperties.ModelPropertySlaveNode;
@@ -55,7 +56,7 @@ public class TileMultiblockSlave extends TileReplaceable {
     public final SingleProperty<Integer> index = property(
 	    new SingleProperty<>(getPropertyManager(), PropertyTypes.INTEGER, "nodeindex", -1));
 
-    public final SingleProperty<ResourceLocation> renderModel = property(new SingleProperty<>(getPropertyManager(),
+    public final SingleProperty<Identifier> renderModel = property(new SingleProperty<>(getPropertyManager(),
 	    PropertyTypes.RESOURCE_LOCATION, "model", MultiblockSlaveNode.NOMODEL));
 
     private boolean destroyed = false;
@@ -131,7 +132,7 @@ public class TileMultiblockSlave extends TileReplaceable {
 
 	destroyed = true;
 	BlockState disguise = getDisguise();
-	if (!level.isClientSide && disguise != null) {
+	if (!level.isClientSide() && disguise != null) {
 	    level.setBlockAndUpdate(getBlockPos(), disguise);
 	}
 
@@ -172,7 +173,7 @@ public class TileMultiblockSlave extends TileReplaceable {
     }
 
     @Override
-    public void onFluidTankChange(FluidTank tank) {
+    public void onFluidTankChange(PropertyFluidTank tank) {
 	super.onFluidTankChange(tank);
 
 	TileMultiblockController controller = getController();
@@ -259,7 +260,7 @@ public class TileMultiblockSlave extends TileReplaceable {
     }
 
     @Override
-    public @Nullable IItemHandler getItemHandlerCapability(@Nullable Direction side) {
+    public @Nullable ResourceHandler<ItemResource> getItemHandlerCapability(@Nullable Direction side) {
 	TileMultiblockController controller = getController();
 	if (controller != null)
 	    return controller.getSlaveItemHandlerCapability(this, side);
@@ -268,7 +269,7 @@ public class TileMultiblockSlave extends TileReplaceable {
     }
 
     @Override
-    public @Nullable IFluidHandler getFluidHandlerCapability(@Nullable Direction side) {
+    public @Nullable ResourceHandler<FluidResource> getFluidHandlerCapability(@Nullable Direction side) {
 	TileMultiblockController controller = getController();
 	if (controller != null)
 	    return controller.getSlaveFluidHandlerCapability(this, side);

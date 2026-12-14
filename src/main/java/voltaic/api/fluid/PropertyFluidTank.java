@@ -1,32 +1,62 @@
 package voltaic.api.fluid;
 
+import java.util.Objects;
 import java.util.function.Predicate;
 
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.TransferPreconditions;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.neoforge.transfer.transaction.SnapshotJournal;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
+import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 import voltaic.Voltaic;
 import voltaic.prefab.properties.types.PropertyTypes;
 import voltaic.prefab.properties.variant.SingleProperty;
 import voltaic.prefab.tile.GenericTile;
 
 /**
- * Modification of the FluidTank class incorporating the property system. The
- * protected constructor should remain protected
+ * Property-system backed fluid storage implementing the NeoForge resource
+ * transfer API ({@link ResourceHandler} with {@link FluidResource}). The
+ * protected constructor should remain protected.
+ * 
+ * Storage remains in the holder's synced properties. Transactional mutations
+ * are journalled: aborted transactions roll the tank back and change
+ * notifications coalesce to a single call per committed root transaction,
+ * where the legacy direct setters still notify immediately.
  * 
  * @author skip999
- *
  */
-public class PropertyFluidTank extends FluidTank {
+public class PropertyFluidTank implements ResourceHandler<FluidResource> {
 
     protected SingleProperty<FluidStack> fluidStackProperty;
     protected SingleProperty<Integer> capacityProperty;
     protected GenericTile holder;
+    protected Predicate<FluidStack> validator = stack -> true;
+
+    private final SnapshotJournal<FluidStack> journal = new SnapshotJournal<>() {
+
+	@Override
+	protected FluidStack createSnapshot() {
+	    return getFluid().copy();
+	}
+
+	@Override
+	protected void revertToSnapshot(FluidStack snapshot) {
+	    fluidStackProperty.setValue(snapshot);
+	}
+
+	@Override
+	protected void onRootCommit(FluidStack originalState) {
+	    onContentsChanged();
+	}
+
+    };
 
     public PropertyFluidTank(int capacity, GenericTile holder, String key) {
-	super(capacity);
 	this.holder = holder;
 	fluidStackProperty = holder.property(new SingleProperty<>(holder.getPropertyManager(),
 		PropertyTypes.FLUID_STACK, "propertyfluidtankstack" + key, FluidStack.EMPTY));
@@ -35,19 +65,15 @@ public class PropertyFluidTank extends FluidTank {
     }
 
     public PropertyFluidTank(int capacity, Predicate<FluidStack> validator, GenericTile holder, String key) {
-	super(capacity, validator);
-	this.holder = holder;
-	fluidStackProperty = holder.property(new SingleProperty<>(holder.getPropertyManager(),
-		PropertyTypes.FLUID_STACK, "propertyfluidtankstack" + key, FluidStack.EMPTY));
-	capacityProperty = holder.property(new SingleProperty<>(holder.getPropertyManager(), PropertyTypes.INTEGER,
-		"propertyfluidtankcapacity" + key, capacity));
+	this(capacity, holder, key);
+	this.validator = validator;
     }
 
     protected PropertyFluidTank(PropertyFluidTank other) {
-	super(other.capacity, other.validator);
 	holder = other.holder;
 	fluidStackProperty = other.fluidStackProperty;
 	capacityProperty = other.capacityProperty;
+	validator = other.validator;
     }
 
     public PropertyFluidTank[] asArray() {
@@ -76,7 +102,7 @@ public class PropertyFluidTank extends FluidTank {
 	return nbt;
     }
 
-    public FluidTank readFromNBT(HolderLookup.Provider lookupProvider, CompoundTag nbt) {
+    public PropertyFluidTank readFromNBT(HolderLookup.Provider lookupProvider, CompoundTag nbt) {
 	CompoundTag tag = nbt.getCompoundOrEmpty(fluidStackProperty.getName() + "tank");
 	// TODO(1.21.8-behaviour-change): FluidStack.parseOptional removed in 1.21.8;
 	// decode through
@@ -87,99 +113,183 @@ public class PropertyFluidTank extends FluidTank {
 	return this;
     }
 
-    @Override
     public PropertyFluidTank setCapacity(int capacity) {
 	capacityProperty.setValue(capacity);
 	onContentsChanged();
 	return this;
     }
 
-    @Override
     public int getCapacity() {
 	return capacityProperty.getValue();
     }
 
-    @Override
     public FluidStack getFluid() {
 	return fluidStackProperty.getValue();
     }
 
-    @Override
     public int getFluidAmount() {
 	return getFluid().getAmount();
     }
 
+    public PropertyFluidTank setValidator(Predicate<FluidStack> validator) {
+	this.validator = validator;
+	return this;
+    }
+
+    public boolean isFluidValid(FluidStack stack) {
+	return validator.test(stack);
+    }
+
     @Override
-    public int fill(FluidStack resource, FluidAction action) {
-	if (resource.isEmpty() || !isFluidValid(resource))
+    public int size() {
+	return 1;
+    }
+
+    @Override
+    public FluidResource getResource(int index) {
+	Objects.checkIndex(index, size());
+	return FluidResource.of(getFluid());
+    }
+
+    @Override
+    public long getAmountAsLong(int index) {
+	Objects.checkIndex(index, size());
+	return getFluidAmount();
+    }
+
+    @Override
+    public long getCapacityAsLong(int index, FluidResource resource) {
+	Objects.checkIndex(index, size());
+	if (!resource.isEmpty() && !isValid(index, resource))
 	    return 0;
-	if (action.simulate()) {
-	    if (getFluid().isEmpty())
-		return Math.min(getCapacity(), resource.getAmount());
-	    if (!FluidStack.isSameFluidSameComponents(getFluid(), resource))
+	return getCapacity();
+    }
+
+    @Override
+    public boolean isValid(int index, FluidResource resource) {
+	Objects.checkIndex(index, size());
+	return !resource.isEmpty() && isFluidValid(resource.toStack(1));
+    }
+
+    @Override
+    public int insert(int index, FluidResource resource, int amount, TransactionContext transaction) {
+	Objects.checkIndex(index, size());
+	TransferPreconditions.checkNonEmptyNonNegative(resource, amount);
+
+	FluidStack current = getFluid();
+	if (!current.isEmpty() && !resource.matches(current))
+	    return 0;
+	int inserted = Math.min(amount, getCapacity() - current.getAmount());
+	if (inserted <= 0)
+	    return 0;
+
+	journal.updateSnapshots(transaction);
+	fluidStackProperty.setValue(resource.toStack(current.getAmount() + inserted));
+	return inserted;
+    }
+
+    @Override
+    public int extract(int index, FluidResource resource, int amount, TransactionContext transaction) {
+	Objects.checkIndex(index, size());
+	TransferPreconditions.checkNonEmptyNonNegative(resource, amount);
+
+	FluidStack current = getFluid();
+	if (current.isEmpty() || !resource.matches(current))
+	    return 0;
+	int extracted = Math.min(amount, current.getAmount());
+	if (extracted <= 0)
+	    return 0;
+
+	journal.updateSnapshots(transaction);
+	fluidStackProperty.setValue(resource.toStack(current.getAmount() - extracted));
+	return extracted;
+    }
+
+    /**
+     * Convenience wrapper over {@link #insert} for direct callers outside a
+     * transfer context. Unlike the legacy FluidAction API this preserves the
+     * inserted stack's data components.
+     */
+    public int fill(FluidStack resource, boolean simulate) {
+	if (resource.isEmpty())
+	    return 0;
+
+	FluidResource fluidResource = FluidResource.of(resource);
+	if (simulate) {
+	    if (!isValid(0, fluidResource))
 		return 0;
-	    return Math.min(getCapacity() - getFluidAmount(), resource.getAmount());
+	    FluidStack current = getFluid();
+	    if (!current.isEmpty() && !fluidResource.matches(current))
+		return 0;
+	    return Math.min(getSpace(), resource.getAmount());
 	}
-	if (isEmpty()) {
-	    setFluid(new FluidStack(resource.getFluid(), Math.min(getCapacity(), resource.getAmount())));
-	    onContentsChanged();
-	    return getFluidAmount();
-	}
-	if (!FluidStack.isSameFluidSameComponents(getFluid(), resource))
-	    return 0;
-	int filled = getCapacity() - getFluidAmount();
 
-	if (resource.getAmount() < filled) {
-	    FluidStack stack = new FluidStack(getFluid().getFluid(), resource.getAmount() + getFluidAmount());
-	    setFluid(stack);
-	    filled = resource.getAmount();
-	} else {
-	    setFluid(new FluidStack(getFluid().getFluid(), getCapacity()));
+	try (Transaction transaction = Transaction.openRoot()) {
+	    int filled = insert(0, fluidResource, resource.getAmount(), transaction);
+	    transaction.commit();
+	    return filled;
 	}
-	if (filled > 0) {
-	    onContentsChanged();
-	}
-	return filled;
     }
 
-    @Override
-    public FluidStack drain(FluidStack resource, FluidAction action) {
-	if (resource.isEmpty() || !FluidStack.isSameFluidSameComponents(getFluid(), resource))
+    /**
+     * Convenience wrapper over {@link #extract} for a specific fluid, mirroring
+     * the legacy typed drain. Returns the extracted fluid; components of the
+     * stored stack are preserved.
+     */
+    public FluidStack drain(FluidStack resource, boolean simulate) {
+	if (resource.isEmpty())
 	    return FluidStack.EMPTY;
-	return drain(resource.getAmount(), action);
+
+	FluidStack current = getFluid();
+	if (!FluidStack.isSameFluidSameComponents(current, resource))
+	    return FluidStack.EMPTY;
+	int drained = Math.min(current.getAmount(), resource.getAmount());
+	if (drained <= 0)
+	    return FluidStack.EMPTY;
+
+	if (!simulate) {
+	    try (Transaction transaction = Transaction.openRoot()) {
+		extract(0, FluidResource.of(current), drained, transaction);
+		transaction.commit();
+	    }
+	}
+	return current.copyWithAmount(drained);
     }
 
-    @Override
-    public FluidStack drain(int maxDrain, FluidAction action) {
-	int drained = maxDrain;
-	if (getFluidAmount() < drained) {
-	    drained = getFluidAmount();
+    /**
+     * Convenience wrapper over {@link #extract} for any stored fluid, mirroring
+     * the legacy untyped drain(int).
+     */
+    public FluidStack drain(int maxDrain, boolean simulate) {
+	FluidStack current = getFluid();
+	if (current.isEmpty())
+	    return FluidStack.EMPTY;
+	int drained = Math.min(current.getAmount(), maxDrain);
+	if (drained <= 0)
+	    return FluidStack.EMPTY;
+
+	if (!simulate) {
+	    try (Transaction transaction = Transaction.openRoot()) {
+		extract(0, FluidResource.of(current), drained, transaction);
+		transaction.commit();
+	    }
 	}
-	FluidStack stack = new FluidStack(getFluid().getFluid(), drained);
-	if (action.execute() && drained > 0) {
-	    setFluid(new FluidStack(getFluid().getFluid(), getFluidAmount() - drained));
-	    onContentsChanged();
-	}
-	return stack;
+	return current.copyWithAmount(drained);
     }
 
-    @Override
     public void setFluid(FluidStack stack) {
 	onContentsChanged();
 	fluidStackProperty.setValue(stack);
     }
 
-    @Override
     public boolean isEmpty() {
 	return getFluid().isEmpty();
     }
 
-    @Override
     public int getSpace() {
 	return Math.max(0, getCapacity() - getFluidAmount());
     }
 
-    @Override
     protected void onContentsChanged() {
 	holder.onFluidTankChange(this);
     }

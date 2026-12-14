@@ -11,8 +11,8 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.block.model.BlockModelPart;
-import net.minecraft.client.renderer.block.model.BlockStateModel;
 import net.minecraft.client.renderer.block.model.SimpleModelWrapper;
+import net.minecraft.client.renderer.block.model.BlockStateModel;
 import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.BlockModelRotation;
@@ -20,7 +20,7 @@ import net.minecraft.client.resources.model.ModelBaker;
 import net.minecraft.client.resources.model.ModelState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.block.state.BlockState;
@@ -74,7 +74,7 @@ public final class CableModelLoader {
      * existing wiring and documentation stay meaningful; only the JSON key it is
      * read from changed.
      */
-    public static final ResourceLocation ID = Voltaic.rl("voltaiccableloader");
+    public static final Identifier ID = Voltaic.rl("voltaiccableloader");
 
     private CableModelLoader() {
     }
@@ -84,23 +84,23 @@ public final class CableModelLoader {
      * model per {@link Direction}, plus a single unrotated "nothing connected"
      * model.
      */
-    public record Unbaked(ResourceLocation none, ResourceLocation wire, ResourceLocation inventory,
+    public record Unbaked(Identifier none, Identifier wire, Identifier inventory,
 	    boolean ambientOcclusion) implements CustomUnbakedBlockStateModel {
 
 	public static final MapCodec<Unbaked> MAP_CODEC = RecordCodecBuilder
 		.mapCodec(instance -> instance
-			.group(ResourceLocation.CODEC.fieldOf("none").forGetter(Unbaked::none),
-				ResourceLocation.CODEC.fieldOf("wire").forGetter(Unbaked::wire),
-				ResourceLocation.CODEC.fieldOf("inventory").forGetter(Unbaked::inventory), Codec.BOOL
+			.group(Identifier.CODEC.fieldOf("none").forGetter(Unbaked::none),
+				Identifier.CODEC.fieldOf("wire").forGetter(Unbaked::wire),
+				Identifier.CODEC.fieldOf("inventory").forGetter(Unbaked::inventory), Codec.BOOL
 					.optionalFieldOf("ambientocclusion", true).forGetter(Unbaked::ambientOcclusion))
 			.apply(instance, Unbaked::new));
 
 	@Override
 	public BlockStateModel bake(ModelBaker baker) {
-	    SimpleModelWrapper noneModel = SimpleModelWrapper.bake(baker, none, BlockModelRotation.X0_Y0);
+	    BlockModelPart noneModel = SimpleModelWrapper.bake(baker, none, BlockModelRotation.IDENTITY);
 
-	    SimpleModelWrapper[] wires = new SimpleModelWrapper[6];
-	    SimpleModelWrapper[] inventories = new SimpleModelWrapper[6];
+	    BlockModelPart[] wires = new BlockModelPart[6];
+	    BlockModelPart[] inventories = new BlockModelPart[6];
 
 	    for (Direction dir : Direction.values()) {
 		ModelState transform = ModelStateRotation.ROTATIONS.get(dir);
@@ -123,11 +123,11 @@ public final class CableModelLoader {
 	 * off the already-baked sub models keeps every cable transparent exactly as its
 	 * 1.21.4 JSON said, without asking dependants to register anything per block.
 	 */
-	private static @Nullable ChunkSectionLayer resolveRenderType(SimpleModelWrapper none,
-		SimpleModelWrapper[] wires, SimpleModelWrapper[] inventories) {
-	    for (SimpleModelWrapper model : new SimpleModelWrapper[] { none, wires[0], inventories[0] })
-		if (model != null && model.renderType() != null)
-		    return model.renderType();
+	private static @Nullable ChunkSectionLayer resolveRenderType(BlockModelPart none,
+		BlockModelPart[] wires, BlockModelPart[] inventories) {
+	    for (BlockModelPart model : new BlockModelPart[] { none, wires[0], inventories[0] })
+		if (model instanceof SimpleModelWrapper wrapper && wrapper.renderType() != null)
+		    return wrapper.renderType();
 	    return null;
 	}
 
@@ -149,9 +149,9 @@ public final class CableModelLoader {
 	 *         wire, an inventory variant, or finally the {@code none} model's own
 	 *         sprite
 	 */
-	private static TextureAtlasSprite resolveParticle(SimpleModelWrapper none, SimpleModelWrapper[] wires,
-		SimpleModelWrapper[] inventories) {
-	    for (SimpleModelWrapper model : new SimpleModelWrapper[] { none, wires[0], inventories[0] })
+	private static TextureAtlasSprite resolveParticle(BlockModelPart none, BlockModelPart[] wires,
+		BlockModelPart[] inventories) {
+	    for (BlockModelPart model : new BlockModelPart[] { none, wires[0], inventories[0] })
 		if (model != null && model.particleIcon() != null)
 		    return model.particleIcon();
 
@@ -196,12 +196,12 @@ public final class CableModelLoader {
 
 	private final boolean ambientOcclusion;
 	private final TextureAtlasSprite particle;
-	private final SimpleModelWrapper none;
-	private final SimpleModelWrapper[] wires;
-	private final SimpleModelWrapper[] inventories;
+	private final BlockModelPart none;
+	private final BlockModelPart[] wires;
+	private final BlockModelPart[] inventories;
 
 	public CableModel(boolean ambientOcclusion, TextureAtlasSprite particle, @Nullable ChunkSectionLayer renderType,
-		SimpleModelWrapper none, SimpleModelWrapper[] wires, SimpleModelWrapper[] inventories) {
+		BlockModelPart none, BlockModelPart[] wires, BlockModelPart[] inventories) {
 	    this.ambientOcclusion = ambientOcclusion;
 	    this.particle = particle;
 	    this.renderType = renderType;
@@ -269,7 +269,7 @@ public final class CableModelLoader {
 	// ambientOcclusion() returning a TriState, so a record component of that name
 	// would collide with it.
 	private record Part(@Nullable ChunkSectionLayer renderType, boolean useAmbientOcclusion,
-		SimpleModelWrapper none, SimpleModelWrapper[] wires, SimpleModelWrapper[] inventories,
+		BlockModelPart none, BlockModelPart[] wires, BlockModelPart[] inventories,
 		EnumConnectType[] connections, TextureAtlasSprite particle) implements BlockModelPart {
 
 	    /**

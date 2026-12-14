@@ -12,8 +12,10 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
-import net.neoforged.neoforge.fluids.capability.IFluidHandlerItem;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.access.ItemAccess;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
 import voltaic.common.packet.types.server.PacketGaugeClickServer;
 import voltaic.prefab.inventory.container.types.GenericContainerBlockEntity;
 import voltaic.prefab.properties.variant.SingleProperty;
@@ -21,6 +23,7 @@ import voltaic.prefab.screen.GenericScreen;
 import voltaic.prefab.screen.component.ScreenComponentGeneric;
 import voltaic.prefab.screen.component.types.ScreenComponentSlot.IconType;
 import voltaic.prefab.tile.GenericTile;
+import net.minecraft.client.input.MouseButtonEvent;
 
 public class ScreenComponentCondensedFluid extends ScreenComponentGeneric {
 
@@ -46,23 +49,23 @@ public class ScreenComponentCondensedFluid extends ScreenComponentGeneric {
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
-	if (isActiveAndVisible() && isValidClick(button) && isInClickRegion(mouseX, mouseY)) {
-	    onMouseClick(mouseX, mouseY);
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+	if (isActiveAndVisible() && isValidClick(event.button()) && isInClickRegion(event.x(), event.y())) {
+	    onMouseClick(event.x(), event.y());
 	    return true;
 	}
 	return false;
     }
 
     @Override
-    public boolean mouseReleased(double mouseX, double mouseY, int button) {
+    public boolean mouseReleased(MouseButtonEvent event) {
 	// 1.21.8: mirror mouseClicked's guards so a release outside this component is
 	// not
 	// swallowed (an unguarded return true blocks AbstractContainerScreen's slot
 	// handling
 	// for releases meant for inventory slots).
-	if (isActiveAndVisible() && isValidClick(button) && isInClickRegion(mouseX, mouseY)) {
-	    onMouseRelease(mouseX, mouseY);
+	if (isActiveAndVisible() && isValidClick(event.button()) && isInClickRegion(event.x(), event.y())) {
+	    onMouseRelease(event.x(), event.y());
 	    return true;
 	}
 	return false;
@@ -86,19 +89,23 @@ public class ScreenComponentCondensedFluid extends ScreenComponentGeneric {
 	    return;
 
 	ItemStack stack = menu.getCarried();
-	IFluidHandlerItem handler = stack.getCapability(Capabilities.FluidHandler.ITEM);
-	if (handler == null)
+	ResourceHandler<FluidResource> fluidAccess = stack.isEmpty() ? null
+		: ItemAccess.forStack(stack).getCapability(Capabilities.Fluid.ITEM);
+	if (fluidAccess == null)
 	    return;
 
 	FluidStack fluid = property.getValue();
-	int taken = handler.fill(fluid, FluidAction.EXECUTE);
+	int taken;
+	try (Transaction transaction = Transaction.openRoot()) {
+	    taken = fluidAccess.insert(0, FluidResource.of(fluid), fluid.getAmount(), transaction);
+	    transaction.commit();
+	}
 	if (taken <= 0)
 	    return;
 
 	fluid.shrink(taken);
 	minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.BUCKET_FILL, 1.0F));
 
-	stack = handler.getContainer();
 	menu.setCarried(stack);
 
 	ClientPacketDistributor.sendToServer(

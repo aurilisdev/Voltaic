@@ -7,7 +7,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Block;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 import voltaic.api.radiation.util.RadiationShielding;
@@ -15,7 +15,7 @@ import voltaic.common.packet.NetworkHandler;
 
 public class PacketSetClientRadiationShielding implements CustomPacketPayload {
 
-    public static final ResourceLocation PACKET_SETCLIENTRADIATIONSHIELDING_PACKETID = NetworkHandler
+    public static final Identifier PACKET_SETCLIENTRADIATIONSHIELDING_PACKETID = NetworkHandler
 	    .id("packetsetclientradiationshielding");
     public static final Type<PacketSetClientRadiationShielding> TYPE = new Type<>(
 	    PACKET_SETCLIENTRADIATIONSHIELDING_PACKETID);

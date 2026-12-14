@@ -15,7 +15,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.ExtraCodecs;
 import voltaic.registers.VoltaicGases;
@@ -247,7 +247,7 @@ public class GasStack {
 	tag.putInt("amount", amount);
 	if (isEmpty())
 	    return tag;
-	ResourceLocation name = VoltaicGases.GAS_REGISTRY.getKey(getGas());
+	Identifier name = VoltaicGases.GAS_REGISTRY.getKey(getGas());
 	if (name == null)
 	    return tag;
 	tag.putString("name", name.toString());
@@ -260,7 +260,7 @@ public class GasStack {
 	int amount = tag.getIntOr("amount", 0);
 	if (amount <= 0)
 	    return GasStack.EMPTY;
-	ResourceLocation name = ResourceLocation.tryParse(tag.getStringOr("name", ""));
+	Identifier name = Identifier.tryParse(tag.getStringOr("name", ""));
 	if (name == null)
 	    return GasStack.EMPTY;
 	int temperature = tag.getIntOr("temperature", 0);

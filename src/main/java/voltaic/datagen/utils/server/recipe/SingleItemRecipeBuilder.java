@@ -7,7 +7,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.data.recipes.RecipeBuilder;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -47,7 +47,7 @@ public class SingleItemRecipeBuilder implements RecipeBuilder {
     }
 
     public SingleItemRecipeBuilder complete(String parent, String name) {
-	id = ResourceKey.create(Registries.RECIPE, ResourceLocation.fromNamespaceAndPath(parent, name));
+	id = ResourceKey.create(Registries.RECIPE, Identifier.fromNamespaceAndPath(parent, name));
 	return this;
     }
 
@@ -89,7 +89,7 @@ public class SingleItemRecipeBuilder implements RecipeBuilder {
 
     @Override
     public void save(RecipeOutput output, String name) {
-	save(output, ResourceKey.create(Registries.RECIPE, ResourceLocation.parse(name)));
+	save(output, ResourceKey.create(Registries.RECIPE, Identifier.parse(name)));
     }
 
 }

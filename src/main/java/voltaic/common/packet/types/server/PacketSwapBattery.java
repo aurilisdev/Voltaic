@@ -6,14 +6,14 @@ import io.netty.buffer.ByteBuf;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 import voltaic.common.packet.NetworkHandler;
 
 public class PacketSwapBattery implements CustomPacketPayload {
 
-    public static final ResourceLocation PACKET_SWAPBATTER_PACKETID = NetworkHandler.id("packetswapbattery");
+    public static final Identifier PACKET_SWAPBATTER_PACKETID = NetworkHandler.id("packetswapbattery");
     public static final Type<PacketSwapBattery> TYPE = new Type<>(PACKET_SWAPBATTER_PACKETID);
     public static final StreamCodec<ByteBuf, PacketSwapBattery> CODEC = StreamCodec.composite(UUIDUtil.STREAM_CODEC,
 	    instance -> instance.playerId, PacketSwapBattery::new);

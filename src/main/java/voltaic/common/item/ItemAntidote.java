@@ -22,7 +22,7 @@ public class ItemAntidote extends ItemVoltaic {
 
     @Override
     public ItemStack finishUsingItem(ItemStack stack, Level worldIn, LivingEntity entityLiving) {
-	if (!worldIn.isClientSide) {
+	if (!worldIn.isClientSide()) {
 	    entityLiving.removeAllEffects();
 	}
 	if (entityLiving instanceof ServerPlayer serverplayerentity) {

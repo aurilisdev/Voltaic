@@ -5,7 +5,7 @@ import java.util.HashMap;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 import voltaic.api.gas.Gas;
 import voltaic.api.gas.GasStack;
@@ -14,7 +14,7 @@ import voltaic.common.packet.NetworkHandler;
 
 public class PacketSetClientRadioactiveGases implements CustomPacketPayload {
 
-    public static final ResourceLocation PACKET_SETCLIENTRADIOACTIVEGASES_PACKETID = NetworkHandler
+    public static final Identifier PACKET_SETCLIENTRADIOACTIVEGASES_PACKETID = NetworkHandler
 	    .id("packetsetclientradioactivegases");
     public static final Type<PacketSetClientRadioactiveGases> TYPE = new Type<>(
 	    PACKET_SETCLIENTRADIOACTIVEGASES_PACKETID);

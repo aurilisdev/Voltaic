@@ -9,14 +9,16 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.fluids.capability.IFluidHandlerItem;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.access.ItemAccess;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 import voltaic.api.fluid.PropertyFluidTank;
 import voltaic.api.gas.GasAction;
@@ -43,7 +45,7 @@ public record PacketGaugeClickServer(BlockPos pos, boolean gas, boolean input, i
     public static final int CONDENSED_INDEX = -1;
     private static final double MAX_DISTANCE_SQR = 64.0;
 
-    public static final ResourceLocation PACKET_GAUGECLICKSERVER_PACKETID = NetworkHandler.id("packetgaugeclickserver");
+    public static final Identifier PACKET_GAUGECLICKSERVER_PACKETID = NetworkHandler.id("packetgaugeclickserver");
     public static final Type<PacketGaugeClickServer> TYPE = new Type<>(PACKET_GAUGECLICKSERVER_PACKETID);
     public static final StreamCodec<RegistryFriendlyByteBuf, PacketGaugeClickServer> CODEC = StreamCodec.composite(
 	    BlockPos.STREAM_CODEC, PacketGaugeClickServer::pos, ByteBufCodecs.BOOL, PacketGaugeClickServer::gas,
@@ -101,19 +103,27 @@ public record PacketGaugeClickServer(BlockPos pos, boolean gas, boolean input, i
     private static @Nullable ItemStack handleCondensed(GenericTile tile, ItemStack carried) {
 	if (!(tile instanceof GenericGasTile gasTile))
 	    return null;
-	IFluidHandlerItem handler = carried.getCapability(Capabilities.FluidHandler.ITEM);
-	if (handler == null)
+	ResourceHandler<FluidResource> fluidCapability = carried.isEmpty() ? null
+	    : ItemAccess.forStack(carried).getCapability(Capabilities.Fluid.ITEM);
+	if (fluidCapability == null)
 	    return null;
 	FluidStack condensed = gasTile.condensedFluidFromGas.getValue();
 	if (condensed.isEmpty())
 	    return null;
-	int taken = handler.fill(condensed.copy(), IFluidHandler.FluidAction.EXECUTE);
+
+	FluidResource resource = FluidResource.of(condensed);
+	int taken;
+	try (Transaction transaction = Transaction.openRoot()) {
+	    taken = fluidCapability.insert(resource, condensed.getAmount(), transaction);
+	    transaction.commit();
+	}
 	if (taken <= 0)
 	    return null;
 	FluidStack remaining = condensed.copy();
 	remaining.shrink(taken);
 	gasTile.condensedFluidFromGas.setValue(remaining);
-	return handler.getContainer();
+	// the committed item access mutated carried in place
+	return carried;
     }
 
     private static @Nullable ItemStack handleFluid(GenericTile tile, ItemStack carried,
@@ -127,23 +137,46 @@ public record PacketGaugeClickServer(BlockPos pos, boolean gas, boolean input, i
 	    return null;
 	PropertyFluidTank tank = tanks[message.index];
 
-	IFluidHandlerItem handler = carried.getCapability(Capabilities.FluidHandler.ITEM);
-	if (handler == null)
+	ResourceHandler<FluidResource> fluidCapability = carried.isEmpty() ? null
+	    : ItemAccess.forStack(carried).getCapability(Capabilities.Fluid.ITEM);
+	if (fluidCapability == null)
 	    return null;
 
-	int taken = handler.fill(tank.getFluid().copy(), IFluidHandler.FluidAction.EXECUTE);
-	if (taken > 0) {
-	    tank.drain(taken, IFluidHandler.FluidAction.EXECUTE);
-	    return handler.getContainer();
+	// Pour the tile tank's fluid into the carried container
+	FluidStack tankFluid = tank.getFluid();
+	if (!tankFluid.isEmpty()) {
+	    FluidResource resource = FluidResource.of(tankFluid);
+	    int taken;
+	    try (Transaction transaction = Transaction.openRoot()) {
+	    taken = fluidCapability.insert(resource, tankFluid.getAmount(), transaction);
+	    transaction.commit();
+	    }
+
+	    if (taken > 0) {
+	    try (Transaction transaction = Transaction.openRoot()) {
+	        tank.extract(0, resource, taken, transaction);
+	        transaction.commit();
+	    }
+	    // the committed item access mutated carried in place
+	    return carried;
+	    }
 	}
 
-	for (int i = 0; i < handler.getTanks(); i++) {
-	    FluidStack fluid = handler.getFluidInTank(i);
-	    taken = tank.fill(fluid, IFluidHandler.FluidAction.EXECUTE);
-	    if (taken <= 0)
+	// Otherwise take fluid from the carried container into the tile tank
+	for (int i = 0; i < fluidCapability.size(); i++) {
+	    FluidResource fluid = fluidCapability.getResource(i);
+	    if (fluid.isEmpty())
 		continue;
-	    handler.drain(taken, IFluidHandler.FluidAction.EXECUTE);
-	    return handler.getContainer();
+
+	    try (Transaction transaction = Transaction.openRoot()) {
+	    int taken = tank.insert(0, fluid, fluidCapability.getAmountAsInt(i), transaction);
+	    if (taken <= 0)
+	        continue;
+	    fluidCapability.extract(i, fluid, taken, transaction);
+	    transaction.commit();
+	    // the committed item access mutated carried in place
+	    return carried;
+	    }
 	}
 	return null;
     }

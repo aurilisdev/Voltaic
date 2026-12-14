@@ -2,7 +2,7 @@ package voltaic.client.guidebook.utils.pagedata.graphics;
 
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import voltaic.client.guidebook.utils.components.Page;
 
 /**
@@ -19,15 +19,15 @@ public class ImageWrapperObject extends AbstractGraphicWrapper<ImageWrapperObjec
     public final int vStart;
     public final int imgwidth;
     public final int imgheight;
-    public final ResourceLocation location;
+    public final Identifier location;
 
     public ImageWrapperObject(int xOffset, int yOffset, int uStart, int vStart, int width, int height, int imgheight,
-	    int imgwidth, ResourceLocation location, GraphicTextDescriptor... descriptors) {
+	    int imgwidth, Identifier location, GraphicTextDescriptor... descriptors) {
 	this(xOffset, yOffset, uStart, vStart, width, height, imgheight, imgwidth, height, location, descriptors);
     }
 
     public ImageWrapperObject(int xOffset, int yOffset, int uStart, int vStart, int width, int height, int imgheight,
-	    int imgwidth, int trueHeight, ResourceLocation location, GraphicTextDescriptor... descriptors) {
+	    int imgwidth, int trueHeight, Identifier location, GraphicTextDescriptor... descriptors) {
 	super(xOffset, yOffset, xOffset, yOffset, width, height, trueHeight, descriptors);
 	this.uStart = uStart;
 	this.vStart = vStart;

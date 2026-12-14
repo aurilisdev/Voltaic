@@ -12,8 +12,10 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
-import net.neoforged.neoforge.fluids.capability.IFluidHandlerItem;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.access.ItemAccess;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
 import voltaic.common.recipe.VoltaicRecipe;
 import voltaic.common.recipe.categories.fluid2fluid.Fluid2FluidRecipe;
 import voltaic.common.recipe.recipeutils.FluidIngredient;
@@ -55,14 +57,13 @@ public abstract class Fluid2FluidRecipeCategory<T extends VoltaicRecipe> extends
 	    for (FluidStack stack : ing.getMatchingFluids()) {
 		ItemStack bucket = new ItemStack(stack.getFluid().getBucket(), 1);
 
-		IFluidHandlerItem handler = bucket.getCapability(Capabilities.FluidHandler.ITEM);
+		ResourceHandler<FluidResource> fluidAccess = ItemAccess.forStack(bucket).getCapability(Capabilities.Fluid.ITEM);
 
-		if (handler != null) {
-
-		    handler.fill(stack, FluidAction.EXECUTE);
-
-		    bucket = handler.getContainer();
-
+		if (fluidAccess != null) {
+			try (Transaction transaction = Transaction.openRoot()) {
+				fluidAccess.insert(0, FluidResource.of(stack), stack.getAmount(), transaction);
+				transaction.commit();
+			}
 		}
 
 		buckets.add(bucket);
@@ -80,14 +81,13 @@ public abstract class Fluid2FluidRecipeCategory<T extends VoltaicRecipe> extends
 
 	ItemStack bucket = new ItemStack(recipe.getFluidRecipeOutput().getFluid().getBucket(), 1);
 
-	IFluidHandlerItem handler = bucket.getCapability(Capabilities.FluidHandler.ITEM);
+	ResourceHandler<FluidResource> fluidAccess = ItemAccess.forStack(bucket).getCapability(Capabilities.Fluid.ITEM);
 
-	if (handler != null) {
-
-	    handler.fill(recipe.getFluidRecipeOutput(), FluidAction.EXECUTE);
-
-	    bucket = handler.getContainer();
-
+	if (fluidAccess != null) {
+		try (Transaction transaction = Transaction.openRoot()) {
+			fluidAccess.insert(0, FluidResource.of(recipe.getFluidRecipeOutput()), recipe.getFluidRecipeOutput().getAmount(), transaction);
+			transaction.commit();
+		}
 	}
 	outputItems.add(bucket);
 
@@ -95,14 +95,13 @@ public abstract class Fluid2FluidRecipeCategory<T extends VoltaicRecipe> extends
 	    for (ProbableFluid stack : recipe.getFluidBiproducts()) {
 		ItemStack temp = new ItemStack(stack.getFullStack().getFluid().getBucket(), 1);
 
-		handler = temp.getCapability(Capabilities.FluidHandler.ITEM);
+		fluidAccess = ItemAccess.forStack(temp).getCapability(Capabilities.Fluid.ITEM);
 
-		if (handler != null) {
-
-		    handler.fill(stack.getFullStack(), FluidAction.EXECUTE);
-
-		    temp = handler.getContainer();
-
+		if (fluidAccess != null) {
+			try (Transaction transaction = Transaction.openRoot()) {
+				fluidAccess.insert(0, FluidResource.of(stack.getFullStack()), stack.getFullStack().getAmount(), transaction);
+				transaction.commit();
+			}
 		}
 		outputItems.add(temp);
 	    }

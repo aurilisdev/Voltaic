@@ -1,7 +1,7 @@
 package voltaic.common.tags;
 
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.ItemTags;
@@ -356,7 +356,7 @@ public class VoltaicTags {
 	    return create(Voltaic.commonrl(name));
 	}
 
-	public static TagKey<Gas> create(ResourceLocation loc) {
+	public static TagKey<Gas> create(Identifier loc) {
 	    return TagKey.create(VoltaicGases.GAS_REGISTRY_KEY, loc);
 	}
     }

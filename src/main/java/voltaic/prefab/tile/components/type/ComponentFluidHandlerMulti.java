@@ -15,8 +15,9 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 import voltaic.api.fluid.PropertyFluidTank;
 import voltaic.common.block.states.VoltaicBlockStates;
 import voltaic.common.recipe.VoltaicRecipe;
@@ -57,8 +58,9 @@ public class ComponentFluidHandlerMulti implements IComponentFluidHandler {
 
     private Fluid[] validInputFluids = {};
     private Fluid[] validOutputFluids = {};
-    private final SidedCapabilityHandler<IFluidHandler> sidedHandler = new SidedCapabilityHandler<>(
-	    IFluidHandler[]::new);
+    @SuppressWarnings("unchecked")
+    private final SidedCapabilityHandler<ResourceHandler<FluidResource>> sidedHandler = new SidedCapabilityHandler<>(
+	    n -> (ResourceHandler<FluidResource>[]) new ResourceHandler<?>[n]);
 
     private final HashSet<Fluid> inputValidatorFluids = new HashSet<>();
     private final HashSet<Fluid> outputValidatorFluids = new HashSet<>();
@@ -177,18 +179,6 @@ public class ComponentFluidHandlerMulti implements IComponentFluidHandler {
 	return tanks(input)[tank].isFluidValid(stack);
     }
 
-    public int fill(int tank, FluidStack resource, FluidAction action, boolean input) {
-	return tanks(input)[tank].fill(resource, action);
-    }
-
-    public FluidStack drain(int tank, FluidStack resource, FluidAction action, boolean input) {
-	return tanks(input)[tank].drain(resource, action);
-    }
-
-    public FluidStack drain(int tank, int maxDrain, FluidAction action, boolean input) {
-	return tanks(input)[tank].drain(maxDrain, action);
-    }
-
     private PropertyFluidTank[] tanks(boolean input) {
 	return input ? inputTanks : outputTanks;
     }
@@ -200,7 +190,7 @@ public class ComponentFluidHandlerMulti implements IComponentFluidHandler {
 
     @Override
     @Nullable
-    public IFluidHandler getCapability(@Nullable Direction side, CapabilityInputType inputType) {
+    public ResourceHandler<FluidResource> getCapability(@Nullable Direction side, CapabilityInputType inputType) {
 	return sidedHandler.getSided(side);
     }
 
@@ -341,7 +331,7 @@ public class ComponentFluidHandlerMulti implements IComponentFluidHandler {
 	return outputTanks;
     }
 
-    private abstract static class AbstractFluidTankDispatcher implements IFluidHandler {
+    private abstract static class AbstractFluidTankDispatcher implements ResourceHandler<FluidResource> {
 
 	protected final PropertyFluidTank[] tanks;
 
@@ -350,22 +340,31 @@ public class ComponentFluidHandlerMulti implements IComponentFluidHandler {
 	}
 
 	@Override
-	public int getTanks() {
+	public int size() {
 	    return tanks.length;
 	}
 
 	@Override
-	public FluidStack getFluidInTank(int tank) {
-	    if (tank >= getTanks())
-		return FluidStack.EMPTY;
-	    return tanks[tank].getFluid();
+	public FluidResource getResource(int index) {
+	    if (index >= size())
+		return FluidResource.EMPTY;
+	    return FluidResource.of(tanks[index].getFluid());
 	}
 
 	@Override
-	public int getTankCapacity(int tank) {
-	    if (tank >= getTanks())
+	public long getAmountAsLong(int index) {
+	    if (index >= size())
 		return 0;
-	    return tanks[tank].getCapacity();
+	    return tanks[index].getFluidAmount();
+	}
+
+	@Override
+	public long getCapacityAsLong(int index, FluidResource resource) {
+	    if (index >= size())
+		return 0;
+	    if (!resource.isEmpty() && !isValid(index, resource))
+		return 0;
+	    return tanks[index].getCapacity();
 	}
 
     }
@@ -377,33 +376,36 @@ public class ComponentFluidHandlerMulti implements IComponentFluidHandler {
 	}
 
 	@Override
-	public boolean isFluidValid(int tank, FluidStack stack) {
-	    if (tank >= getTanks())
+	public boolean isValid(int index, FluidResource resource) {
+	    if (index >= size())
 		return false;
-	    return tanks[tank].isFluidValid(stack);
+	    return tanks[index].isFluidValid(resource.toStack(1));
 	}
 
 	@Override
-	public int fill(FluidStack resource, FluidAction action) {
+	public int insert(int index, FluidResource resource, int amount, TransactionContext transaction) {
+	    if (index < 0 || index >= size())
+		return 0;
+	    return tanks[index].insert(0, resource, amount, transaction);
+	}
+
+	@Override
+	public int insert(FluidResource resource, int amount, TransactionContext transaction) {
+	    // Route the whole insert to a single tank: matching fluid first, then an empty one
 	    for (PropertyFluidTank tank : tanks) {
 		if (tank.getFluid().is(resource.getFluid()))
-		    return tank.fill(resource, action);
+		    return tank.insert(0, resource, amount, transaction);
 	    }
 	    for (PropertyFluidTank tank : tanks) {
 		if (tank.isEmpty())
-		    return tank.fill(resource, action);
+		    return tank.insert(0, resource, amount, transaction);
 	    }
 	    return 0;
 	}
 
 	@Override
-	public FluidStack drain(FluidStack resource, FluidAction action) {
-	    return FluidStack.EMPTY;
-	}
-
-	@Override
-	public FluidStack drain(int maxDrain, FluidAction action) {
-	    return FluidStack.EMPTY;
+	public int extract(int index, FluidResource resource, int amount, TransactionContext transaction) {
+	    return 0;
 	}
 
     }
@@ -415,27 +417,30 @@ public class ComponentFluidHandlerMulti implements IComponentFluidHandler {
 	}
 
 	@Override
-	public boolean isFluidValid(int tank, FluidStack stack) {
+	public boolean isValid(int index, FluidResource resource) {
 	    return false;
 	}
 
 	@Override
-	public int fill(FluidStack resource, FluidAction action) {
+	public int insert(int index, FluidResource resource, int amount, TransactionContext transaction) {
 	    return 0;
 	}
 
 	@Override
-	public FluidStack drain(FluidStack resource, FluidAction action) {
-	    for (PropertyFluidTank tank : tanks) {
-		if (tank.getFluid().is(resource.getFluid()))
-		    return tank.drain(resource, action);
-	    }
-	    return FluidStack.EMPTY;
+	public int extract(int index, FluidResource resource, int amount, TransactionContext transaction) {
+	    if (index < 0 || index >= size())
+		return 0;
+	    return tanks[index].extract(0, resource, amount, transaction);
 	}
 
 	@Override
-	public FluidStack drain(int maxDrain, FluidAction action) {
-	    return FluidStack.EMPTY;
+	public int extract(FluidResource resource, int amount, TransactionContext transaction) {
+	    // Route the whole extract to the first tank holding a matching fluid
+	    for (PropertyFluidTank tank : tanks) {
+		if (tank.getFluid().is(resource.getFluid()))
+		    return tank.extract(0, resource, amount, transaction);
+	    }
+	    return 0;
 	}
 
     }
@@ -452,8 +457,13 @@ public class ComponentFluidHandlerMulti implements IComponentFluidHandler {
      */
     public static class ComponentFluidHandlerMultiBiDirec extends ComponentFluidHandlerMulti {
 
-	private IFluidHandler[] inputSidedOptionals = new IFluidHandler[6];
-	private IFluidHandler[] outputSidedOptionals = new IFluidHandler[6];
+	private ResourceHandler<FluidResource>[] inputSidedOptionals = newBiDirecArray();
+	private ResourceHandler<FluidResource>[] outputSidedOptionals = newBiDirecArray();
+
+	@SuppressWarnings("unchecked")
+	private static ResourceHandler<FluidResource>[] newBiDirecArray() {
+	    return (ResourceHandler<FluidResource>[]) new ResourceHandler<?>[6];
+	}
 
 	public ComponentFluidHandlerMultiBiDirec(GenericTile holder) {
 	    super(holder);
@@ -461,7 +471,7 @@ public class ComponentFluidHandlerMulti implements IComponentFluidHandler {
 
 	@Override
 	@Nullable
-	public IFluidHandler getCapability(@Nullable Direction side, CapabilityInputType inputType) {
+	public ResourceHandler<FluidResource> getCapability(@Nullable Direction side, CapabilityInputType inputType) {
 	    if (side == null)
 		return null;
 
@@ -486,15 +496,15 @@ public class ComponentFluidHandlerMulti implements IComponentFluidHandler {
 	private void refreshSidedOptionals(Level level, Direction facing) {
 	    level.invalidateCapabilities(super.holder.getBlockPos());
 
-	    inputSidedOptionals = new IFluidHandler[6];
-	    outputSidedOptionals = new IFluidHandler[6];
+	    inputSidedOptionals = newBiDirecArray();
+	    outputSidedOptionals = newBiDirecArray();
 
-	    IFluidHandler inputOptional = new InputTankDispatcher(super.inputTanks);
+	    ResourceHandler<FluidResource> inputOptional = new InputTankDispatcher(super.inputTanks);
 
 	    for (Direction dir : inputDirections) {
 		inputSidedOptionals[BlockEntityUtils.getRelativeSide(facing, dir).ordinal()] = inputOptional;
 	    }
-	    IFluidHandler outputOptional = new OutputTankDispatcher(super.outputTanks);
+	    ResourceHandler<FluidResource> outputOptional = new OutputTankDispatcher(super.outputTanks);
 
 	    for (Direction dir : outputDirections) {
 		outputSidedOptionals[BlockEntityUtils.getRelativeSide(facing, dir).ordinal()] = outputOptional;

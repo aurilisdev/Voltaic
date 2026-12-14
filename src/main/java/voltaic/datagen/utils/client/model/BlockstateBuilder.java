@@ -13,7 +13,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.state.properties.Property;
 
 /**
@@ -154,7 +154,7 @@ public class BlockstateBuilder {
      *               {@code CustomUnbakedBlockStateModel} instead of pointing at a
      *               model file.
      */
-    private record ConfiguredModel(@Nullable ResourceLocation model, @Nullable JsonObject custom, int rotationX,
+    private record ConfiguredModel(@Nullable Identifier model, @Nullable JsonObject custom, int rotationX,
 	    int rotationY, boolean uvlock, int weight) {
 
 	/**

@@ -14,8 +14,9 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.component.TooltipDisplay;
+import net.minecraft.world.item.component.TypedEntityData;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.Block;
 import voltaic.api.electricity.formatting.ChatFormatter;
 import voltaic.api.electricity.formatting.DisplayUnits;
@@ -54,9 +55,9 @@ public class BlockItemDescriptable extends BlockItemVoltaic {
 	    tooltip.addAll(descriptions);
 	}
 
-	CustomData blockEntityData = stack.get(DataComponents.BLOCK_ENTITY_DATA);
+	TypedEntityData<BlockEntityType<?>> blockEntityData = stack.get(DataComponents.BLOCK_ENTITY_DATA);
 	if (blockEntityData != null) {
-	    double joules = blockEntityData.copyTag().getDoubleOr("joules", 0);
+	    double joules = blockEntityData.copyTagWithoutId().getDoubleOr("joules", 0);
 	    if (joules > 0) {
 		tooltip.add(VoltaicTextUtils.gui("machine.stored",
 			ChatFormatter.getChatDisplayShort(joules, DisplayUnits.JOULES)));
@@ -67,9 +68,9 @@ public class BlockItemDescriptable extends BlockItemVoltaic {
 
     @Override
     public int getMaxStackSize(ItemStack stack) {
-	CustomData blockEntityData = stack.get(DataComponents.BLOCK_ENTITY_DATA);
+	TypedEntityData<BlockEntityType<?>> blockEntityData = stack.get(DataComponents.BLOCK_ENTITY_DATA);
 
-	if (blockEntityData != null && blockEntityData.copyTag().getDoubleOr("joules", 0) > 0)
+	if (blockEntityData != null && blockEntityData.copyTagWithoutId().getDoubleOr("joules", 0) > 0)
 	    return 1;
 
 	return super.getMaxStackSize(stack);

@@ -13,7 +13,7 @@
   "key": {
     "B": "voltaic:upgradebasicspeed",
     "C": "#c:gems/diamond",
-    "G": "minecraft:chain",
+    "G": "minecraft:iron_chain",
     "P": "#c:ingots/iron",
     "W": "#c:ingots/copper"
   },

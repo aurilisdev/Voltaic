@@ -7,19 +7,18 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.IFluidTank;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.fluids.capability.IFluidHandlerItem;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.access.ItemAccess;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
 import voltaic.api.electricity.formatting.ChatFormatter;
 import voltaic.api.fluid.PropertyFluidTank;
 import voltaic.api.screen.component.FluidTankSupplier;
@@ -32,8 +31,8 @@ import voltaic.prefab.tile.components.utils.IComponentFluidHandler;
 import voltaic.prefab.utilities.VoltaicTextUtils;
 import voltaic.prefab.utilities.math.Color;
 import voltaic.registers.VoltaicDataComponentTypes;
+import net.minecraft.client.input.MouseButtonEvent;
 
-@OnlyIn(Dist.CLIENT)
 public class ScreenComponentFluidGauge extends AbstractScreenComponentGauge {
     public FluidTankSupplier fluidInfoHandler;
 
@@ -44,7 +43,7 @@ public class ScreenComponentFluidGauge extends AbstractScreenComponentGauge {
 
     @Override
     protected int getScaledLevel() {
-	IFluidTank tank = fluidInfoHandler.getTank();
+	PropertyFluidTank tank = fluidInfoHandler.getTank();
 	if (tank != null) {
 	    if (tank.getFluidAmount() > 0 && tank.getCapacity() > 0)
 		return tank.getFluidAmount() * (GaugeTextures.BACKGROUND_DEFAULT.textureHeight() - 2)
@@ -56,7 +55,7 @@ public class ScreenComponentFluidGauge extends AbstractScreenComponentGauge {
 
     @Override
     protected Color applyColor() {
-	IFluidTank tank = fluidInfoHandler.getTank();
+	PropertyFluidTank tank = fluidInfoHandler.getTank();
 	if (tank != null) {
 	    FluidStack fluidStack = tank.getFluid();
 	    if (!fluidStack.isEmpty()) {
@@ -68,8 +67,8 @@ public class ScreenComponentFluidGauge extends AbstractScreenComponentGauge {
     }
 
     @Override
-    protected ResourceLocation getTexture() {
-	IFluidTank tank = fluidInfoHandler.getTank();
+    protected Identifier getTexture() {
+	PropertyFluidTank tank = fluidInfoHandler.getTank();
 	if (tank != null) {
 	    FluidStack fluidStack = tank.getFluid();
 	    IClientFluidTypeExtensions extensions = IClientFluidTypeExtensions.of(fluidStack.getFluid());
@@ -81,7 +80,7 @@ public class ScreenComponentFluidGauge extends AbstractScreenComponentGauge {
     @Override
     protected List<? extends FormattedCharSequence> getTooltips() {
 	List<FormattedCharSequence> tooltips = new ArrayList<>();
-	IFluidTank tank = fluidInfoHandler.getTank();
+	PropertyFluidTank tank = fluidInfoHandler.getTank();
 	if (tank != null) {
 	    FluidStack fluidStack = tank.getFluid();
 	    if (fluidStack.getAmount() > 0) {
@@ -101,10 +100,10 @@ public class ScreenComponentFluidGauge extends AbstractScreenComponentGauge {
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
-	if (isActiveAndVisible() && isValidClick(button) && isInClickRegion(mouseX, mouseY)) {
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+	if (isActiveAndVisible() && isValidClick(event.button()) && isInClickRegion(event.x(), event.y())) {
 
-	    onMouseClick(mouseX, mouseY);
+	    onMouseClick(event.x(), event.y());
 
 	    return true;
 	}
@@ -112,14 +111,14 @@ public class ScreenComponentFluidGauge extends AbstractScreenComponentGauge {
     }
 
     @Override
-    public boolean mouseReleased(double mouseX, double mouseY, int button) {
+    public boolean mouseReleased(MouseButtonEvent event) {
 	// 1.21.8: mirror mouseClicked's guards. Returning true for any left release (as
 	// the
 	// old code did) makes Screen dispatch swallow the event, so
 	// AbstractContainerScreen
 	// never resets its release/skip state and inventory slot clicks misbehave.
-	if (isActiveAndVisible() && isValidClick(button) && isInClickRegion(mouseX, mouseY)) {
-	    onMouseRelease(mouseX, mouseY);
+	if (isActiveAndVisible() && isValidClick(event.button()) && isInClickRegion(event.x(), event.y())) {
+	    onMouseRelease(event.x(), event.y());
 	    return true;
 	}
 	return false;
@@ -146,40 +145,55 @@ public class ScreenComponentFluidGauge extends AbstractScreenComponentGauge {
 	if (stack.isEmpty() || stack.getOrDefault(VoltaicDataComponentTypes.HASCLICKEDONFLUIDGAUGE, false))
 	    return;
 
-	IFluidHandlerItem handler = stack.getCapability(Capabilities.FluidHandler.ITEM);
-	if (handler == null)
+	ResourceHandler<FluidResource> fluidCapability = ItemAccess.forStack(stack)
+		.getCapability(Capabilities.Fluid.ITEM);
+	if (fluidCapability == null)
 	    return;
 
+	// Pour the gauge tank's fluid into the carried container
 	FluidStack drainedSourceFluid = tank.getFluid().copy();
-	int taken = handler.fill(drainedSourceFluid, IFluidHandler.FluidAction.EXECUTE);
-
-	if (taken > 0) {
-	    tank.drain(taken, IFluidHandler.FluidAction.EXECUTE);
-	    minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.BUCKET_FILL, 1.0F));
-
-	    stack = handler.getContainer();
-	    menu.setCarried(stack);
-
-	    PacketGaugeClickServer.<IComponentFluidHandler, PropertyFluidTank>sendClickToServer(owner,
-		    IComponentType.FluidHandler, false, tank, IComponentFluidHandler::getInputTanks,
-		    IComponentFluidHandler::getOutputTanks);
-
-	    stack.set(VoltaicDataComponentTypes.HASCLICKEDONFLUIDGAUGE, true);
-	    return;
-	}
-
-	for (int i = 0; i < handler.getTanks(); i++) {
-	    drainedSourceFluid = handler.getFluidInTank(i);
-	    taken = tank.fill(drainedSourceFluid, IFluidHandler.FluidAction.EXECUTE);
-
-	    if (taken <= 0) {
-		continue;
+	if (!drainedSourceFluid.isEmpty()) {
+	    FluidResource resource = FluidResource.of(drainedSourceFluid);
+	    int taken;
+	    try (Transaction transaction = Transaction.openRoot()) {
+		taken = fluidCapability.insert(resource, drainedSourceFluid.getAmount(), transaction);
+		transaction.commit();
 	    }
 
-	    handler.drain(taken, IFluidHandler.FluidAction.EXECUTE);
+	    if (taken > 0) {
+		try (Transaction transaction = Transaction.openRoot()) {
+		    tank.extract(0, resource, taken, transaction);
+		    transaction.commit();
+		}
+		minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.BUCKET_FILL, 1.0F));
+
+		menu.setCarried(stack);
+
+		PacketGaugeClickServer.<IComponentFluidHandler, PropertyFluidTank>sendClickToServer(owner,
+			IComponentType.FluidHandler, false, tank, IComponentFluidHandler::getInputTanks,
+			IComponentFluidHandler::getOutputTanks);
+
+		stack.set(VoltaicDataComponentTypes.HASCLICKEDONFLUIDGAUGE, true);
+		return;
+	    }
+	}
+
+	// Otherwise take fluid from the carried container into the gauge tank
+	for (int i = 0; i < fluidCapability.size(); i++) {
+	    FluidResource containerFluid = fluidCapability.getResource(i);
+	    if (containerFluid.isEmpty())
+		continue;
+
+	    try (Transaction transaction = Transaction.openRoot()) {
+		int taken = tank.insert(0, containerFluid, fluidCapability.getAmountAsInt(i), transaction);
+		if (taken <= 0)
+		    continue;
+		fluidCapability.extract(i, containerFluid, taken, transaction);
+		transaction.commit();
+	    }
+
 	    minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.BUCKET_EMPTY, 1.0F));
 
-	    stack = handler.getContainer();
 	    menu.setCarried(stack);
 
 	    PacketGaugeClickServer.<IComponentFluidHandler, PropertyFluidTank>sendClickToServer(owner,

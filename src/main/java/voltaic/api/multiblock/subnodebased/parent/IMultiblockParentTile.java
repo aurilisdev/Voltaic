@@ -15,8 +15,9 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.neoforge.transfer.item.ItemResource;
 import voltaic.api.electricity.ICapabilityElectrodynamic;
 import voltaic.api.gas.IGasHandler;
 import voltaic.api.multiblock.subnodebased.Subnode;
@@ -128,7 +129,8 @@ public interface IMultiblockParentTile {
     }
 
     @Nullable
-    default IFluidHandler getSubnodeFluidHandlerCapability(TileMultiSubnode subnode, @Nullable Direction side) {
+    default ResourceHandler<FluidResource> getSubnodeFluidHandlerCapability(TileMultiSubnode subnode,
+	    @Nullable Direction side) {
 	return null;
     }
 
@@ -138,7 +140,8 @@ public interface IMultiblockParentTile {
     }
 
     @Nullable
-    default IItemHandler getSubnodeItemHandlerCapability(TileMultiSubnode subnode, @Nullable Direction side) {
+    default ResourceHandler<ItemResource> getSubnodeItemHandlerCapability(TileMultiSubnode subnode,
+	    @Nullable Direction side) {
 	return null;
     }
 

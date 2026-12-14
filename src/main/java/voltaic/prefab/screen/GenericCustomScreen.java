@@ -4,7 +4,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 
@@ -28,5 +28,5 @@ public abstract class GenericCustomScreen<T extends AbstractContainerMenu> exten
 		imageHeight, imageWidth, imageHeight);
     }
 
-    public abstract ResourceLocation getScreenBackground();
+    public abstract Identifier getScreenBackground();
 }

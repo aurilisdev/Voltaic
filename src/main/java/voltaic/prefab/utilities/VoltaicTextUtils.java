@@ -70,7 +70,7 @@ public class VoltaicTextUtils {
     }
 
     public static MutableComponent dimension(ResourceKey<Level> level, Object... additional) {
-	return dimension(level.location().getPath(), additional);
+	return dimension(level.identifier().getPath(), additional);
     }
 
     public static MutableComponent creativeTab(String key, Object... additional) {
@@ -94,7 +94,7 @@ public class VoltaicTextUtils {
     }
 
     public static boolean dimensionExists(ResourceKey<Level> level) {
-	return dimensionExistst(level.location().getPath());
+	return dimensionExistst(level.identifier().getPath());
     }
 
     public static boolean translationExists(String base, String key) {

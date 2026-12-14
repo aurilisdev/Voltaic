@@ -9,7 +9,7 @@ import mezz.jei.api.recipe.types.IRecipeType;
 import mezz.jei.api.registration.IExtraIngredientRegistration;
 import mezz.jei.api.registration.IGuiHandlerRegistration;
 import mezz.jei.api.registration.IModIngredientRegistration;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import voltaic.Voltaic;
 import voltaic.api.gas.Gas;
@@ -30,13 +30,13 @@ import voltaic.registers.VoltaicGases;
 @JeiPlugin
 public class VoltaicJEIPlugin implements IModPlugin {
 
-    public static final ResourceLocation ID = Voltaic.rl("jei");
+    public static final Identifier ID = Voltaic.rl("jei");
 
     private static final List<IRecipeType<?>> O2O_CLICK_AREAS = new ArrayList<>();
     private static final List<IRecipeType<?>> DO2O_CLICK_AREAS = new ArrayList<>();
 
     @Override
-    public ResourceLocation getPluginUid() {
+    public Identifier getPluginUid() {
 	return ID;
     }
 

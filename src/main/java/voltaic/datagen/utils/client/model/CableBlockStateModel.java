@@ -2,7 +2,7 @@ package voltaic.datagen.utils.client.model;
 
 import com.google.gson.JsonObject;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import voltaic.client.model.block.bakerytypes.CableModelLoader;
 import voltaic.common.block.connect.EnumConnectType;
 
@@ -42,7 +42,7 @@ public final class CableBlockStateModel {
      * The same object, for a call site that already has the three ids rather than
      * model files.
      */
-    public static JsonObject of(ResourceLocation none, ResourceLocation wire, ResourceLocation inventory) {
+    public static JsonObject of(Identifier none, Identifier wire, Identifier inventory) {
 	JsonObject json = new JsonObject();
 	json.addProperty("type", CableModelLoader.ID.toString());
 	json.addProperty(EnumConnectType.NONE.toString(), none.toString());

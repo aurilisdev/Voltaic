@@ -4,7 +4,7 @@ import java.util.Arrays;
 import java.util.List;
 
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.items.IItemHandler;
+import voltaic.api.item.CapabilityItemStackHandler;
 import voltaic.common.item.ItemUpgrade;
 import voltaic.common.item.subtype.SubtypeItemUpgrade;
 import voltaic.prefab.inventory.container.slot.itemhandler.SlotItemHandlerGeneric;
@@ -16,7 +16,7 @@ public class SlotItemHandlerUpgrade extends SlotItemHandlerGeneric implements IU
 
     private final List<SubtypeItemUpgrade> upgrades;
 
-    public SlotItemHandlerUpgrade(IItemHandler itemHandler, int index, int xPosition, int yPosition,
+    public SlotItemHandlerUpgrade(CapabilityItemStackHandler itemHandler, int index, int xPosition, int yPosition,
 	    SubtypeItemUpgrade... upgrades) {
 	super(SlotType.NORMAL, IconType.UPGRADE_DARK, itemHandler, index, xPosition, yPosition);
 

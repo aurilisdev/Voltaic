@@ -1,14 +1,14 @@
 package voltaic.client.model.block.modelproperties;
 
 import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.model.data.ModelProperty;
 
 public class ModelPropertySlaveNode extends ModelProperty<ModelPropertySlaveNode.SlaveNodeWrapper> {
 
     public static final ModelPropertySlaveNode INSTANCE = new ModelPropertySlaveNode();
 
-    public static final record SlaveNodeWrapper(ResourceLocation id, Direction facing) {
+    public static final record SlaveNodeWrapper(Identifier id, Direction facing) {
 
     }
 }

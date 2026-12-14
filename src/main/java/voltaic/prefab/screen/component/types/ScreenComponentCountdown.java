@@ -9,7 +9,7 @@ import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
 import voltaic.Voltaic;
 import voltaic.api.electricity.formatting.ChatFormatter;
@@ -23,7 +23,7 @@ public class ScreenComponentCountdown extends AbstractScreenComponentInfo {
     private final DoubleSupplier progressInfoHandler;
     private final @Nullable TextPropertySupplier tooltip;
 
-    public static final ResourceLocation TEXTURE = Voltaic.rl("textures/screen/component/countdown.png");
+    public static final Identifier TEXTURE = Voltaic.rl("textures/screen/component/countdown.png");
 
     public ScreenComponentCountdown(@Nullable TextPropertySupplier tooltip, DoubleSupplier progressInfoHandler, int x,
 	    int y) {
@@ -72,10 +72,10 @@ public class ScreenComponentCountdown extends AbstractScreenComponentInfo {
 	private final int textureV;
 	private final int imageWidth;
 	private final int imageHeight;
-	private final ResourceLocation loc;
+	private final Identifier loc;
 
 	CountdownTextures(int textureWidth, int textureHeight, int textureU, int textureV, int imageWidth,
-		int imageHeight, ResourceLocation loc) {
+		int imageHeight, Identifier loc) {
 	    this.textureWidth = textureWidth;
 	    this.textureHeight = textureHeight;
 	    this.textureU = textureU;
@@ -86,7 +86,7 @@ public class ScreenComponentCountdown extends AbstractScreenComponentInfo {
 	}
 
 	@Override
-	public ResourceLocation getLocation() {
+	public Identifier getLocation() {
 	    return loc;
 	}
 

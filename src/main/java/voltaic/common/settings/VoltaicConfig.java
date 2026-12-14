@@ -26,7 +26,11 @@ public class VoltaicConfig {
 	BACKGROUND_RADIATION_DISSIPATION = builder.defineInRange("backgroundRadiationDissipation", 1, 0,
 		Double.MAX_VALUE);
 	IODINE_RESISTANCE_THRESHOLD = builder.defineInRange("iodineResistanceThreshold", 300, 0, Double.MAX_VALUE);
-	IODINE_RAD_REDUCTION = builder.defineInRange("iodineRadreduction", 0.8, 1, Double.MAX_VALUE);
+	// The lower bound was 1 while the default is 0.8 (iodine reduces incoming rads
+	// by 20%); 21.11 config validation now rejects a default outside its own range
+	// and corrects it to 1.0 on every launch. Bound lowered to 0 to keep the
+	// documented default and the historical behaviour.
+	IODINE_RAD_REDUCTION = builder.defineInRange("iodineRadreduction", 0.8, 0, Double.MAX_VALUE);
 	RADIATION_SYSTEM_ENABLED = builder.define("radiationSystemEnabled", true);
 	ORES_EMIT_RADIATION = builder.comment("Whether ores like Uranium emit radiation").define("oresEmitRadiation",
 		true);

@@ -54,7 +54,7 @@ public class ItemVoltaic extends Item implements CreativeTabSupplier {
 
 	Level world = entity.level();
 
-	if (world.isClientSide || VoltaicConfig.INSTANCE.RADIATION_SYSTEM_ENABLED.isFalse())
+	if (world.isClientSide() || VoltaicConfig.INSTANCE.RADIATION_SYSTEM_ENABLED.isFalse())
 	    return super.onEntityItemUpdate(stack, entity);
 
 	RadioactiveObject rad = RadioactiveItemRegister.getValue(stack.getItem());

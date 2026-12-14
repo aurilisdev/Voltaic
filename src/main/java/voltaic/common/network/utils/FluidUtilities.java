@@ -10,10 +10,13 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.material.Fluid;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
-import net.neoforged.neoforge.fluids.capability.IFluidHandlerItem;
-import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.access.ItemAccess;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.item.VanillaContainerWrapper;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
+import voltaic.api.fluid.PropertyFluidTank;
 import voltaic.prefab.tile.GenericTile;
 import voltaic.prefab.tile.components.IComponentType;
 import voltaic.prefab.tile.components.type.ComponentInventory;
@@ -29,7 +32,7 @@ public class FluidUtilities {
 	if (level == null)
 	    return false;
 
-	return level.getCapability(Capabilities.FluidHandler.BLOCK, acceptor.getBlockPos(), acceptor.getBlockState(),
+	return level.getCapability(Capabilities.Fluid.BLOCK, acceptor.getBlockPos(), acceptor.getBlockState(),
 		acceptor, dir) != null;
     }
 
@@ -38,14 +41,26 @@ public class FluidUtilities {
 	if (level == null)
 	    return 0;
 
-	IFluidHandler handler = level.getCapability(Capabilities.FluidHandler.BLOCK, acceptor.getBlockPos(),
-		acceptor.getBlockState(), acceptor, direction);
-	if (handler == null)
+	ResourceHandler<FluidResource> fluidCapability = level.getCapability(Capabilities.Fluid.BLOCK,
+	acceptor.getBlockPos(), acceptor.getBlockState(), acceptor, direction);
+	if (fluidCapability == null)
 	    return 0;
 
-	for (int i = 0; i < handler.getTanks(); i++) {
-	    if (handler.isFluidValid(i, perReceiver))
-		return handler.fill(perReceiver, debug ? FluidAction.SIMULATE : FluidAction.EXECUTE);
+	FluidResource resource = FluidResource.of(perReceiver);
+	if (resource.isEmpty())
+	    return 0;
+
+	for (int i = 0; i < fluidCapability.size(); i++) {
+	    if (fluidCapability.isValid(i, resource)) {
+		try (Transaction transaction = Transaction.openRoot()) {
+		    int filled = fluidCapability.insert(resource, perReceiver.getAmount(), transaction);
+		    // A closed-but-uncommitted root transaction rolls the insert back, which is
+		    // the simulation path; debug requests only report what would be accepted.
+		    if (!debug)
+			transaction.commit();
+		    return filled;
+		}
+	    }
 	}
 	return 0;
     }
@@ -54,7 +69,7 @@ public class FluidUtilities {
 	return isFluidReceiver(acceptor, direction);
     }
 
-    public static void outputToPipe(GenericTile tile, FluidTank[] tanks, Direction... outputDirections) {
+    public static void outputToPipe(GenericTile tile, PropertyFluidTank[] tanks, Direction... outputDirections) {
 	Direction facing = tile.getFacing();
 	Level level = tile.getLevel();
 	if (level == null)
@@ -68,23 +83,29 @@ public class FluidUtilities {
 		continue;
 	    }
 
-	    IFluidHandler handler = level.getCapability(Capabilities.FluidHandler.BLOCK, faceTile.getBlockPos(),
-		    faceTile.getBlockState(), faceTile, direction.getOpposite());
-	    if (handler == null) {
+	    ResourceHandler<FluidResource> fluidCapability = level.getCapability(Capabilities.Fluid.BLOCK,
+	    faceTile.getBlockPos(), faceTile.getBlockState(), faceTile, direction.getOpposite());
+	    if (fluidCapability == null) {
 		continue;
 	    }
 
-	    for (FluidTank fluidTank : tanks) {
+	    for (PropertyFluidTank fluidTank : tanks) {
 		FluidStack tankFluid = fluidTank.getFluid();
-		int amountAccepted = handler.fill(tankFluid, FluidAction.EXECUTE);
-		FluidStack taken = new FluidStack(tankFluid.getFluid(), amountAccepted);
+		if (tankFluid.isEmpty())
+		    continue;
+		FluidResource resource = FluidResource.of(tankFluid);
 
-		fluidTank.drain(taken, FluidAction.EXECUTE);
+		try (Transaction transaction = Transaction.openRoot()) {
+		    int amountAccepted = fluidCapability.insert(resource, tankFluid.getAmount(), transaction);
+		    if (amountAccepted > 0)
+			fluidTank.extract(0, resource, amountAccepted, transaction);
+		    transaction.commit();
+		}
 	    }
 	}
     }
 
-    public static void drainItem(GenericTile tile, FluidTank[] tanks) {
+    public static void drainItem(GenericTile tile, PropertyFluidTank[] tanks) {
 	ComponentInventory inv = tile.<ComponentInventory>getComponent(IComponentType.Inventory).orElse(null);
 	if (inv == null)
 	    return;
@@ -94,9 +115,15 @@ public class FluidUtilities {
 	if (tanks.length < size)
 	    return;
 
+	// MC 1.21.9+: VanillaContainerWrapper + a strict slot access lets BucketResourceHandler
+	// swap an emptied vanilla bucket for Items.BUCKET in place; ItemAccess.forStack cannot
+	// change the underlying Item and only ever mutates a copy, which silently broke bucket
+	// draining. forHandlerIndexStrict keeps the swap inside this slot (no overflow spill).
+	ResourceHandler<ItemResource> invWrapper = VanillaContainerWrapper.of(inv);
+
 	for (int i = 0; i < size; i++) {
 	    int index = bucketIndex + i;
-	    FluidTank tank = tanks[i];
+	    PropertyFluidTank tank = tanks[i];
 	    ItemStack stack = inv.getItem(index);
 	    int room = tank.getSpace();
 
@@ -104,23 +131,46 @@ public class FluidUtilities {
 		continue;
 	    }
 
-	    IFluidHandlerItem handler = stack.getCapability(Capabilities.FluidHandler.ITEM);
-	    if (handler == null) {
+	    // MC 1.21.9+: bucket contents must move through a slot-bound ItemAccess so container-
+	    // swapping handlers work: BucketResourceHandler turns an emptied vanilla bucket into
+	    // Items.BUCKET via update() + ItemAccess.exchange, and the wrapper writes the result
+	    // back into the inventory. ItemAccess.forStack never changes the underlying Item and
+	    // only ever mutates a copy, which silently broke bucket draining.
+	    ResourceHandler<FluidResource> fluidCapability = ItemAccess.forHandlerIndexStrict(invWrapper, index)
+			.getCapability(Capabilities.Fluid.ITEM);
+	    if (fluidCapability == null) {
 		continue;
 	    }
 
-	    FluidStack containerFluid = handler.drain(room, FluidAction.SIMULATE);
-	    if (containerFluid.isEmpty() || !tank.isFluidValid(containerFluid)) {
+	    FluidResource containerFluid = FluidResource.EMPTY;
+	    for (int j = 0; j < fluidCapability.size(); j++) {
+		FluidResource resource = fluidCapability.getResource(j);
+		if (!resource.isEmpty()) {
+		    containerFluid = resource;
+		    break;
+		}
+	    }
+	    if (containerFluid.isEmpty() || !tank.isFluidValid(containerFluid.toStack(1))) {
 		continue;
 	    }
 
-	    int accepted = tank.fill(containerFluid, FluidAction.EXECUTE);
-	    handler.drain(accepted, FluidAction.EXECUTE);
-	    inv.setItem(index, handler.getContainer());
+	    try (Transaction transaction = Transaction.openRoot()) {
+		int extracted = fluidCapability.extract(containerFluid, room, transaction);
+		if (extracted <= 0)
+		    continue;
+		// The validator pre-check rules out a partial accept; the guard only rolls
+		// the whole transaction back so no fluid is duplicated on rejection.
+		int accepted = tank.insert(0, containerFluid, extracted, transaction);
+		if (accepted != extracted)
+		    continue;
+		transaction.commit();
+	    }
+	    // A committed transaction has already written the (possibly swapped) container
+	    // straight into the inventory through the wrapper's slot; nothing to write back.
 	}
     }
 
-    public static void fillItem(GenericTile tile, FluidTank[] tanks) {
+    public static void fillItem(GenericTile tile, PropertyFluidTank[] tanks) {
 	ComponentInventory inv = tile.<ComponentInventory>getComponent(IComponentType.Inventory).orElse(null);
 	if (inv == null)
 	    return;
@@ -130,24 +180,39 @@ public class FluidUtilities {
 	if (tanks.length < size)
 	    return;
 
+	// MC 1.21.9+: VanillaContainerWrapper + a strict slot access lets BucketResourceHandler
+	// swap an empty bucket for a filled one in place; ItemAccess.forStack cannot change
+	// the underlying Item and only ever mutates a copy, which silently broke filling.
+	ResourceHandler<ItemResource> invWrapper = VanillaContainerWrapper.of(inv);
+
 	for (int i = 0; i < size; i++) {
 	    int index = bucketIndex + i;
 
 	    ItemStack stack = inv.getItem(index);
-	    FluidTank tank = tanks[i];
+	    PropertyFluidTank tank = tanks[i];
 	    if (stack.isEmpty() || tank.isEmpty()) {
 		continue;
 	    }
 
-	    IFluidHandlerItem handler = stack.getCapability(Capabilities.FluidHandler.ITEM);
-	    if (handler == null) {
+	    // MC 1.21.9+: slot-bound strict access so a container-swapping handler (vanilla bucket
+	    // becoming filled) writes its result back into the inventory via the wrapper.
+	    ResourceHandler<FluidResource> fluidCapability = ItemAccess.forHandlerIndexStrict(invWrapper, index)
+			.getCapability(Capabilities.Fluid.ITEM);
+	    if (fluidCapability == null) {
 		continue;
 	    }
 
-	    FluidStack fluid = tank.getFluid();
-	    int taken = handler.fill(fluid, FluidAction.EXECUTE);
-	    tank.drain(taken, FluidAction.EXECUTE);
-	    inv.setItem(index, handler.getContainer());
+	    FluidResource resource = FluidResource.of(tank.getFluid());
+
+	    try (Transaction transaction = Transaction.openRoot()) {
+		int taken = fluidCapability.insert(resource, tank.getFluidAmount(), transaction);
+		if (taken <= 0)
+		    continue;
+		tank.extract(0, resource, taken, transaction);
+		transaction.commit();
+	    }
+	    // A committed transaction has already written the filled container straight
+	    // into the inventory through the wrapper's slot; nothing to write back here.
 	}
     }
 

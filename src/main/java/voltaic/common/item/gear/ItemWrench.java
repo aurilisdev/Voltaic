@@ -4,7 +4,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -28,7 +28,7 @@ public class ItemWrench extends ItemVoltaic implements IWrenchItem {
      * {@code DeferredRegister.Items#registerItem}, so the key is taken from the
      * registration location instead.
      */
-    public ItemWrench(Properties properties, Holder<CreativeModeTab> creativeTab, ResourceLocation id) {
+    public ItemWrench(Properties properties, Holder<CreativeModeTab> creativeTab, Identifier id) {
 	super(properties.setId(ResourceKey.create(Registries.ITEM, id)), creativeTab);
     }
 

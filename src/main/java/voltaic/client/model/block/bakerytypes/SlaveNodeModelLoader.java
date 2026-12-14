@@ -18,7 +18,7 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.ModelBaker;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.block.state.BlockState;
@@ -60,7 +60,7 @@ public final class SlaveNodeModelLoader {
      * model-loader id, so existing wiring and documentation stay meaningful; only
      * the JSON key it is read from changed.
      */
-    public static final ResourceLocation ID = Voltaic.rl("volltaicslavenodeloader");
+    public static final Identifier ID = Voltaic.rl("volltaicslavenodeloader");
 
     private SlaveNodeModelLoader() {
     }
@@ -162,7 +162,7 @@ public final class SlaveNodeModelLoader {
 	 */
 	private static final List<Object> NO_GEOMETRY = List.of();
 
-	private record Part(boolean useAmbientOcclusion, SimpleModelWrapper geometry) implements BlockModelPart {
+	private record Part(boolean useAmbientOcclusion, BlockModelPart geometry) implements BlockModelPart {
 
 	    private static final List<BakedQuad> NO_QUADS = new ArrayList<>(0);
 
@@ -182,7 +182,7 @@ public final class SlaveNodeModelLoader {
 	     */
 	    @Override
 	    public ChunkSectionLayer getRenderType(BlockState state) {
-		return geometry != null && geometry.renderType() != null ? geometry.renderType()
+		return geometry instanceof SimpleModelWrapper wrapper && wrapper.renderType() != null ? wrapper.renderType()
 			: BlockModelPart.super.getRenderType(state);
 	    }
 	}

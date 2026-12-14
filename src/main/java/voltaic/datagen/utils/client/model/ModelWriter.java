@@ -13,7 +13,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.CachedOutput;
 import net.minecraft.data.DataProvider;
 import net.minecraft.data.PackOutput;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Block;
 
 /**
@@ -60,11 +60,11 @@ public class ModelWriter {
     private final PackOutput.PathProvider blockstatePath;
     private final PackOutput.PathProvider clientItemPath;
 
-    private final Map<ResourceLocation, ModelFile> models = new LinkedHashMap<>();
-    private final Map<ResourceLocation, BlockstateBuilder> blockstates = new LinkedHashMap<>();
-    private final Map<ResourceLocation, ModelFile> clientItems = new LinkedHashMap<>();
-    private final Map<ResourceLocation, JsonArray> clientItemTints = new LinkedHashMap<>();
-    private final Map<ResourceLocation, ResourceLocation> translucentParts = new LinkedHashMap<>();
+    private final Map<Identifier, ModelFile> models = new LinkedHashMap<>();
+    private final Map<Identifier, BlockstateBuilder> blockstates = new LinkedHashMap<>();
+    private final Map<Identifier, ModelFile> clientItems = new LinkedHashMap<>();
+    private final Map<Identifier, JsonArray> clientItemTints = new LinkedHashMap<>();
+    private final Map<Identifier, Identifier> translucentParts = new LinkedHashMap<>();
 
     public ModelWriter(PackOutput output, String modId) {
 	this.modId = modId;
@@ -86,16 +86,16 @@ public class ModelWriter {
 	}
     }
 
-    public ResourceLocation modLoc(String path) {
-	return ResourceLocation.fromNamespaceAndPath(modId, path);
+    public Identifier modLoc(String path) {
+	return Identifier.fromNamespaceAndPath(modId, path);
     }
 
     /**
      * Resolves against the minecraft namespace, matching 1.21.1's
      * {@code ModelProvider.mcLoc}.
      */
-    public ResourceLocation mcLoc(String path) {
-	return ResourceLocation.parse(path);
+    public Identifier mcLoc(String path) {
+	return Identifier.parse(path);
     }
 
     // ------------------------------------------------------------------ building
@@ -106,10 +106,10 @@ public class ModelWriter {
      *             is prefixed - exactly 1.21.1's {@code getBuilder} rules.
      */
     public ModelFile getBuilder(String folder, String path) {
-	ResourceLocation location = path.contains(":") ? ResourceLocation.parse(path)
-		: ResourceLocation.fromNamespaceAndPath(modId, path);
+	Identifier location = path.contains(":") ? Identifier.parse(path)
+		: Identifier.fromNamespaceAndPath(modId, path);
 	if (!location.getPath().contains("/"))
-	    location = ResourceLocation.fromNamespaceAndPath(location.getNamespace(),
+	    location = Identifier.fromNamespaceAndPath(location.getNamespace(),
 		    folder + "/" + location.getPath());
 	return register(location, true);
     }
@@ -125,12 +125,12 @@ public class ModelWriter {
      * <p>
      * The path is used verbatim, so it must already carry its sub-folder.
      */
-    public ModelFile getExistingFile(ResourceLocation location) {
+    public ModelFile getExistingFile(Identifier location) {
 	return register(location, false);
     }
 
     /**
-     * As {@link #getExistingFile(ResourceLocation)}, but prefixes {@code folder}
+     * As {@link #getExistingFile(Identifier)}, but prefixes {@code folder}
      * when the path carries none.
      *
      * <p>
@@ -141,18 +141,18 @@ public class ModelWriter {
      * it is what makes a block registry key resolve to the model file it actually
      * lives at. Omitting it silently produces dangling model references.
      */
-    public ModelFile getExistingFile(String folder, ResourceLocation location) {
+    public ModelFile getExistingFile(String folder, Identifier location) {
 	if (location.getPath().contains("/"))
 	    return getExistingFile(location);
 	return getExistingFile(
-		ResourceLocation.fromNamespaceAndPath(location.getNamespace(), folder + "/" + location.getPath()));
+		Identifier.fromNamespaceAndPath(location.getNamespace(), folder + "/" + location.getPath()));
     }
 
     public ModelFile getExistingFile(String path) {
 	return getExistingFile(mcLoc(path));
     }
 
-    private ModelFile register(ResourceLocation location, boolean owned) {
+    private ModelFile register(Identifier location, boolean owned) {
 	ModelFile existing = models.get(location);
 	if (existing != null) {
 	    // A location first seen as a plain reference may later be generated for real.
@@ -195,7 +195,7 @@ public class ModelWriter {
      *                 {@code models/item/}
      */
     public void clientItem(String itemName, ModelFile model) {
-	clientItems.put(ResourceLocation.fromNamespaceAndPath(modId, itemName), model);
+	clientItems.put(Identifier.fromNamespaceAndPath(modId, itemName), model);
     }
 
     /**
@@ -209,7 +209,7 @@ public class ModelWriter {
      */
     public void clientFluidItem(String itemName, ModelFile model) {
 	model.setClientItemModel();
-	clientItems.put(ResourceLocation.fromNamespaceAndPath(modId, itemName), model);
+	clientItems.put(Identifier.fromNamespaceAndPath(modId, itemName), model);
     }
 
     /**
@@ -222,7 +222,7 @@ public class ModelWriter {
      * merged into the definition at save time.
      */
     public void clientItemTints(String itemName, JsonArray tints) {
-	clientItemTints.put(ResourceLocation.fromNamespaceAndPath(modId, itemName), tints);
+	clientItemTints.put(Identifier.fromNamespaceAndPath(modId, itemName), tints);
     }
 
     // ---------------------------------------------------------------- templates
@@ -230,7 +230,7 @@ public class ModelWriter {
     /**
      * A model whose parent already exists - 1.21.1's {@code withExistingParent}.
      */
-    public ModelFile withExistingParent(String name, ResourceLocation parent) {
+    public ModelFile withExistingParent(String name, Identifier parent) {
 	return withExistingParent(BLOCK_FOLDER, name, parent);
     }
 
@@ -239,15 +239,15 @@ public class ModelWriter {
 	return withExistingParent(name, mcLoc(parent));
     }
 
-    public ModelFile withExistingParent(String folder, String name, ResourceLocation parent) {
+    public ModelFile withExistingParent(String folder, String name, Identifier parent) {
 	return getBuilder(folder, name).parent(getExistingFile(folder, parent));
     }
 
     /**
      * Item-model equivalent of
-     * {@link #withExistingParent(String, ResourceLocation)}.
+     * {@link #withExistingParent(String, Identifier)}.
      */
-    public ModelFile itemWithExistingParent(String name, ResourceLocation parent) {
+    public ModelFile itemWithExistingParent(String name, Identifier parent) {
 	return withExistingParent(ITEM_FOLDER, name, parent);
     }
 
@@ -259,41 +259,41 @@ public class ModelWriter {
 	return getBuilder(ITEM_FOLDER, path);
     }
 
-    private ModelFile singleTexture(String name, String parent, String textureKey, ResourceLocation texture) {
+    private ModelFile singleTexture(String name, String parent, String textureKey, Identifier texture) {
 	return withExistingParent(name, mcLoc(parent)).texture(textureKey, texture);
     }
 
-    private ModelFile sideBottomTop(String name, String parent, ResourceLocation side, ResourceLocation bottom,
-	    ResourceLocation top) {
+    private ModelFile sideBottomTop(String name, String parent, Identifier side, Identifier bottom,
+	    Identifier top) {
 	return withExistingParent(name, mcLoc(parent)).texture("side", side).texture("bottom", bottom).texture("top",
 		top);
     }
 
-    public ModelFile cubeAll(String name, ResourceLocation texture) {
+    public ModelFile cubeAll(String name, Identifier texture) {
 	return singleTexture(name, BLOCK_FOLDER + "/cube_all", "all", texture);
     }
 
-    public ModelFile cubeBottomTop(String name, ResourceLocation side, ResourceLocation bottom, ResourceLocation top) {
+    public ModelFile cubeBottomTop(String name, Identifier side, Identifier bottom, Identifier top) {
 	return sideBottomTop(name, BLOCK_FOLDER + "/cube_bottom_top", side, bottom, top);
     }
 
-    public ModelFile cubeColumn(String name, ResourceLocation side, ResourceLocation end) {
+    public ModelFile cubeColumn(String name, Identifier side, Identifier end) {
 	return withExistingParent(name, mcLoc(BLOCK_FOLDER + "/cube_column")).texture("side", side).texture("end", end);
     }
 
-    public ModelFile slab(String name, ResourceLocation side, ResourceLocation bottom, ResourceLocation top) {
+    public ModelFile slab(String name, Identifier side, Identifier bottom, Identifier top) {
 	return sideBottomTop(name, BLOCK_FOLDER + "/slab", side, bottom, top);
     }
 
-    public ModelFile cross(String name, ResourceLocation cross) {
+    public ModelFile cross(String name, Identifier cross) {
 	return singleTexture(name, BLOCK_FOLDER + "/cross", "cross", cross);
     }
 
-    public ModelFile pressurePlate(String name, ResourceLocation texture) {
+    public ModelFile pressurePlate(String name, Identifier texture) {
 	return singleTexture(name, BLOCK_FOLDER + "/pressure_plate_up", "texture", texture);
     }
 
-    public ModelFile pressurePlateDown(String name, ResourceLocation texture) {
+    public ModelFile pressurePlateDown(String name, Identifier texture) {
 	return singleTexture(name, BLOCK_FOLDER + "/pressure_plate_down", "texture", texture);
     }
 
@@ -307,18 +307,18 @@ public class ModelWriter {
     public CompletableFuture<?> save(CachedOutput cache) {
 	List<CompletableFuture<?>> futures = new ArrayList<>();
 
-	for (Map.Entry<ResourceLocation, ModelFile> entry : models.entrySet()) {
+	for (Map.Entry<Identifier, ModelFile> entry : models.entrySet()) {
 	    if (!entry.getValue().isOwned() || entry.getValue().isClientItemModel())
 		continue;
 	    futures.add(DataProvider.saveStable(cache, entry.getValue().toJson(), modelPath.json(entry.getKey())));
 	}
 
-	for (Map.Entry<ResourceLocation, BlockstateBuilder> entry : blockstates.entrySet()) {
+	for (Map.Entry<Identifier, BlockstateBuilder> entry : blockstates.entrySet()) {
 	    futures.add(DataProvider.saveStable(cache, entry.getValue().toJson(this::layeredVariant),
 		    blockstatePath.json(entry.getKey())));
 	}
 
-	for (Map.Entry<ResourceLocation, ModelFile> entry : clientItems.entrySet()) {
+	for (Map.Entry<Identifier, ModelFile> entry : clientItems.entrySet()) {
 	    ModelFile model = entry.getValue();
 	    JsonArray tints = clientItemTints.get(entry.getKey());
 	    JsonObject json = model.isClientItemModel() ? inlineClientItemJson(model.toJson())
@@ -345,7 +345,7 @@ public class ModelWriter {
     private JsonObject layeredVariant(JsonObject solid) {
 	if (!solid.has("model"))
 	    return solid;
-	ResourceLocation translucent = translucentParts.get(ResourceLocation.parse(solid.get("model").getAsString()));
+	Identifier translucent = translucentParts.get(Identifier.parse(solid.get("model").getAsString()));
 	if (translucent == null)
 	    return solid;
 	JsonObject composite = new JsonObject();
@@ -364,7 +364,7 @@ public class ModelWriter {
     private JsonObject layeredClientItem(ModelFile model, JsonArray tints, CachedOutput cache,
 	    List<CompletableFuture<?>> futures) {
 	JsonObject solid = itemModelJson(model.getLocation(), tints);
-	ResourceLocation translucent = translucentParts.get(model.getParent());
+	Identifier translucent = translucentParts.get(model.getParent());
 	if (translucent == null)
 	    return inlineClientItemJson(solid);
 
@@ -372,7 +372,7 @@ public class ModelWriter {
 	// custom item transforms on both layers without changing the block models.
 	JsonObject display = model.toJson().getAsJsonObject("display");
 	if (display != null) {
-	    ResourceLocation itemLayer = model.getLocation().withSuffix("_translucent");
+	    Identifier itemLayer = model.getLocation().withSuffix("_translucent");
 	    JsonObject wrapper = new JsonObject();
 	    wrapper.addProperty("parent", translucent.toString());
 	    wrapper.add("display", display);
@@ -389,7 +389,7 @@ public class ModelWriter {
 	return inlineClientItemJson(composite);
     }
 
-    private static JsonObject itemModelJson(ResourceLocation model, JsonArray tints) {
+    private static JsonObject itemModelJson(Identifier model, JsonArray tints) {
 	JsonObject modelJson = new JsonObject();
 	modelJson.addProperty("type", "minecraft:model");
 	modelJson.addProperty("model", model.toString());

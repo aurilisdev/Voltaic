@@ -1,6 +1,6 @@
 package voltaic.compatibility.jei.utils.gui;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import voltaic.Voltaic;
 import voltaic.api.screen.ITexture;
 
@@ -16,9 +16,9 @@ public enum JeiTextures implements ITexture {
     private final int height;
     private final int imageWidth;
     private final int imageHeight;
-    private final ResourceLocation loc;
+    private final Identifier loc;
 
-    private JeiTextures(int u, int v, int width, int height, int imageWidth, int imageHeight, ResourceLocation loc) {
+    private JeiTextures(int u, int v, int width, int height, int imageWidth, int imageHeight, Identifier loc) {
 	this.u = u;
 	this.v = v;
 	this.width = width;
@@ -59,7 +59,7 @@ public enum JeiTextures implements ITexture {
     }
 
     @Override
-    public ResourceLocation getLocation() {
+    public Identifier getLocation() {
 	return loc;
     }
 
