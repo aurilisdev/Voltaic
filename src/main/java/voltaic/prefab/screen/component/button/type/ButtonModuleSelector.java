@@ -2,7 +2,7 @@ package voltaic.prefab.screen.component.button.type;
 
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import voltaic.Voltaic;
 import voltaic.api.screen.ITexture;
 
@@ -51,7 +51,7 @@ public class ButtonModuleSelector extends ButtonSpecificPage {
 	private final int textureV;
 	private final int imageWidth;
 	private final int imageHeight;
-	private final ResourceLocation loc;
+	private final Identifier loc;
 
 	private GuidebookButtonTextures(int textureWidth, int textureHeight, int textureU, int textureV, int imageWidth,
 		int imageHeight, String name) {
@@ -65,7 +65,7 @@ public class ButtonModuleSelector extends ButtonSpecificPage {
 	}
 
 	@Override
-	public ResourceLocation getLocation() {
+	public Identifier getLocation() {
 	    return loc;
 	}
 

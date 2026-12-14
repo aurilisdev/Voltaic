@@ -5,7 +5,7 @@ import java.util.HashMap;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.material.Fluid;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
@@ -14,7 +14,7 @@ import voltaic.common.packet.NetworkHandler;
 
 public class PacketSetClientRadioactiveFluids implements CustomPacketPayload {
 
-    public static final ResourceLocation PACKET_SETCLIENTRADIOACTIVEFLUIDS_PACKETID = NetworkHandler
+    public static final Identifier PACKET_SETCLIENTRADIOACTIVEFLUIDS_PACKETID = NetworkHandler
 	    .id("packetsetclientradioactivefluids");
     public static final Type<PacketSetClientRadioactiveFluids> TYPE = new Type<>(
 	    PACKET_SETCLIENTRADIOACTIVEFLUIDS_PACKETID);

@@ -15,7 +15,7 @@ import net.minecraft.data.CachedOutput;
 import net.minecraft.data.DataProvider;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.advancements.AdvancementSubProvider;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 public class CustomAdvancementProvider implements DataProvider {
 
@@ -33,7 +33,7 @@ public class CustomAdvancementProvider implements DataProvider {
     @Override
     public CompletableFuture<?> run(CachedOutput output) {
 	return registries.thenCompose(provider -> {
-	    Set<ResourceLocation> set = new HashSet<>();
+	    Set<Identifier> set = new HashSet<>();
 	    List<CompletableFuture<?>> list = new ArrayList<>();
 	    Consumer<AdvancementHolder> consumer = holder -> {
 		if (!set.add(holder.id()))

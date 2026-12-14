@@ -189,10 +189,10 @@ public abstract class GenericEntityBlock extends BaseEntityBlock implements IWre
     }
 
     @Override
-    public int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {
+    public int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos, Direction direction) {
 	if (level.getBlockEntity(pos) instanceof GenericTile generic)
 	    return generic.getComparatorSignal(level);
-	return super.getAnalogOutputSignal(state, level, pos);
+	return super.getAnalogOutputSignal(state, level, pos, direction);
     }
 
     @Override
@@ -205,7 +205,7 @@ public abstract class GenericEntityBlock extends BaseEntityBlock implements IWre
 
     @Override
     public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
-	if (!level.isClientSide && player.isCreative()) {
+	if (!level.isClientSide() && player.isCreative()) {
 	    if (level.getBlockEntity(pos) instanceof GenericTile machine) {
 		ComponentInventory inv = machine.<ComponentInventory>getComponent(IComponentType.Inventory)
 			.orElse(null);
@@ -242,8 +242,8 @@ public abstract class GenericEntityBlock extends BaseEntityBlock implements IWre
 
     @Override
     public void entityInside(BlockState state, Level level, BlockPos pos, Entity entity,
-	    InsideBlockEffectApplier effectApplier) {
-	super.entityInside(state, level, pos, entity, effectApplier);
+	    InsideBlockEffectApplier effectApplier, boolean intersects) {
+	super.entityInside(state, level, pos, entity, effectApplier, intersects);
 	if (level.getBlockEntity(pos) instanceof GenericTile tile) {
 	    tile.onEntityInside(state, level, pos, entity);
 	}

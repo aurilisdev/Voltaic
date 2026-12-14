@@ -7,7 +7,7 @@ import java.util.List;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import voltaic.Voltaic;
 import voltaic.api.screen.ITexture;
 import voltaic.prefab.inventory.container.slot.item.SlotGeneric;
@@ -143,7 +143,7 @@ public class ScreenComponentInventoryIO extends ScreenComponentGeneric {
 	private final int textureV;
 	private final int imageWidth;
 	private final int imageHeight;
-	private final ResourceLocation loc;
+	private final Identifier loc;
 
 	InventoryIOTextures(int textureWidth, int textureHeight, int textureU, int textureV, int imageWidth,
 		int imageHeight, String name) {
@@ -157,7 +157,7 @@ public class ScreenComponentInventoryIO extends ScreenComponentGeneric {
 	}
 
 	@Override
-	public ResourceLocation getLocation() {
+	public Identifier getLocation() {
 	    return loc;
 	}
 

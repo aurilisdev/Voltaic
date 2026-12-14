@@ -12,7 +12,7 @@
   "category": "misc",
   "key": {
     "C": "#c:ingots/gold",
-    "G": "minecraft:chain",
+    "G": "minecraft:iron_chain",
     "P": "#c:ingots/iron",
     "W": "minecraft:sugar"
   },

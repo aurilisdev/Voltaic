@@ -3,7 +3,7 @@ package voltaic.datagen.server;
 import java.util.concurrent.CompletableFuture;
 
 import net.minecraft.advancements.AdvancementRewards;
-import net.minecraft.advancements.critereon.PlayerTrigger;
+import net.minecraft.advancements.criterion.PlayerTrigger;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.PackOutput;

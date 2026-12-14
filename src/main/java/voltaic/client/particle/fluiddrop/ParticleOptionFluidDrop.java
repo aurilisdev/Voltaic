@@ -11,7 +11,7 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import voltaic.registers.VoltaicParticles;
 
-public class ParticleOptionFluidDrop extends ParticleType<ParticleOptionFluidDrop> implements ParticleOptions {
+public class ParticleOptionFluidDrop implements ParticleOptions {
 
     public static final MapCodec<ParticleOptionFluidDrop> CODEC = RecordCodecBuilder.mapCodec(instance -> instance
 	    .group(Codec.FLOAT.fieldOf("r").forGetter(instance0 -> instance0.r),
@@ -31,10 +31,6 @@ public class ParticleOptionFluidDrop extends ParticleType<ParticleOptionFluidDro
 
     public float scale;
 
-    public ParticleOptionFluidDrop() {
-	super(false);
-    }
-
     public ParticleOptionFluidDrop setParameters(float r, float g, float b, float scale) {
 	this.r = r;
 	this.g = g;
@@ -46,15 +42,5 @@ public class ParticleOptionFluidDrop extends ParticleType<ParticleOptionFluidDro
     @Override
     public ParticleType<?> getType() {
 	return VoltaicParticles.PARTICLE_FLUIDDROP.get();
-    }
-
-    @Override
-    public MapCodec<ParticleOptionFluidDrop> codec() {
-	return CODEC;
-    }
-
-    @Override
-    public StreamCodec<? super RegistryFriendlyByteBuf, ParticleOptionFluidDrop> streamCodec() {
-	return STREAM_CODEC;
     }
 }

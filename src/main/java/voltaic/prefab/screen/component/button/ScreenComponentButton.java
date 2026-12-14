@@ -9,6 +9,8 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.network.chat.Component;
@@ -118,10 +120,10 @@ public class ScreenComponentButton<T extends ScreenComponentButton<?>> extends S
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
-	if (isActiveAndVisible() && isValidClick(button) && isInClickRegion(mouseX, mouseY)) {
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+	if (isActiveAndVisible() && isValidClick(event.button()) && isInClickRegion(event.x(), event.y())) {
 
-	    onMouseClick(mouseX, mouseY);
+	    onMouseClick(event.x(), event.y());
 
 	    return true;
 	}
@@ -129,7 +131,7 @@ public class ScreenComponentButton<T extends ScreenComponentButton<?>> extends S
     }
 
     @Override
-    public boolean mouseReleased(double mouseX, double mouseY, int button) {
+    public boolean mouseReleased(MouseButtonEvent event) {
 	// 1.21.8: mirror mouseClicked's guards. Returning true for any left release
 	// made
 	// Screen dispatch swallow the event, so AbstractContainerScreen never processed
@@ -137,8 +139,8 @@ public class ScreenComponentButton<T extends ScreenComponentButton<?>> extends S
 	// release (skipping its skipNextRelease/quick-craft handling) and inventory
 	// slot
 	// clicks misbehaved in screens containing a Voltaic button.
-	if (isActiveAndVisible() && isValidClick(button) && isInClickRegion(mouseX, mouseY)) {
-	    onMouseRelease(mouseX, mouseY);
+	if (isActiveAndVisible() && isValidClick(event.button()) && isInClickRegion(event.x(), event.y())) {
+	    onMouseRelease(event.x(), event.y());
 	    return true;
 	}
 	return false;
@@ -152,7 +154,8 @@ public class ScreenComponentButton<T extends ScreenComponentButton<?>> extends S
     }
 
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+    public boolean keyPressed(KeyEvent event) {
+	int keyCode = event.key();
 	if (!isActiveAndVisible() || keyCode != 257 && keyCode != 32 && keyCode != 335)
 	    return false;
 	this.playDownSound(Minecraft.getInstance().getSoundManager());

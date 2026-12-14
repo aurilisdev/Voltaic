@@ -3,12 +3,14 @@ package voltaic.compatibility.jei.utils.ingredients;
 import java.util.ArrayList;
 import java.util.List;
 
-import mezz.jei.api.gui.builder.ITooltipBuilder;
 import mezz.jei.api.ingredients.IIngredientRenderer;
+import mezz.jei.api.ingredients.rendering.IIngredientRenderContext;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.TooltipFlag;
 import voltaic.api.electricity.formatting.ChatFormatter;
 import voltaic.api.electricity.formatting.DisplayUnits;
@@ -21,25 +23,44 @@ public class IngredientRendererGasStack implements IIngredientRenderer<GasStack>
 
     public static final IIngredientRenderer<GasStack> LIST_RENDERER = new IIngredientRenderer<>() {
 
+	// JEI 27.55 still requires this abstract override but routes every newer call
+	// path through render(..., int, int, IIngredientRenderContext); delegating there
+	// keeps one implementation, so the suppression only covers the compatibility shim.
 	@Override
+	@SuppressWarnings("removal")
 	public void render(GuiGraphics graphics, GasStack ingredient) {
+	    render(graphics, ingredient, 0, 0, IIngredientRenderContext.INGREDIENT);
+	}
+
+	@Override
+	public void render(GuiGraphics graphics, GasStack ingredient, int posX, int posY,
+		IIngredientRenderContext context) {
 	    // 1.21.8: RenderSystem.setShaderColor removed; the gas colour is passed
 	    // per-blit
 	    // as the final ARGB argument instead of through the global shader state.
-	    graphics.blitSprite(RenderPipelines.GUI_TEXTURED,
-		    VoltaicClientRegister.getSprite(VoltaicClientRegister.TEXTURE_GAS), 0, 0, 16, 16,
-		    ingredient.getGas().getColor().color());
+	    var pose = graphics.pose();
+	    pose.pushMatrix();
+	    try {
+	        pose.translate(posX, posY);
+	        graphics.blitSprite(RenderPipelines.GUI_TEXTURED,
+			    VoltaicClientRegister.getSprite(VoltaicClientRegister.TEXTURE_GAS), 0, 0, 16, 16,
+			    ingredient.getGas().getColor().color());
+	    } finally {
+	        pose.popMatrix();
+	    }
 	}
 
 	@Override
 	@Deprecated
+	@SuppressWarnings("removal") // JEI 27.55 compatibility shim; the current API is the overload below
 	public List<Component> getTooltip(GasStack ingredient, TooltipFlag tooltipFlag) {
 	    return List.of(ingredient.getGas().getDescription());
 	}
 
 	@Override
-	public void getTooltip(ITooltipBuilder tooltip, GasStack ingredient, TooltipFlag tooltipFlag) {
-	    tooltip.add(ingredient.getGas().getDescription());
+	public List<Component> getTooltip(GasStack ingredient, Item.TooltipContext tooltipContext,
+		Player player, TooltipFlag tooltipFlag) {
+	    return List.of(ingredient.getGas().getDescription());
 	}
 
     };
@@ -55,8 +76,29 @@ public class IngredientRendererGasStack implements IIngredientRenderer<GasStack>
 	this.bars = bars;
     }
 
+    // JEI 27.55 still requires this abstract override but routes every newer call
+    // path through render(..., int, int, IIngredientRenderContext); delegating there
+    // keeps one implementation, so the suppression only covers the compatibility shim.
     @Override
+    @SuppressWarnings("removal")
     public void render(GuiGraphics graphics, GasStack ingredient) {
+	render(graphics, ingredient, 0, 0, IIngredientRenderContext.INGREDIENT);
+    }
+
+    @Override
+    public void render(GuiGraphics graphics, GasStack ingredient, int posX, int posY,
+	    IIngredientRenderContext context) {
+	var pose = graphics.pose();
+	pose.pushMatrix();
+	try {
+	    pose.translate(posX, posY);
+	    drawGauge(graphics, ingredient);
+	} finally {
+	    pose.popMatrix();
+	}
+    }
+
+    private void drawGauge(GuiGraphics graphics, GasStack ingredient) {
 	if (ingredient.isEmpty())
 	    return;
 
@@ -87,13 +129,15 @@ public class IngredientRendererGasStack implements IIngredientRenderer<GasStack>
 
     @Override
     @Deprecated
+    @SuppressWarnings("removal") // JEI 27.55 compatibility shim; shared with the current overload below
     public List<Component> getTooltip(GasStack ingredient, TooltipFlag tooltipFlag) {
 	return createTooltip(ingredient);
     }
 
     @Override
-    public void getTooltip(ITooltipBuilder tooltip, GasStack ingredient, TooltipFlag tooltipFlag) {
-	tooltip.addAll(createTooltip(ingredient));
+    public List<Component> getTooltip(GasStack ingredient, Item.TooltipContext tooltipContext,
+	    Player player, TooltipFlag tooltipFlag) {
+	return createTooltip(ingredient);
     }
 
     private static List<Component> createTooltip(GasStack ingredient) {

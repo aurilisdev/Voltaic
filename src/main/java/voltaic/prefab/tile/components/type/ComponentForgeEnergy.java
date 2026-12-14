@@ -3,7 +3,9 @@ package voltaic.prefab.tile.components.type;
 import javax.annotation.Nullable;
 
 import net.minecraft.core.Direction;
-import net.neoforged.neoforge.energy.IEnergyStorage;
+import net.neoforged.neoforge.transfer.energy.EnergyHandler;
+import net.neoforged.neoforge.transfer.transaction.SnapshotJournal;
+import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 import voltaic.Voltaic;
 import voltaic.api.electricity.ICapabilityElectrodynamic;
 import voltaic.prefab.tile.GenericTile;
@@ -37,7 +39,7 @@ public class ComponentForgeEnergy implements IComponent {
     }
 
     @Nullable
-    public IEnergyStorage getCap(@Nullable Direction side, CapabilityInputType type) {
+    public EnergyHandler getCap(@Nullable Direction side, CapabilityInputType type) {
 	if (!Voltaic.isForgeEnergyEnabled() || side == null)
 	    return null;
 
@@ -46,7 +48,13 @@ public class ComponentForgeEnergy implements IComponent {
 
     }
 
-    private static final class ElectrodynamicWrapper implements IEnergyStorage {
+    /**
+     * Exposes Voltaic's electrodynamics storage through the NeoForge energy
+     * capability. Insert and extract apply immediately (matching the legacy
+     * adapter behaviour), journalled through {@link SnapshotJournal} so aborted
+     * transactions roll the stored joules back exactly via the internal setter.
+     */
+    private static final class ElectrodynamicWrapper extends SnapshotJournal<Double> implements EnergyHandler {
 
 	private final ICapabilityElectrodynamic electro;
 
@@ -55,35 +63,43 @@ public class ComponentForgeEnergy implements IComponent {
 	}
 
 	@Override
-	public int receiveEnergy(int toReceive, boolean simulate) {
-	    return (int) Math.ceil(electro
-		    .receivePower(TransferPack.joulesVoltage(toReceive, electro.getVoltage()), simulate).getJoules());
+	public long getAmountAsLong() {
+	    return (long) electro.getJoulesStored();
 	}
 
 	@Override
-	public int extractEnergy(int toExtract, boolean simulate) {
-	    return (int) electro.extractPower(TransferPack.joulesVoltage(toExtract, electro.getVoltage()), simulate)
+	public long getCapacityAsLong() {
+	    return (long) electro.getMaxJoulesStored();
+	}
+
+	@Override
+	public int insert(int amount, TransactionContext transaction) {
+	    // The legacy contract puts the canReceive responsibility on the caller; enforce it here
+	    // so that resource-capability consumers, which may not check it, behave like legacy callers.
+	    if (amount <= 0 || !electro.isEnergyReceiver())
+		return 0;
+	    updateSnapshots(transaction);
+	    return (int) Math.ceil(electro
+		    .receivePower(TransferPack.joulesVoltage(amount, electro.getVoltage()), false).getJoules());
+	}
+
+	@Override
+	public int extract(int amount, TransactionContext transaction) {
+	    if (amount <= 0 || !electro.isEnergyProducer())
+		return 0;
+	    updateSnapshots(transaction);
+	    return (int) electro.extractPower(TransferPack.joulesVoltage(amount, electro.getVoltage()), false)
 		    .getJoules();
 	}
 
 	@Override
-	public int getEnergyStored() {
-	    return (int) electro.getJoulesStored();
+	protected Double createSnapshot() {
+	    return electro.getJoulesStored();
 	}
 
 	@Override
-	public int getMaxEnergyStored() {
-	    return (int) electro.getMaxJoulesStored();
-	}
-
-	@Override
-	public boolean canExtract() {
-	    return electro.isEnergyProducer();
-	}
-
-	@Override
-	public boolean canReceive() {
-	    return electro.isEnergyReceiver();
+	protected void revertToSnapshot(Double snapshot) {
+	    electro.setJoulesStored(snapshot);
 	}
     }
 

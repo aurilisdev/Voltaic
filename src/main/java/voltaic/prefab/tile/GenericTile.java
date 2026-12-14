@@ -34,15 +34,17 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.BlockHitResult;
 import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.transfer.access.ItemAccess;
 import net.neoforged.neoforge.common.util.TriPredicate;
-import net.neoforged.neoforge.energy.IEnergyStorage;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
-import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.energy.EnergyHandler;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.network.PacketDistributor;
 import voltaic.Voltaic;
 import voltaic.api.IWrenchItem;
 import voltaic.api.electricity.ICapabilityElectrodynamic;
+import voltaic.api.fluid.PropertyFluidTank;
 import voltaic.api.gas.GasTank;
 import voltaic.api.gas.IGasHandler;
 import voltaic.api.multiblock.subnodebased.parent.IMultiblockParentTile;
@@ -234,7 +236,7 @@ public abstract class GenericTile extends BlockEntity implements Nameable, IProp
     }
 
     @Nullable
-    public IFluidHandler getFluidHandlerCapability(@Nullable Direction side) {
+    public ResourceHandler<FluidResource> getFluidHandlerCapability(@Nullable Direction side) {
 	return this.<IComponentFluidHandler>getComponent(IComponentType.FluidHandler)
 		.map(fluid -> fluid.getCapability(side, CapabilityInputType.NONE)).orElse(null);
     }
@@ -246,13 +248,13 @@ public abstract class GenericTile extends BlockEntity implements Nameable, IProp
     }
 
     @Nullable
-    public IItemHandler getItemHandlerCapability(@Nullable Direction side) {
+    public ResourceHandler<ItemResource> getItemHandlerCapability(@Nullable Direction side) {
 	return this.<ComponentInventory>getComponent(IComponentType.Inventory)
 		.map(inv -> inv.getCapability(side, CapabilityInputType.NONE)).orElse(null);
     }
 
     @Nullable
-    public IEnergyStorage getForgeEnergyCapability(@Nullable Direction side) {
+    public EnergyHandler getForgeEnergyCapability(@Nullable Direction side) {
 	return this.<ComponentForgeEnergy>getComponent(IComponentType.ForgeEnergy)
 		.map(energy -> energy.getCap(side, CapabilityInputType.NONE)).orElse(null);
     }
@@ -302,7 +304,7 @@ public abstract class GenericTile extends BlockEntity implements Nameable, IProp
 		.ifPresent(processor -> processor.onInventoryChange(inv, slot));
     }
 
-    public void onFluidTankChange(FluidTank tank) {
+    public void onFluidTankChange(PropertyFluidTank tank) {
     }
 
     public void onGasTankChange(GasTank tank) {
@@ -310,7 +312,7 @@ public abstract class GenericTile extends BlockEntity implements Nameable, IProp
 
     public InteractionResult useWithoutItem(Level level, Player player, BlockHitResult hit) {
 	if (hasComponent(IComponentType.ContainerProvider)) {
-	    if (!level.isClientSide) {
+	    if (!level.isClientSide()) {
 		player.openMenu(this.<ComponentContainerProvider>getComponent(IComponentType.ContainerProvider).get());
 		player.awardStat(Stats.INTERACT_WITH_FURNACE);
 	    }
@@ -447,7 +449,7 @@ public abstract class GenericTile extends BlockEntity implements Nameable, IProp
 	x < i.getOutputStartIndex() ||
 	//
 		x >= i.getInputBucketStartIndex() && x < i.getInputGasStartIndex()
-			&& y.getCapability(Capabilities.FluidHandler.ITEM) != null
+			&& !y.isEmpty() && ItemAccess.forStack(y).getCapability(Capabilities.Fluid.ITEM) != null
 		||
 		//
 		x >= i.getInputGasStartIndex() && x < i.getUpgradeSlotStartIndex()

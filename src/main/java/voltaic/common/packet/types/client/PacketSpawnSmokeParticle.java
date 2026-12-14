@@ -4,13 +4,13 @@ import io.netty.buffer.ByteBuf;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 import voltaic.common.packet.NetworkHandler;
 
 public class PacketSpawnSmokeParticle implements CustomPacketPayload {
 
-    public static final ResourceLocation PACKET_SPAWNSMOKEPARTICLE_PACKETID = NetworkHandler
+    public static final Identifier PACKET_SPAWNSMOKEPARTICLE_PACKETID = NetworkHandler
 	    .id("packetspawnsmokeparticle");
     public static final Type<PacketSpawnSmokeParticle> TYPE = new Type<>(PACKET_SPAWNSMOKEPARTICLE_PACKETID);
     public static final StreamCodec<ByteBuf, PacketSpawnSmokeParticle> CODEC = StreamCodec

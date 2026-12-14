@@ -9,7 +9,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.MenuProvider;
@@ -37,7 +37,7 @@ public class ItemGuidebook extends ItemVoltaic {
      * {@code DeferredRegister.Items#registerItem}, so the key is taken from the
      * registration location instead.
      */
-    public ItemGuidebook(Properties properties, Holder<CreativeModeTab> creativeTab, ResourceLocation id) {
+    public ItemGuidebook(Properties properties, Holder<CreativeModeTab> creativeTab, Identifier id) {
 	super(properties.setId(ResourceKey.create(Registries.ITEM, id)), creativeTab);
     }
 
@@ -56,7 +56,7 @@ public class ItemGuidebook extends ItemVoltaic {
 
     @Override
     public InteractionResult use(Level world, Player player, InteractionHand handIn) {
-	if (world.isClientSide) {
+	if (world.isClientSide()) {
 	    if (player.isShiftKeyDown()) {
 		// 1.21.4 removed Player#sendSystemMessage; the client-side replacement
 		// displays the clickable wiki link through the local chat instead.

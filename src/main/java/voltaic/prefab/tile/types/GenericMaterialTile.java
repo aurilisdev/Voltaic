@@ -13,9 +13,11 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
-import net.neoforged.neoforge.fluids.capability.IFluidHandlerItem;
-import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
+import net.neoforged.neoforge.transfer.access.ItemAccess;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
+import voltaic.api.fluid.PropertyFluidTank;
 import voltaic.api.gas.GasAction;
 import voltaic.api.gas.GasStack;
 import voltaic.api.gas.GasTank;
@@ -36,46 +38,93 @@ public class GenericMaterialTile extends GenericTile {
     @Override
     public InteractionResult useWithItem(Level level, ItemStack used, Player player, InteractionHand hand,
 	    BlockHitResult hit) {
-	IFluidHandlerItem handlerFluidItem = used.getCapability(Capabilities.FluidHandler.ITEM);
+	// forPlayerInteraction is required here, not forStack: draining a vanilla bucket swaps its
+	// underlying Item (WATER_BUCKET -> BUCKET), which a forStack/StackItemAccess cannot do (its insert
+	// rejects a different Item and it mutates only a copy). forPlayerInteraction returns a hand-bound
+	// access that writes the swap back to the player's hand, and in creative mode uses infinite-materials
+	// semantics so the container keeps its contents - matching the intended behaviour below.
+	ResourceHandler<FluidResource> fluidCapability = used.isEmpty() ? null
+		: ItemAccess.forPlayerInteraction(player, hand).getCapability(Capabilities.Fluid.ITEM);
 
-	if (handlerFluidItem != null && hasComponent(IComponentType.FluidHandler)) {
+	if (fluidCapability != null && hasComponent(IComponentType.FluidHandler)) {
 	    IComponentFluidHandler fluidHandler = this.<IComponentFluidHandler>getComponent(IComponentType.FluidHandler)
 		    .get();
 
-	    for (FluidTank tank : fluidHandler.getInputTanks()) {
+	    for (PropertyFluidTank tank : fluidHandler.getInputTanks()) {
 		int space = tank.getSpace();
-		FluidStack containedFluid = handlerFluidItem.drain(space, FluidAction.SIMULATE);
+		if (space <= 0)
+		    continue;
 
-		if (containedFluid.isEmpty()) {
+		// Simulated extraction: the transaction closes without a commit, so the used
+		// stack stays untouched on both sides.
+		FluidResource containerFluid = FluidResource.EMPTY;
+		int simulated = 0;
+		try (Transaction transaction = Transaction.openRoot()) {
+		    for (int i = 0; i < fluidCapability.size(); i++) {
+			FluidResource resource = fluidCapability.getResource(i);
+			if (!resource.isEmpty()) {
+			    containerFluid = resource;
+			    simulated = fluidCapability.extract(i, resource, space, transaction);
+			    break;
+			}
+		    }
+		}
+
+		if (simulated <= 0 || containerFluid.isEmpty()) {
 		    continue;
 		}
 
-		if (!level.isClientSide) {
-		    tank.fill(containedFluid, FluidAction.EXECUTE);
+		if (!level.isClientSide()) {
+		    try (Transaction transaction = Transaction.openRoot()) {
+			tank.insert(0, containerFluid, simulated, transaction);
+			transaction.commit();
+		    }
 
+		    // In creative the fluid still enters the tank but the item keeps its contents
 		    if (!player.isCreative()) {
-			handlerFluidItem.drain(space, FluidAction.EXECUTE);
+			try (Transaction transaction = Transaction.openRoot()) {
+			    fluidCapability.extract(containerFluid, simulated, transaction);
+			    transaction.commit();
+			}
 		    }
 
 		    level.playSound(null, player.blockPosition(), SoundEvents.BUCKET_EMPTY, SoundSource.PLAYERS, 1, 1);
-		    player.setItemInHand(hand, handlerFluidItem.getContainer());
+		    // The committed forPlayerInteraction access already swapped the container in hand
+		    // (e.g. water bucket -> empty bucket), so no manual setItemInHand is required here.
 		}
 
 		return InteractionResult.CONSUME;
 	    }
 
-	    for (FluidTank tank : fluidHandler.getOutputTanks()) {
+	    for (PropertyFluidTank tank : fluidHandler.getOutputTanks()) {
 		FluidStack tankFluid = tank.getFluid();
-		int taken = handlerFluidItem.fill(tankFluid, FluidAction.EXECUTE);
+		if (tankFluid.isEmpty()) {
+		    continue;
+		}
+		FluidResource resource = FluidResource.of(tankFluid);
+
+		// Simulated fill: the transaction closes without a commit, so both client and server agree on
+		// whether/how much the container accepts before any side effects are gated to the server below.
+		int taken;
+		try (Transaction transaction = Transaction.openRoot()) {
+		    taken = fluidCapability.insert(resource, tankFluid.getAmount(), transaction);
+		}
 
 		if (taken <= 0) {
 		    continue;
 		}
 
-		if (!level.isClientSide) {
-		    tank.drain(taken, FluidAction.EXECUTE);
+		if (!level.isClientSide()) {
+		    // Actually fill the container and drain exactly that much from the tank in one transaction,
+		    // so a refusal by the container rolls back the tank drain too. The forPlayerInteraction
+		    // access writes the container swap (empty bucket -> filled bucket) back to the hand, so no
+		    // manual setItemInHand is required.
+		    try (Transaction transaction = Transaction.openRoot()) {
+			fluidCapability.insert(resource, taken, transaction);
+			tank.extract(0, resource, taken, transaction);
+			transaction.commit();
+		    }
 		    level.playSound(null, player.blockPosition(), SoundEvents.BUCKET_FILL, SoundSource.PLAYERS, 1, 1);
-		    player.setItemInHand(hand, handlerFluidItem.getContainer());
 		}
 
 		return InteractionResult.CONSUME;
@@ -95,7 +144,7 @@ public class GenericMaterialTile extends GenericTile {
 		    continue;
 		}
 
-		if (!level.isClientSide) {
+		if (!level.isClientSide()) {
 		    tank.fill(containedGas, GasAction.EXECUTE);
 
 		    if (!player.isCreative()) {
@@ -119,7 +168,7 @@ public class GenericMaterialTile extends GenericTile {
 		    continue;
 		}
 
-		if (!level.isClientSide) {
+		if (!level.isClientSide()) {
 		    tank.drain(taken, GasAction.EXECUTE);
 
 		    level.playSound(null, player.blockPosition(), VoltaicSounds.SOUND_PRESSURERELEASE.get(),

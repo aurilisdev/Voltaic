@@ -4,17 +4,13 @@ import javax.annotation.Nullable;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.particle.ParticleRenderType;
-import net.minecraft.client.particle.TextureSheetParticle;
+import net.minecraft.client.particle.SingleQuadParticle;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 
-@OnlyIn(Dist.CLIENT)
-public class GrindedParticle extends TextureSheetParticle {
+public class GrindedParticle extends SingleQuadParticle {
 
     private final BlockState sourceState;
     private @Nullable BlockPos sourcePos;
@@ -23,9 +19,9 @@ public class GrindedParticle extends TextureSheetParticle {
 
     public GrindedParticle(ClientLevel world, double x, double y, double z, double motionX, double motionY,
 	    double motionZ, BlockState state) {
-	super(world, x, y, z, motionX, motionY, motionZ);
+	super(world, x, y, z, motionX, motionY, motionZ,
+		Minecraft.getInstance().getBlockRenderer().getBlockModelShaper().getParticleIcon(state));
 	sourceState = state;
-	setSprite(Minecraft.getInstance().getBlockRenderer().getBlockModelShaper().getParticleIcon(state));
 	gravity = 1.0F;
 	rCol = 0.6F;
 	gCol = 0.6F;
@@ -36,8 +32,9 @@ public class GrindedParticle extends TextureSheetParticle {
     }
 
     @Override
-    public ParticleRenderType getRenderType() {
-	return ParticleRenderType.TERRAIN_SHEET;
+    public Layer getLayer() {
+	// 1.21.8 ParticleRenderType.TERRAIN_SHEET
+	return Layer.TERRAIN;
     }
 
     public GrindedParticle setBlockPos(BlockPos pos) {

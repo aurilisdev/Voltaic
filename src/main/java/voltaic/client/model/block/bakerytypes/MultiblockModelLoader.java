@@ -4,13 +4,14 @@ import com.google.gson.JsonDeserializationContext;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 
+import net.minecraft.client.renderer.block.model.BlockModelPart;
 import net.minecraft.client.renderer.block.model.SimpleModelWrapper;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.ModelBaker;
 import net.minecraft.client.resources.model.ResolvedModel;
 import net.minecraft.client.resources.model.UnbakedModel;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.client.model.UnbakedModelLoader;
 import net.neoforged.neoforge.client.model.standalone.StandaloneModelKey;
 import net.neoforged.neoforge.client.model.standalone.UnbakedStandaloneModel;
@@ -44,7 +45,7 @@ import voltaic.client.model.block.ModelStateRotation;
  */
 public class MultiblockModelLoader {
 
-    public static final ResourceLocation ID = Voltaic.rl("voltaicmultiblockmodelloader");
+    public static final Identifier ID = Voltaic.rl("voltaicmultiblockmodelloader");
 
     private MultiblockModelLoader() {
     }
@@ -81,9 +82,9 @@ public class MultiblockModelLoader {
      * pick the variant matching its facing without doing any geometry work at
      * render time.
      */
-    public record MultiblockGeometry(SimpleModelWrapper[] byFacing, TextureAtlasSprite particle) {
+    public record MultiblockGeometry(BlockModelPart[] byFacing, TextureAtlasSprite particle) {
 
-	public SimpleModelWrapper get(Direction facing) {
+	public BlockModelPart get(Direction facing) {
 	    return byFacing[facing.ordinal()];
 	}
     }
@@ -94,14 +95,14 @@ public class MultiblockModelLoader {
      * models are added to model discovery as roots, and their
      * {@code resolveDependencies} is what pulls the referenced files in.
      */
-    public record Unbaked(ResourceLocation modelId) implements UnbakedStandaloneModel<MultiblockGeometry> {
+    public record Unbaked(Identifier modelId) implements UnbakedStandaloneModel<MultiblockGeometry> {
 
 	/**
 	 * The key for {@code modelId}. Keys are compared by identity, so registration
 	 * and lookup must go through the same instance - see
 	 * {@code VoltaicClientRegister#multiblockGeometry}.
 	 */
-	public static StandaloneModelKey<MultiblockGeometry> key(ResourceLocation modelId) {
+	public static StandaloneModelKey<MultiblockGeometry> key(Identifier modelId) {
 	    return new StandaloneModelKey<>(() -> modelId.toString());
 	}
 
@@ -109,7 +110,7 @@ public class MultiblockModelLoader {
 	public MultiblockGeometry bake(ModelBaker baker) {
 	    ResolvedModel base = baker.getModel(modelId);
 
-	    SimpleModelWrapper[] byFacing = new SimpleModelWrapper[6];
+	    BlockModelPart[] byFacing = new BlockModelPart[6];
 	    for (Direction dir : Direction.values()) {
 		byFacing[dir.ordinal()] = SimpleModelWrapper.bake(baker, base, ModelStateRotation.ROTATIONS.get(dir));
 	    }

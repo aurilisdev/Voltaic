@@ -1,29 +1,75 @@
 package voltaic.prefab.inventory.container.slot.itemhandler;
 
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.ItemHandlerCopySlot;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.world.inventory.StackCopySlot;
+import voltaic.api.item.CapabilityItemStackHandler;
 import voltaic.api.screen.ITexture;
 import voltaic.api.screen.component.ISlotTexture;
 import voltaic.prefab.screen.component.types.ScreenComponentSlot.IconType;
 import voltaic.prefab.screen.component.types.ScreenComponentSlot.SlotType;
 import voltaic.prefab.screen.component.utils.SlotTextureProvider;
 
-public class SlotItemHandlerGeneric extends ItemHandlerCopySlot implements SlotTextureProvider {
+public class SlotItemHandlerGeneric extends StackCopySlot implements SlotTextureProvider {
+
+    protected final CapabilityItemStackHandler itemHandler;
+    protected final int index;
 
     private final ISlotTexture slotType;
     private final ITexture iconType;
 
     private boolean active = true;
 
-    public SlotItemHandlerGeneric(ISlotTexture slotType, ITexture iconType, IItemHandler itemHandler, int index,
-	    int xPosition, int yPosition) {
-	super(itemHandler, index, xPosition, yPosition);
+    public SlotItemHandlerGeneric(ISlotTexture slotType, ITexture iconType, CapabilityItemStackHandler itemHandler,
+	    int index, int xPosition, int yPosition) {
+	super(xPosition, yPosition);
 	this.slotType = slotType;
 	this.iconType = iconType;
+	this.itemHandler = itemHandler;
+	this.index = index;
     }
 
-    public SlotItemHandlerGeneric(IItemHandler itemHandler, int index, int xPosition, int yPosition) {
+    public SlotItemHandlerGeneric(CapabilityItemStackHandler itemHandler, int index, int xPosition, int yPosition) {
 	this(SlotType.NORMAL, IconType.NONE, itemHandler, index, xPosition, yPosition);
+    }
+
+    @Override
+    public boolean mayPlace(ItemStack stack) {
+	return !stack.isEmpty() && itemHandler.isValid(index, ItemResource.of(stack));
+    }
+
+    @Override
+    protected ItemStack getStackCopy() {
+	return itemHandler.getStackInSlot(index);
+    }
+
+    @Override
+    protected void setStackCopy(ItemStack stack) {
+	itemHandler.setStackInSlot(index, stack);
+    }
+
+    @Override
+    public void onQuickCraft(ItemStack oldStackIn, ItemStack newStackIn) {
+    }
+
+    @Override
+    public int getMaxStackSize() {
+	// Legacy ComponentItemHandler slot limit was a flat 99.
+	return Item.ABSOLUTE_MAX_STACK_SIZE;
+    }
+
+    @Override
+    public boolean mayPickup(Player playerIn) {
+	// Legacy equivalent: a simulated single-item extraction succeeds.
+	return !itemHandler.getStackInSlot(index).isEmpty();
+    }
+
+    @Override
+    public boolean isSameInventory(Slot other) {
+	return other instanceof SlotItemHandlerGeneric otherSlot && otherSlot.itemHandler == itemHandler;
     }
 
     @Override

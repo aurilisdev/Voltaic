@@ -1,6 +1,6 @@
 package voltaic.compatibility.jei.utils.gui.types.gasgauge;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import voltaic.Voltaic;
 
 public enum JeiGasGaugeTextures implements IGasGaugeTexture {
@@ -14,18 +14,18 @@ public enum JeiGasGaugeTextures implements IGasGaugeTexture {
     private final int textureV;
     private final int imageWidth;
     private final int imageHeight;
-    private final ResourceLocation loc;
+    private final Identifier loc;
 
     private final int xOffset;
     private final int yOffset;
 
     private JeiGasGaugeTextures(int textureWidth, int textureHeight, int textureU, int textureV, int imageWidth,
-	    int imageHeight, ResourceLocation loc) {
+	    int imageHeight, Identifier loc) {
 	this(textureWidth, textureHeight, textureU, textureV, imageWidth, imageHeight, loc, 0, 0);
     }
 
     private JeiGasGaugeTextures(int textureWidth, int textureHeight, int textureU, int textureV, int imageWidth,
-	    int imageHeight, ResourceLocation loc, int xOffset, int yOffset) {
+	    int imageHeight, Identifier loc, int xOffset, int yOffset) {
 	this.textureWidth = textureWidth;
 	this.textureHeight = textureHeight;
 	this.textureU = textureU;
@@ -39,7 +39,7 @@ public enum JeiGasGaugeTextures implements IGasGaugeTexture {
     }
 
     @Override
-    public ResourceLocation getLocation() {
+    public Identifier getLocation() {
 	return loc;
     }
 

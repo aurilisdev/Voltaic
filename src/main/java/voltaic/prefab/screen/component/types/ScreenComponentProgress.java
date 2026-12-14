@@ -4,17 +4,14 @@ import java.util.function.DoubleSupplier;
 
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.resources.ResourceLocation;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
+import net.minecraft.resources.Identifier;
 import voltaic.Voltaic;
 import voltaic.api.screen.ITexture;
 import voltaic.prefab.screen.component.ScreenComponentGeneric;
 
-@OnlyIn(Dist.CLIENT)
 public class ScreenComponentProgress extends ScreenComponentGeneric {
 
-    public static final ResourceLocation TEXTURE = Voltaic.rl("textures/screen/component/progress.png");
+    public static final Identifier TEXTURE = Voltaic.rl("textures/screen/component/progress.png");
 
     private final DoubleSupplier progressInfoHandler;
     private final ProgressBars bar;
@@ -100,7 +97,7 @@ public class ScreenComponentProgress extends ScreenComponentGeneric {
 	private final int textureV;
 	private final int imageWidth;
 	private final int imageHeight;
-	private final ResourceLocation loc;
+	private final Identifier loc;
 
 	ProgressTextures(int textureWidth, int textureHeight, int textureU, int textureV, int imageWidth,
 		int imageHeight, String name) {
@@ -114,7 +111,7 @@ public class ScreenComponentProgress extends ScreenComponentGeneric {
 	}
 
 	@Override
-	public ResourceLocation getLocation() {
+	public Identifier getLocation() {
 	    return loc;
 	}
 

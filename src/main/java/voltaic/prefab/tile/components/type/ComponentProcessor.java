@@ -15,8 +15,7 @@ import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.common.util.TriPredicate;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
-import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
+import voltaic.api.fluid.PropertyFluidTank;
 import voltaic.api.gas.GasAction;
 import voltaic.api.gas.GasStack;
 import voltaic.api.gas.GasTank;
@@ -428,8 +427,8 @@ public class ComponentProcessor implements IComponent {
 
     private boolean hasRoomForFluidOutput(FluidStack result) {
 	ComponentFluidHandlerMulti handler = holder.requireComponent(IComponentType.FluidHandler);
-	FluidTank[] tanks = handler.getOutputTanks();
-	return tanks.length > 0 && tanks[0].fill(result, FluidAction.SIMULATE) >= result.getAmount();
+	PropertyFluidTank[] tanks = handler.getOutputTanks();
+	return tanks.length > 0 && tanks[0].fill(result, false) >= result.getAmount();
     }
 
     private boolean hasRoomForGasOutput(GasStack result) {
@@ -481,12 +480,12 @@ public class ComponentProcessor implements IComponent {
 	return true;
     }
 
-    public static boolean hasRoomForFluidBiproducts(FluidTank[] tanks, FluidStack[] biproducts, int offset) {
+    public static boolean hasRoomForFluidBiproducts(PropertyFluidTank[] tanks, FluidStack[] biproducts, int offset) {
 	if (tanks.length < offset + biproducts.length)
 	    return false;
 	for (int i = 0; i < biproducts.length; i++) {
 	    FluidStack biproduct = biproducts[i];
-	    if (tanks[i + offset].fill(biproduct, FluidAction.SIMULATE) < biproduct.getAmount())
+	    if (tanks[i + offset].fill(biproduct, false) < biproduct.getAmount())
 		return false;
 	}
 	return true;
@@ -726,9 +725,9 @@ public class ComponentProcessor implements IComponent {
 	}
     }
 
-    private static void outputFluidBiproducts(FluidTank[] tanks, List<ProbableFluid> biproducts, int offset) {
+    private static void outputFluidBiproducts(PropertyFluidTank[] tanks, List<ProbableFluid> biproducts, int offset) {
 	for (int i = 0; i < biproducts.size(); i++)
-	    tanks[i + offset].fill(biproducts.get(i).roll(), FluidAction.EXECUTE);
+	    tanks[i + offset].fill(biproducts.get(i).roll(), true);
     }
 
     private static void outputGasBiproducts(GasTank[] tanks, List<ProbableGas> biproducts, int offset) {
@@ -748,7 +747,7 @@ public class ComponentProcessor implements IComponent {
     }
 
     private static void outputFluid(ComponentFluidHandlerMulti handler, FluidStack result) {
-	handler.getOutputTanks()[0].fill(result, FluidAction.EXECUTE);
+	handler.getOutputTanks()[0].fill(result, true);
     }
 
     private static void outputGas(ComponentGasHandlerMulti handler, GasStack result) {
@@ -775,9 +774,9 @@ public class ComponentProcessor implements IComponent {
 
     private static void consumeFluids(ComponentFluidHandlerMulti handler, List<Integer> arrangement,
 	    List<FluidIngredient> ingredients) {
-	FluidTank[] tanks = handler.getInputTanks();
+	PropertyFluidTank[] tanks = handler.getInputTanks();
 	for (int i = 0; i < ingredients.size(); i++)
-	    tanks[arrangement.get(i)].drain(ingredients.get(i).getAmount(), FluidAction.EXECUTE);
+	    tanks[arrangement.get(i)].drain(ingredients.get(i).getAmount(), true);
     }
 
     private static void consumeGases(ComponentGasHandlerMulti handler, List<Integer> arrangement,

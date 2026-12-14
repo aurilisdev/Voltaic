@@ -10,7 +10,7 @@ import javax.annotation.Nullable;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemDisplayContext;
 
 /**
@@ -44,7 +44,7 @@ public class ModelFile {
     private static final float[] NO_TRANSLATION = { 0.0F, 0.0F, 0.0F };
     private static final float[] NO_SCALE = { 1.0F, 1.0F, 1.0F };
 
-    private final ResourceLocation location;
+    private final Identifier location;
 
     /**
      * False for a plain reference to a model owned by somebody else. Mutating such
@@ -54,7 +54,7 @@ public class ModelFile {
     private boolean owned;
 
     @Nullable
-    private ResourceLocation parent;
+    private Identifier parent;
     private final Map<String, String> textures = new LinkedHashMap<>();
     @Nullable
     private String renderType;
@@ -62,9 +62,9 @@ public class ModelFile {
     private boolean loaderOptional;
     private final Map<ItemDisplayContext, Transform> transforms = new LinkedHashMap<>();
     private final List<ModelOverride> overrides = new ArrayList<>();
-    private final Map<String, ResourceLocation> subModels = new LinkedHashMap<>();
+    private final Map<String, Identifier> subModels = new LinkedHashMap<>();
     @Nullable
-    private ResourceLocation loader;
+    private Identifier loader;
     private final Map<String, Boolean> visibility = new LinkedHashMap<>();
     private final Map<String, Object> properties = new LinkedHashMap<>();
 
@@ -76,7 +76,7 @@ public class ModelFile {
      */
     private boolean clientItemModel;
 
-    private ModelFile(ResourceLocation location, boolean owned) {
+    private ModelFile(Identifier location, boolean owned) {
 	this.location = location;
 	this.owned = owned;
     }
@@ -84,16 +84,16 @@ public class ModelFile {
     /**
      * @param owned whether a {@link ModelWriter} should write this model to disk
      */
-    static ModelFile of(ResourceLocation location, boolean owned) {
+    static ModelFile of(Identifier location, boolean owned) {
 	return new ModelFile(location, owned);
     }
 
-    public ResourceLocation getLocation() {
+    public Identifier getLocation() {
 	return location;
     }
 
     @Nullable
-    ResourceLocation getParent() {
+    Identifier getParent() {
 	return parent;
     }
 
@@ -142,7 +142,7 @@ public class ModelFile {
 	return this;
     }
 
-    public ModelFile parent(ResourceLocation parent) {
+    public ModelFile parent(Identifier parent) {
 	require();
 	this.parent = parent;
 	return this;
@@ -158,12 +158,12 @@ public class ModelFile {
 	    textures.put(key, texture);
 	    return this;
 	}
-	ResourceLocation asLoc = texture.contains(":") ? ResourceLocation.parse(texture)
-		: ResourceLocation.fromNamespaceAndPath(location.getNamespace(), texture);
+	Identifier asLoc = texture.contains(":") ? Identifier.parse(texture)
+		: Identifier.fromNamespaceAndPath(location.getNamespace(), texture);
 	return texture(key, asLoc);
     }
 
-    public ModelFile texture(String key, ResourceLocation texture) {
+    public ModelFile texture(String key, Identifier texture) {
 	require();
 	textures.put(key, texture.toString());
 	return this;
@@ -174,10 +174,10 @@ public class ModelFile {
      * matching {@code ModelBuilder.renderType(String)} in 1.21.1.
      */
     public ModelFile renderType(String renderType) {
-	return renderType(ResourceLocation.parse(renderType));
+	return renderType(Identifier.parse(renderType));
     }
 
-    public ModelFile renderType(ResourceLocation renderType) {
+    public ModelFile renderType(Identifier renderType) {
 	require();
 	this.renderType = renderType.toString();
 	return this;
@@ -209,7 +209,7 @@ public class ModelFile {
      * Use a custom {@code UnbakedModelLoader} for this model. Writes
      * {@code "loader": "<id>"}, or {@code {"id":..,"optional":true}} when optional.
      */
-    public ModelFile loader(ResourceLocation loaderId, boolean optional) {
+    public ModelFile loader(Identifier loaderId, boolean optional) {
 	require();
 	this.loader = loaderId;
 	this.loaderOptional = optional;
@@ -247,7 +247,7 @@ public class ModelFile {
      * Add an item override, e.g. {@code {"predicate": {"minecraft:on": 1.0},
      * "model": "..."}} as produced by 1.21.1's {@code override()} builder.
      */
-    public ModelFile override(ResourceLocation condition, float value, ModelFile model) {
+    public ModelFile override(Identifier condition, float value, ModelFile model) {
 	require();
 	overrides.add(new ModelOverride(condition, value, model.getLocation()));
 	return this;
@@ -293,7 +293,7 @@ public class ModelFile {
 	    root.add("overrides", overrideArray);
 	}
 
-	for (Map.Entry<String, ResourceLocation> entry : subModels.entrySet()) {
+	for (Map.Entry<String, Identifier> entry : subModels.entrySet()) {
 	    JsonObject sub = new JsonObject();
 	    sub.addProperty("parent", entry.getValue().toString());
 	    root.add(entry.getKey(), sub);
@@ -306,7 +306,7 @@ public class ModelFile {
 		root.addProperty(entry.getKey(), (String) entry.getValue());
 	}
 
-	ResourceLocation lloader = loader;
+	Identifier lloader = loader;
 	if (lloader != null) {
 	    if (loaderOptional) {
 		JsonObject loaderJson = new JsonObject();
@@ -412,7 +412,7 @@ public class ModelFile {
 	}
     }
 
-    private record ModelOverride(ResourceLocation condition, float value, ResourceLocation model) {
+    private record ModelOverride(Identifier condition, float value, Identifier model) {
 
 	JsonObject toJson() {
 	    JsonObject predicate = new JsonObject();

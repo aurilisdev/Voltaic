@@ -14,8 +14,9 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.neoforge.transfer.item.ItemResource;
 import voltaic.api.electricity.ICapabilityElectrodynamic;
 import voltaic.api.gas.IGasHandler;
 import voltaic.api.multiblock.subnodebased.parent.IMultiblockParentTile;
@@ -61,7 +62,7 @@ public class TileMultiSubnode extends GenericTile {
 
     @Override
     @Nullable
-    public IFluidHandler getFluidHandlerCapability(@Nullable Direction side) {
+    public ResourceHandler<FluidResource> getFluidHandlerCapability(@Nullable Direction side) {
 	IMultiblockParentTile parent = getParent();
 	if (parent == null)
 	    return null;
@@ -81,7 +82,7 @@ public class TileMultiSubnode extends GenericTile {
 
     @Override
     @Nullable
-    public IItemHandler getItemHandlerCapability(@Nullable Direction side) {
+    public ResourceHandler<ItemResource> getItemHandlerCapability(@Nullable Direction side) {
 	IMultiblockParentTile parent = getParent();
 	if (parent == null)
 	    return null;

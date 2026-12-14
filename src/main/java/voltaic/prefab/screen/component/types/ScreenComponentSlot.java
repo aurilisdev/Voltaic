@@ -6,15 +6,13 @@ import java.util.List;
 import javax.annotation.Nullable;
 
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.inventory.Slot;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import voltaic.Voltaic;
 import voltaic.api.screen.ITexture;
 import voltaic.api.screen.component.ISlotTexture;
@@ -24,7 +22,6 @@ import voltaic.prefab.inventory.container.slot.utils.IUpgradeSlot;
 import voltaic.prefab.screen.component.ScreenComponentGeneric;
 import voltaic.prefab.utilities.VoltaicTextUtils;
 
-@OnlyIn(Dist.CLIENT)
 public class ScreenComponentSlot extends ScreenComponentGeneric {
 
     private final ISlotTexture slotType;
@@ -87,7 +84,7 @@ public class ScreenComponentSlot extends ScreenComponentGeneric {
 	super.renderForeground(graphics, xAxis, yAxis, guiWidth, guiHeight);
 	if (isHoveredOrFocused()) {
 
-	    if (Screen.hasControlDown() && slot instanceof IUpgradeSlot upgrade) {
+	    if (Minecraft.getInstance().hasControlDown() && slot instanceof IUpgradeSlot upgrade) {
 
 		List<FormattedCharSequence> tooltips = new ArrayList<>();
 		tooltips.add(VoltaicTextUtils.tooltip("validupgrades").getVisualOrderText());
@@ -117,7 +114,7 @@ public class ScreenComponentSlot extends ScreenComponentGeneric {
 	private final int textureV;
 	private final int imageWidth;
 	private final int imageHeight;
-	private final ResourceLocation loc;
+	private final Identifier loc;
 
 	private final int xOffset;
 	private final int yOffset;
@@ -142,7 +139,7 @@ public class ScreenComponentSlot extends ScreenComponentGeneric {
 	}
 
 	@Override
-	public ResourceLocation getLocation() {
+	public Identifier getLocation() {
 	    return loc;
 	}
 
@@ -215,7 +212,7 @@ public class ScreenComponentSlot extends ScreenComponentGeneric {
 	private final int textureV;
 	private final int imageWidth;
 	private final int imageHeight;
-	private final ResourceLocation loc;
+	private final Identifier loc;
 
 	IconType(int textureWidth, int textureHeight, int textureU, int textureV, int imageWidth, int imageHeight,
 		String name) {
@@ -229,7 +226,7 @@ public class ScreenComponentSlot extends ScreenComponentGeneric {
 	}
 
 	@Override
-	public ResourceLocation getLocation() {
+	public Identifier getLocation() {
 	    return loc;
 	}
 

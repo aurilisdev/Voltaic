@@ -8,7 +8,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.data.recipes.RecipeBuilder;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -46,7 +46,7 @@ public abstract class CustomCookingRecipe<T extends CustomCookingRecipe<T, A>, A
 	return ingredient;
     }
 
-    private CustomCookingRecipe(ResourceLocation id, String group, Item result, float experience, int cookingTime,
+    private CustomCookingRecipe(Identifier id, String group, Item result, float experience, int cookingTime,
 	    HolderLookup.Provider registries) {
 	this.id = ResourceKey.create(Registries.RECIPE, id);
 	this.group = group;
@@ -117,24 +117,24 @@ public abstract class CustomCookingRecipe<T extends CustomCookingRecipe<T, A>, A
 
     public abstract A makeRecipe();
 
-    public static SmeltingBuilder smeltingRecipe(ResourceLocation id, String group, Item result, float experience,
+    public static SmeltingBuilder smeltingRecipe(Identifier id, String group, Item result, float experience,
 	    int smeltTime, HolderLookup.Provider registries) {
 	return new SmeltingBuilder(id, group, result, experience, smeltTime, registries);
     }
 
-    public static SmokingBuilder smokingRecipe(ResourceLocation id, String group, Item result, float experience,
+    public static SmokingBuilder smokingRecipe(Identifier id, String group, Item result, float experience,
 	    int smeltTime, HolderLookup.Provider registries) {
 	return new SmokingBuilder(id, group, result, experience, smeltTime, registries);
     }
 
-    public static BlastingBuilder blastingRecipe(ResourceLocation id, String group, Item result, float experience,
+    public static BlastingBuilder blastingRecipe(Identifier id, String group, Item result, float experience,
 	    int smeltTime, HolderLookup.Provider registries) {
 	return new BlastingBuilder(id, group, result, experience, smeltTime, registries);
     }
 
     public static class SmeltingBuilder extends CustomCookingRecipe<SmeltingBuilder, SmeltingRecipe> {
 
-	private SmeltingBuilder(ResourceLocation id, String group, Item result, float experience, int smeltTime,
+	private SmeltingBuilder(Identifier id, String group, Item result, float experience, int smeltTime,
 		HolderLookup.Provider registries) {
 	    super(id, group, result, experience, smeltTime, registries);
 	}
@@ -149,7 +149,7 @@ public abstract class CustomCookingRecipe<T extends CustomCookingRecipe<T, A>, A
 
     public static class SmokingBuilder extends CustomCookingRecipe<SmokingBuilder, SmokingRecipe> {
 
-	private SmokingBuilder(ResourceLocation id, String group, Item result, float experience, int smeltTime,
+	private SmokingBuilder(Identifier id, String group, Item result, float experience, int smeltTime,
 		HolderLookup.Provider registries) {
 	    super(id, group, result, experience, smeltTime, registries);
 	}
@@ -164,7 +164,7 @@ public abstract class CustomCookingRecipe<T extends CustomCookingRecipe<T, A>, A
 
     public static class BlastingBuilder extends CustomCookingRecipe<BlastingBuilder, BlastingRecipe> {
 
-	private BlastingBuilder(ResourceLocation id, String group, Item result, float experience, int smeltTime,
+	private BlastingBuilder(Identifier id, String group, Item result, float experience, int smeltTime,
 		HolderLookup.Provider registries) {
 	    super(id, group, result, experience, smeltTime, registries);
 	}

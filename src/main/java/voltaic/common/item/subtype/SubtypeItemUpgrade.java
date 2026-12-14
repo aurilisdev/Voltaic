@@ -14,7 +14,9 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
 import voltaic.api.ISubtype;
 import voltaic.prefab.tile.GenericTile;
 import voltaic.prefab.tile.components.IComponentType;
@@ -161,13 +163,13 @@ public enum SubtypeItemUpgrade implements ISubtype {
 	Level level = entity.getLevel();
 	if (level == null)
 	    return;
-	IItemHandler item = level.getCapability(Capabilities.ItemHandler.BLOCK, entity.getBlockPos(),
-		entity.getBlockState(), entity, dir.getOpposite());
+	ResourceHandler<ItemResource> itemCapability = level.getCapability(Capabilities.Item.BLOCK,
+		entity.getBlockPos(), entity.getBlockState(), entity, dir.getOpposite());
 
-	if (item == null)
+	if (itemCapability == null)
 	    return;
 
-	removeItemFromHandler(item, inv, slot);
+	removeItemFromHandler(itemCapability, inv, slot);
 
     }
 
@@ -180,37 +182,48 @@ public enum SubtypeItemUpgrade implements ISubtype {
 	if (level == null)
 	    return;
 
-	IItemHandler item = level.getCapability(Capabilities.ItemHandler.BLOCK, entity.getBlockPos(),
-		entity.getBlockState(), entity, dir.getOpposite());
-	if (item == null)
+	ResourceHandler<ItemResource> itemCapability = level.getCapability(Capabilities.Item.BLOCK,
+		entity.getBlockPos(), entity.getBlockState(), entity, dir.getOpposite());
+	if (itemCapability == null)
 	    return;
 
 	for (int slot : inv.getInputSlotsForProcessor(procNumber)) {
-	    removeItemFromHandler(item, inv, slot);
+	    removeItemFromHandler(itemCapability, inv, slot);
 	}
     }
 
-    public static void removeItemFromHandler(IItemHandler handler, ComponentInventory inv, int slot) {
-	for (int i = 0; i < handler.getSlots(); i++) {
-	    ItemStack stack = handler.getStackInSlot(i);
-	    if (!stack.isEmpty()) {
-		ItemStack slotItem = inv.getItem(slot);
-		boolean canPlace = inv.canPlaceItem(slot, stack);
-		if (!canPlace) {
-		    continue;
+    public static void removeItemFromHandler(ResourceHandler<ItemResource> handler, ComponentInventory inv, int slot) {
+	for (int i = 0; i < handler.size(); i++) {
+	    if (handler.getAmountAsLong(i) <= 0)
+		continue;
+	    ItemResource resource = handler.getResource(i);
+	    ItemStack stack = resource.toStack((int) handler.getAmountAsLong(i));
+	    ItemStack slotItem = inv.getItem(slot);
+	    boolean canPlace = inv.canPlaceItem(slot, stack);
+	    if (!canPlace) {
+		continue;
+	    }
+	    if (slotItem.isEmpty()) {
+		int taken = stack.getCount() < inv.getMaxStackSize() ? stack.getCount() : inv.getMaxStackSize();
+		ItemStack removed;
+		try (Transaction transaction = Transaction.openRoot()) {
+		    int extracted = handler.extract(i, resource, taken, transaction);
+		    removed = extracted > 0 ? resource.toStack(extracted) : ItemStack.EMPTY;
+		    transaction.commit();
 		}
-		if (slotItem.isEmpty()) {
-		    int taken = stack.getCount() < inv.getMaxStackSize() ? stack.getCount() : inv.getMaxStackSize();
-		    ItemStack removed = handler.extractItem(i, taken, false);
-		    inv.setItem(slot, removed.copy());
-		    inv.setChanged(slot);
-		} else if (ItemUtils.testItems(stack.getItem(), slotItem.getItem())) {
-		    int cap = slotItem.getMaxStackSize() < inv.getMaxStackSize() ? slotItem.getMaxStackSize()
-			    : inv.getMaxStackSize();
-		    int canTake = cap - slotItem.getCount();
-		    inv.getItem(slot).grow(handler.extractItem(i, canTake, false).getCount());
-		    inv.setChanged(slot);
+		inv.setItem(slot, removed.copy());
+		inv.setChanged(slot);
+	    } else if (ItemUtils.testItems(stack.getItem(), slotItem.getItem())) {
+		int cap = slotItem.getMaxStackSize() < inv.getMaxStackSize() ? slotItem.getMaxStackSize()
+			: inv.getMaxStackSize();
+		int canTake = cap - slotItem.getCount();
+		int extracted;
+		try (Transaction transaction = Transaction.openRoot()) {
+		    extracted = handler.extract(i, resource, canTake, transaction);
+		    transaction.commit();
 		}
+		inv.getItem(slot).grow(extracted);
+		inv.setChanged(slot);
 	    }
 	}
     }
@@ -222,12 +235,12 @@ public enum SubtypeItemUpgrade implements ISubtype {
 	Level level = entity.getLevel();
 	if (level == null)
 	    return;
-	IItemHandler item = level.getCapability(Capabilities.ItemHandler.BLOCK, entity.getBlockPos(),
-		entity.getBlockState(), entity, dir.getOpposite());
+	ResourceHandler<ItemResource> itemCapability = level.getCapability(Capabilities.Item.BLOCK,
+		entity.getBlockPos(), entity.getBlockState(), entity, dir.getOpposite());
 
-	if (item == null)
+	if (itemCapability == null)
 	    return;
-	addItemToHandler(item, inv, index);
+	addItemToHandler(itemCapability, inv, index);
     }
 
     private static void outputDefaultMode(@Nullable BlockEntity entity, ComponentInventory inv, Direction dir,
@@ -237,25 +250,36 @@ public enum SubtypeItemUpgrade implements ISubtype {
 	Level level = entity.getLevel();
 	if (level == null)
 	    return;
-	IItemHandler item = level.getCapability(Capabilities.ItemHandler.BLOCK, entity.getBlockPos(),
-		entity.getBlockState(), entity, dir.getOpposite());
+	ResourceHandler<ItemResource> itemCapability = level.getCapability(Capabilities.Item.BLOCK,
+		entity.getBlockPos(), entity.getBlockState(), entity, dir.getOpposite());
 
-	if (item == null)
+	if (itemCapability == null)
 	    return;
 	for (int i = 0; i < inv.outputs(); i++) {
-	    addItemToHandler(item, inv, i + inv.getOutputStartIndex());
+	    addItemToHandler(itemCapability, inv, i + inv.getOutputStartIndex());
 	}
 	for (int i = 0; i < inv.biproducts(); i++) {
-	    addItemToHandler(item, inv, i + inv.getItemBiproductStartIndex());
+	    addItemToHandler(itemCapability, inv, i + inv.getItemBiproductStartIndex());
 	}
     }
 
-    private static void addItemToHandler(IItemHandler handler, ComponentInventory inv, int index) {
-	for (int i = 0; i < handler.getSlots(); i++) {
-	    ItemStack used = handler.insertItem(i, inv.getItem(index), false);
-	    inv.setItem(index, used);
+    private static void addItemToHandler(ResourceHandler<ItemResource> handler, ComponentInventory inv, int index) {
+	ItemStack stack = inv.getItem(index);
+	if (stack.isEmpty())
+	    return;
+	for (int i = 0; i < handler.size(); i++) {
+	    ItemResource resource = ItemResource.of(stack);
+	    if (!handler.isValid(i, resource))
+		continue;
+	    int inserted;
+	    try (Transaction transaction = Transaction.openRoot()) {
+		inserted = handler.insert(i, resource, stack.getCount(), transaction);
+		transaction.commit();
+	    }
+	    stack.shrink(inserted);
+	    inv.setItem(index, stack);
 	    inv.setChanged(index);
-	    if (used.isEmpty()) {
+	    if (stack.isEmpty()) {
 		break;
 	    }
 	}

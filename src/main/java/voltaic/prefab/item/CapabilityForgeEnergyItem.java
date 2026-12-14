@@ -1,11 +1,13 @@
 package voltaic.prefab.item;
 
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.energy.IEnergyStorage;
+import net.neoforged.neoforge.transfer.energy.EnergyHandler;
+import net.neoforged.neoforge.transfer.transaction.SnapshotJournal;
+import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 import voltaic.api.item.IItemElectric;
 import voltaic.prefab.utilities.object.TransferPack;
 
-public class CapabilityForgeEnergyItem implements IEnergyStorage {
+public class CapabilityForgeEnergyItem extends SnapshotJournal<Double> implements EnergyHandler {
 
     private final ItemStack stack;
     private final IItemElectric electric;
@@ -21,38 +23,42 @@ public class CapabilityForgeEnergyItem implements IEnergyStorage {
     }
 
     @Override
-    public int receiveEnergy(int toReceive, boolean simulate) {
-	if (!canRecieve)
-	    return 0;
-	return (int) electric.receivePower(stack,
-		TransferPack.joulesVoltage(toReceive, electric.getElectricProperties().receive.getVoltage()), simulate)
-		.getJoules();
-    }
-
-    @Override
-    public int extractEnergy(int toExtract, boolean simulate) {
-	if (!canExtract)
-	    return 0;
-	return (int) electric.extractPower(stack, toExtract, simulate).getJoules();
-    }
-
-    @Override
-    public int getEnergyStored() {
+    public long getAmountAsLong() {
 	return (int) electric.getJoulesStored(stack);
     }
 
     @Override
-    public int getMaxEnergyStored() {
+    public long getCapacityAsLong() {
 	return (int) electric.getMaximumCapacity(stack);
     }
 
     @Override
-    public boolean canExtract() {
-	return canExtract;
+    public int insert(int amount, TransactionContext transaction) {
+	if (!canRecieve || amount <= 0)
+	    return 0;
+
+	updateSnapshots(transaction);
+	return (int) electric.receivePower(stack,
+		TransferPack.joulesVoltage(amount, electric.getElectricProperties().receive.getVoltage()), false)
+		.getJoules();
     }
 
     @Override
-    public boolean canReceive() {
-	return canRecieve;
+    public int extract(int amount, TransactionContext transaction) {
+	if (!canExtract || amount <= 0)
+	    return 0;
+
+	updateSnapshots(transaction);
+	return (int) electric.extractPower(stack, amount, false).getJoules();
+    }
+
+    @Override
+    protected Double createSnapshot() {
+	return electric.getJoulesStored(stack);
+    }
+
+    @Override
+    protected void revertToSnapshot(Double snapshot) {
+	IItemElectric.setEnergyStored(stack, snapshot);
     }
 }

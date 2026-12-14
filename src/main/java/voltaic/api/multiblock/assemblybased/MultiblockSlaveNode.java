@@ -10,7 +10,7 @@ import net.minecraft.core.Vec3i;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.block.Block;
@@ -40,9 +40,9 @@ import voltaic.Voltaic;
  *
  */
 public record MultiblockSlaveNode(BlockState placeState, BlockState replaceState, TagKey<Block> taggedBlocks,
-	Vec3i offset, VoxelShape renderShape, ResourceLocation model) {
+	Vec3i offset, VoxelShape renderShape, Identifier model) {
     public static final TagKey<Block> NOTAG = BlockTags.create(Voltaic.rl("notag"));
-    public static final ResourceLocation NOMODEL = Voltaic.rl("nomodel");
+    public static final Identifier NOMODEL = Voltaic.rl("nomodel");
 
     public static final Codec<AABB> AABB_CODEC = RecordCodecBuilder.create(instance -> instance.group(
 	    //
@@ -96,7 +96,7 @@ public record MultiblockSlaveNode(BlockState placeState, BlockState replaceState
 	    //
 	    VOXELSHAPE_CODEC.fieldOf(VOXEL_SHAPE_FIELD).forGetter(MultiblockSlaveNode::renderShape),
 	    //
-	    ResourceLocation.CODEC.optionalFieldOf(MODEL_FIELD, NOMODEL).forGetter(MultiblockSlaveNode::model)
+	    Identifier.CODEC.optionalFieldOf(MODEL_FIELD, NOMODEL).forGetter(MultiblockSlaveNode::model)
 
     //
     ).apply(instance, MultiblockSlaveNode::new));
@@ -110,7 +110,7 @@ public record MultiblockSlaveNode(BlockState placeState, BlockState replaceState
 	return !taggedBlocks().toString().equals(NOTAG.toString());
     }
 
-    public static boolean hasModel(ResourceLocation model) {
+    public static boolean hasModel(Identifier model) {
 	return !model.toString().equals(NOMODEL.toString());
     }
 

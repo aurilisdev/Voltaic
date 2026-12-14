@@ -9,7 +9,7 @@ import javax.annotation.Nullable;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.capabilities.ItemCapability;
-import net.neoforged.neoforge.items.IItemHandler;
+import voltaic.api.item.CapabilityItemStackHandler;
 import voltaic.api.screen.ITexture;
 import voltaic.api.screen.component.ISlotTexture;
 import voltaic.prefab.inventory.container.slot.itemhandler.SlotItemHandlerGeneric;
@@ -23,8 +23,8 @@ public class SlotItemHandlerRestricted extends SlotItemHandlerGeneric {
 
     private Predicate<ItemStack> mayPlace = stack -> false;
 
-    public SlotItemHandlerRestricted(ISlotTexture slotTexture, ITexture iconTexture, IItemHandler itemHandler,
-	    int index, int xPosition, int yPosition) {
+    public SlotItemHandlerRestricted(ISlotTexture slotTexture, ITexture iconTexture,
+	    CapabilityItemStackHandler itemHandler, int index, int xPosition, int yPosition) {
 	super(slotTexture, iconTexture, itemHandler, index, xPosition, yPosition);
     }
 

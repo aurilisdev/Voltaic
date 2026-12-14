@@ -9,7 +9,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.Vec3i;
 import net.minecraft.data.PackOutput;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.Shapes;
@@ -32,7 +32,7 @@ public abstract class BaseMultiblockProvider extends JsonCodecProvider<Multibloc
 		lookupProvider, modid);
     }
 
-    public void addMultiblock(ResourceLocation id, List<MultiblockSlaveNode> northFacingNodes) {
+    public void addMultiblock(Identifier id, List<MultiblockSlaveNode> northFacingNodes) {
 
 	HashMap<Direction, List<MultiblockSlaveNode>> nodeMap = new HashMap<>();
 

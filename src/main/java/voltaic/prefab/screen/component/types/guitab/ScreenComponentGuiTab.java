@@ -4,7 +4,7 @@ import java.util.List;
 
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
 import voltaic.Voltaic;
 import voltaic.api.screen.ITexture;
@@ -14,7 +14,7 @@ import voltaic.prefab.screen.component.utils.AbstractScreenComponentInfo;
 
 public class ScreenComponentGuiTab extends AbstractScreenComponentInfo {
 
-    public static final ResourceLocation TEXTURE = Voltaic.rl("textures/screen/component/screentabs.png");
+    public static final Identifier TEXTURE = Voltaic.rl("textures/screen/component/screentabs.png");
     private final ITexture iconType;
 
     public ScreenComponentGuiTab(ITexture texture, ITexture icon, TextPropertySupplier infoHandler, int x, int y) {
@@ -49,7 +49,7 @@ public class ScreenComponentGuiTab extends AbstractScreenComponentInfo {
 	private final int textureV;
 	private final int imageWidth;
 	private final int imageHeight;
-	private final ResourceLocation loc;
+	private final Identifier loc;
 
 	GuiInfoTabTextures(int textureWidth, int textureHeight, int textureU, int textureV, int imageWidth,
 		int imageHeight, String name) {
@@ -63,7 +63,7 @@ public class ScreenComponentGuiTab extends AbstractScreenComponentInfo {
 	}
 
 	@Override
-	public ResourceLocation getLocation() {
+	public Identifier getLocation() {
 	    return loc;
 	}
 

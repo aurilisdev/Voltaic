@@ -9,8 +9,10 @@ import mezz.jei.api.recipe.types.IRecipeType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
-import net.neoforged.neoforge.fluids.capability.IFluidHandlerItem;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.access.ItemAccess;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
 import voltaic.common.recipe.categories.item2item.Item2ItemRecipe;
 import voltaic.common.recipe.recipeutils.ProbableFluid;
 import voltaic.compatibility.jei.recipecategories.AbstractRecipeCategory;
@@ -50,14 +52,13 @@ public abstract class Item2ItemRecipeCategory<T extends Item2ItemRecipe> extends
 	if (recipe.hasFluidBiproducts()) {
 	    for (ProbableFluid fluid : recipe.getFluidBiproducts()) {
 		ItemStack canister = new ItemStack(fluid.getFullStack().getFluid().getBucket(), 1);
-		IFluidHandlerItem handler = canister.getCapability(Capabilities.FluidHandler.ITEM);
+		ResourceHandler<FluidResource> fluidAccess = ItemAccess.forStack(canister).getCapability(Capabilities.Fluid.ITEM);
 
-		if (handler != null) {
-
-		    handler.fill(fluid.getFullStack(), FluidAction.EXECUTE);
-
-		    canister = handler.getContainer();
-
+		if (fluidAccess != null) {
+			try (Transaction transaction = Transaction.openRoot()) {
+				fluidAccess.insert(0, FluidResource.of(fluid.getFullStack()), fluid.getFullStack().getAmount(), transaction);
+				transaction.commit();
+			}
 		}
 		outputs.add(canister);
 	    }

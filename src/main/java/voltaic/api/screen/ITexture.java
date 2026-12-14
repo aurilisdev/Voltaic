@@ -1,6 +1,6 @@
 package voltaic.api.screen;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import voltaic.Voltaic;
 
 /**
@@ -24,7 +24,7 @@ public interface ITexture {
 
     int imageHeight();
 
-    ResourceLocation getLocation();
+    Identifier getLocation();
 
     enum Textures implements ITexture {
 	NONE(0, 0, 0, 0, 0, 0, Voltaic.rl("nulltexture")),
@@ -38,10 +38,10 @@ public interface ITexture {
 	private final int textureV;
 	private final int imageWidth;
 	private final int imageHeight;
-	private final ResourceLocation loc;
+	private final Identifier loc;
 
 	Textures(int textureWidth, int textureHeight, int textureU, int textureV, int imageWidth, int imageHeight,
-		ResourceLocation loc) {
+		Identifier loc) {
 	    this.textureWidth = textureWidth;
 	    this.textureHeight = textureHeight;
 	    this.textureU = textureU;
@@ -52,7 +52,7 @@ public interface ITexture {
 	}
 
 	@Override
-	public ResourceLocation getLocation() {
+	public Identifier getLocation() {
 	    return loc;
 	}
 

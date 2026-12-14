@@ -61,7 +61,7 @@ public class ComponentTickable implements IComponent {
 
     public void performTick(Level level) {
 	tickCommon(level);
-	if (level.isClientSide) {
+	if (level.isClientSide()) {
 	    tickClient(level);
 	} else {
 	    tickServer(level);

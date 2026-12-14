@@ -6,6 +6,7 @@ import java.net.HttpURLConnection;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
@@ -21,10 +22,10 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.player.Player;
@@ -64,6 +65,12 @@ public final class CapeRenderer {
     private static final int MAX_SPARKS = 40;
     private static final float SPARK_SCALE = DRAW_SCALE * 0.05F;
     private static final float SPARK_HEIGHT = DRAW_SCALE * 0.05F * 40;
+    /**
+     * Since 1.21.9 the lines render pipeline vertex format carries a LineWidth
+     * element that every vertex must fill, or BufferBuilder throws on submit.
+     * 1.0 keeps the previous single-pixel appearance.
+     */
+    private static final float SPARK_LINE_WIDTH = 1.0F;
 
     private static final LoadingCache<Player, CapeSimulation> SIMULATIONS = CacheBuilder.newBuilder().weakKeys()
 	    .expireAfterAccess(10, TimeUnit.SECONDS).build(CacheLoader.from(player -> CapeSimulation.create()));
@@ -149,8 +156,10 @@ public final class CapeRenderer {
     }
 
     @SubscribeEvent
-    public static void onPlayerRender(RenderPlayerEvent.Pre event) {
+    public static void onPlayerRender(RenderPlayerEvent.Pre<?> event) {
 	ClientLevel level = Minecraft.getInstance().level;
+	// Since 1.21.9 the render events only carry the extracted render state, and
+	// AvatarRenderState keeps the entity id of the avatar it was built from.
 	if (level == null || !(level.getEntity(event.getRenderState().id) instanceof Player player))
 	    return;
 	if (player.isInvisible() || player.isFallFlying() || player.isSleeping())
@@ -159,11 +168,12 @@ public final class CapeRenderer {
 	if (cape == null)
 	    return;
 
-	ResourceLocation texture = Voltaic.rl("textures/cape/" + cape + ".png");
+	Identifier texture = Voltaic.rl("textures/cape/" + cape + ".png");
+	int light = event.getRenderState().lightCoords;
 	renderCape(SIMULATIONS.getUnchecked(player), player, event.getPartialTick(), event.getPoseStack(),
-		event.getMultiBufferSource(), event.getPackedLight(), texture);
+	    event.getSubmitNodeCollector(), light, texture);
 	if (DEV_CAPE.equals(cape)) {
-	    renderSparks(player, event.getPoseStack(), event.getMultiBufferSource());
+	    renderSparks(player, event.getPoseStack(), event.getSubmitNodeCollector());
 	}
     }
 
@@ -175,29 +185,40 @@ public final class CapeRenderer {
      * each point is taken relative to the player and halved.
      */
     private static void renderCape(CapeSimulation simulation, Player player, float partialTick, PoseStack pose,
-	    MultiBufferSource buffers, int light, ResourceLocation texture) {
+	    SubmitNodeCollector collector, int light, Identifier texture) {
 	Vec3 feet = player.getPosition(partialTick);
 	float lift = player.isCrouching() ? CROUCHING_LIFT : STANDING_LIFT;
-	VertexConsumer out = buffers.getBuffer(RenderType.entityCutoutNoCull(texture));
-	PoseStack.Pose last = pose.last();
 
+	// Every vertex is computed here: since 1.21.9 the geometry is submitted as a
+	// deferred node that may only read these captured values, not the simulation
+	// or player again.
+	List<CapeSimulation.Quad> quads = simulation.quads();
+	float[] p = new float[quads.size() * 12];
+	float[] uvs = new float[quads.size() * 8];
+	float[] normals = new float[quads.size() * 3];
 	CapeSimulation.Vertex[] corners = new CapeSimulation.Vertex[4];
-	float[] p = new float[12];
-	for (CapeSimulation.Quad quad : simulation.quads()) {
+	for (int q = 0; q < quads.size(); q++) {
+	    CapeSimulation.Quad quad = quads.get(q);
 	    corners[0] = quad.v00();
 	    corners[1] = quad.v01();
 	    corners[2] = quad.v11();
 	    corners[3] = quad.v10();
 	    for (int i = 0; i < 4; i++) {
-		p[3 * i] = DRAW_SCALE * (corners[i].x(partialTick) - (float) feet.x);
-		p[3 * i + 1] = DRAW_SCALE * (corners[i].y(partialTick) - (float) feet.y + lift);
-		p[3 * i + 2] = DRAW_SCALE * (corners[i].z(partialTick) - (float) feet.z);
+		p[12 * q + 3 * i] = DRAW_SCALE * (corners[i].x(partialTick) - (float) feet.x);
+		p[12 * q + 3 * i + 1] = DRAW_SCALE * (corners[i].y(partialTick) - (float) feet.y + lift);
+		p[12 * q + 3 * i + 2] = DRAW_SCALE * (corners[i].z(partialTick) - (float) feet.z);
+		uvs[8 * q + 2 * i] = corners[i].u();
+		uvs[8 * q + 2 * i + 1] = corners[i].v();
 	    }
 
 	    // Normal of the cell, from the two diagonals.
-	    float nx = (p[7] - p[1]) * (p[11] - p[5]) - (p[8] - p[2]) * (p[10] - p[4]);
-	    float ny = (p[9] - p[3]) * (p[8] - p[2]) - (p[11] - p[5]) * (p[6] - p[0]);
-	    float nz = (p[6] - p[0]) * (p[10] - p[4]) - (p[7] - p[1]) * (p[9] - p[3]);
+	    int base = 12 * q;
+	    float nx = (p[base + 7] - p[base + 1]) * (p[base + 11] - p[base + 5])
+		    - (p[base + 8] - p[base + 2]) * (p[base + 10] - p[base + 4]);
+	    float ny = (p[base + 9] - p[base + 3]) * (p[base + 8] - p[base + 2])
+		    - (p[base + 11] - p[base + 5]) * (p[base + 6] - p[base + 0]);
+	    float nz = (p[base + 6] - p[base + 0]) * (p[base + 10] - p[base + 4])
+		    - (p[base + 7] - p[base + 1]) * (p[base + 9] - p[base + 3]);
 	    float length = (float) Math.sqrt(nx * nx + ny * ny + nz * nz);
 	    if (length < 1e-9F) {
 		nx = 0;
@@ -208,13 +229,21 @@ public final class CapeRenderer {
 		ny /= length;
 		nz /= length;
 	    }
-
-	    for (int i = 0; i < 4; i++) {
-		out.addVertex(last, p[3 * i], p[3 * i + 1], p[3 * i + 2]).setColor(-1)
-			.setUv(corners[i].u(), corners[i].v()).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light)
-			.setNormal(last, nx, ny, nz);
-	    }
+	    normals[3 * q] = nx;
+	    normals[3 * q + 1] = ny;
+	    normals[3 * q + 2] = nz;
 	}
+
+	collector.submitCustomGeometry(pose, RenderTypes.entityCutoutNoCull(texture), (last, out) -> {
+	    for (int q = 0; q < quads.size(); q++) {
+		for (int i = 0; i < 4; i++) {
+		    out.addVertex(last, p[12 * q + 3 * i], p[12 * q + 3 * i + 1], p[12 * q + 3 * i + 2]).setColor(-1)
+			    .setUv(uvs[8 * q + 2 * i], uvs[8 * q + 2 * i + 1])
+			    .setOverlay(OverlayTexture.NO_OVERLAY).setLight(light)
+			    .setNormal(last, normals[3 * q], normals[3 * q + 1], normals[3 * q + 2]);
+		}
+	    }
+	});
     }
 
     /**
@@ -222,20 +251,20 @@ public final class CapeRenderer {
      * grow with the player's speed, and they are drawn again every frame, so they
      * flicker.
      */
-    private static void renderSparks(Player player, PoseStack pose, MultiBufferSource buffers) {
+    private static void renderSparks(Player player, PoseStack pose, SubmitNodeCollector collector) {
 	RandomSource random = player.level().random;
 	Vec3 motion = player.getDeltaMovement();
 	float spread = (float) Math.floor(motion.length() * 20 + 1);
 	int count = Math.min(MAX_SPARKS, (int) spread);
-	VertexConsumer out = buffers.getBuffer(RenderType.lines());
-	PoseStack.Pose last = pose.last();
 
 	float originX = DRAW_SCALE * (float) (motion.x * -random.nextFloat());
 	float originY = DRAW_SCALE * (float) (motion.y * -random.nextFloat()) + SPARK_HEIGHT;
 	float originZ = DRAW_SCALE * (float) (motion.z * -random.nextFloat());
 	int colour = ARGB.color(255, (int) (random.nextFloat() * 255), 255, 255);
 
-	float[] triangle = new float[9];
+	// The randomness is captured up front so the deferred submit does not depend
+	// on the player or its motion any more.
+	float[] triangle = new float[9 * count];
 	for (int i = 0; i < count; i++) {
 	    for (int corner = 0; corner < 3; corner++) {
 		float x = random.nextFloat() * 30 - 15 + random.nextFloat() * spread - spread * 0.5F;
@@ -246,16 +275,21 @@ public final class CapeRenderer {
 		    x += (float) (motion.x * -spread * 2);
 		    z += (float) (motion.z * -spread * 2);
 		}
-		triangle[3 * corner] = originX + x * SPARK_SCALE;
-		triangle[3 * corner + 1] = originY + y * SPARK_SCALE;
-		triangle[3 * corner + 2] = originZ + z * SPARK_SCALE;
-	    }
-	    for (int edge = 0; edge < 3; edge++) {
-		int from = 3 * edge, to = 3 * ((edge + 1) % 3);
-		line(out, last, triangle[from], triangle[from + 1], triangle[from + 2], triangle[to], triangle[to + 1],
-			triangle[to + 2], colour);
+		triangle[9 * i + 3 * corner] = originX + x * SPARK_SCALE;
+		triangle[9 * i + 3 * corner + 1] = originY + y * SPARK_SCALE;
+		triangle[9 * i + 3 * corner + 2] = originZ + z * SPARK_SCALE;
 	    }
 	}
+
+	collector.submitCustomGeometry(pose, RenderTypes.lines(), (last, out) -> {
+	    for (int i = 0; i < count; i++) {
+		for (int edge = 0; edge < 3; edge++) {
+		    int from = 9 * i + 3 * edge, to = 9 * i + 3 * ((edge + 1) % 3);
+		    line(out, last, triangle[from], triangle[from + 1], triangle[from + 2], triangle[to],
+			    triangle[to + 1], triangle[to + 2], colour);
+		}
+	    }
+	});
     }
 
     private static void line(VertexConsumer out, PoseStack.Pose pose, float x0, float y0, float z0, float x1, float y1,
@@ -267,7 +301,7 @@ public final class CapeRenderer {
 	dx /= length;
 	dy /= length;
 	dz /= length;
-	out.addVertex(pose, x0, y0, z0).setColor(colour).setNormal(pose, dx, dy, dz);
-	out.addVertex(pose, x1, y1, z1).setColor(colour).setNormal(pose, dx, dy, dz);
+	out.addVertex(pose, x0, y0, z0).setColor(colour).setNormal(pose, dx, dy, dz).setLineWidth(SPARK_LINE_WIDTH);
+	out.addVertex(pose, x1, y1, z1).setColor(colour).setNormal(pose, dx, dy, dz).setLineWidth(SPARK_LINE_WIDTH);
     }
 }

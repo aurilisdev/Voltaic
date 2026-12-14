@@ -139,7 +139,7 @@ public abstract class GenericRefreshingConnectTile<CABLETYPE, CONDUCTOR extends 
 	    return;
 	}
 	isQueued = false;
-	if (level.isClientSide)
+	if (level.isClientSide())
 	    return;
 	Pair<List<UpdatedReceiver>, List<UpdatedConductor<CONDUCTOR>>> changed = updateAdjacent(level, dirs);
 	List<UpdatedConductor<CONDUCTOR>> conductors = changed.getSecond();
@@ -206,7 +206,7 @@ public abstract class GenericRefreshingConnectTile<CABLETYPE, CONDUCTOR extends 
 	if (level == null)
 	    return;
 
-	if (!level.isClientSide && network != null) {
+	if (!level.isClientSide() && network != null) {
 	    network.split(level, (CONDUCTOR) this);
 	}
 
@@ -218,7 +218,7 @@ public abstract class GenericRefreshingConnectTile<CABLETYPE, CONDUCTOR extends 
 	if (level == null)
 	    return;
 
-	if (!level.isClientSide && network != null) {
+	if (!level.isClientSide() && network != null) {
 	    network.split(level, (CONDUCTOR) this);
 	}
 	super.onChunkUnloaded();

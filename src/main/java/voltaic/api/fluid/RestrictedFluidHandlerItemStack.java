@@ -1,22 +1,32 @@
 package voltaic.api.fluid;
 
+import java.util.Objects;
 import java.util.function.Predicate;
 
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandlerItem;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.neoforge.transfer.transaction.SnapshotJournal;
+import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 import voltaic.registers.VoltaicDataComponentTypes;
 
 /**
- * Almost carbon copy of Forge's FluidHandlerItemStack capability, except the
- * way you validate fluids actually makes sense and I don't have to bolt on a
- * bunch of random crap to make it work
+ * Single-slot fluid container over a data component, exposed through the
+ * NeoForge resource transfer API. Aborted transactions restore the exact
+ * prior contents, including the Consumable shrink and SwapEmpty container
+ * swap side effects.
  * 
  * @author skip999
  */
-public class RestrictedFluidHandlerItemStack implements IFluidHandlerItem {
+public class RestrictedFluidHandlerItemStack extends SnapshotJournal<RestrictedFluidHandlerItemStack.State>
+	implements ResourceHandler<FluidResource> {
 
     public static final String FLUID_NBT_KEY = "Fluid";
+
+    /** Prior container state: a copy of the contents plus the active container reference. */
+    protected record State(ItemStack contents, ItemStack activeContainer) {
+    }
 
     private Predicate<FluidStack> isFluidValid = stack -> true;
 
@@ -34,50 +44,60 @@ public class RestrictedFluidHandlerItemStack implements IFluidHandlerItem {
     }
 
     @Override
-    public int getTanks() {
+    public int size() {
 	return 1;
     }
 
     @Override
-    public FluidStack getFluidInTank(int tank) {
-	return getFluid();
+    public FluidResource getResource(int index) {
+	Objects.checkIndex(index, 1);
+	FluidStack fluid = getFluid();
+	return fluid.isEmpty() ? FluidResource.EMPTY : FluidResource.of(fluid);
     }
 
     @Override
-    public int getTankCapacity(int tank) {
+    public long getAmountAsLong(int index) {
+	Objects.checkIndex(index, 1);
+	return getFluid().getAmount();
+    }
+
+    @Override
+    public long getCapacityAsLong(int index, FluidResource resource) {
+	Objects.checkIndex(index, 1);
 	return capacity;
     }
 
     @Override
-    public boolean isFluidValid(int tank, FluidStack stack) {
-	return isFluidValid.test(stack);
+    public boolean isValid(int index, FluidResource resource) {
+	return index == 0 && container.getCount() == 1 && !resource.isEmpty()
+		&& isFluidValid.test(resource.toStack(1));
     }
 
     @Override
-    public int fill(FluidStack resource, FluidAction action) {
-	if (container.getCount() != 1 || resource.isEmpty() || !isFluidValid(1, resource))
+    public int insert(int index, FluidResource resource, int amount, TransactionContext transaction) {
+	Objects.checkIndex(index, 1);
+	if (container.getCount() != 1 || resource.isEmpty() || amount <= 0
+		|| !isFluidValid.test(resource.toStack(1)))
 	    return 0;
 
 	FluidStack contained = getFluid();
 	if (contained.isEmpty()) {
-	    int fillAmount = Math.min(capacity, resource.getAmount());
+	    int fillAmount = Math.min(capacity, amount);
+	    if (fillAmount <= 0)
+		return 0;
 
-	    if (action.execute()) {
-		FluidStack filled = resource.copy();
-		filled.setAmount(fillAmount);
-		setFluid(filled);
-	    }
-
+	    updateSnapshots(transaction);
+	    setFluid(resource.toStack(fillAmount));
 	    return fillAmount;
 	}
-	if (FluidStack.isSameFluidSameComponents(resource, contained)) {
-	    int fillAmount = Math.min(capacity - contained.getAmount(), resource.getAmount());
+	if (resource.matches(contained)) {
+	    int fillAmount = Math.min(capacity - contained.getAmount(), amount);
+	    if (fillAmount <= 0)
+		return 0;
 
-	    if (action.execute() && fillAmount > 0) {
-		contained.grow(fillAmount);
-		setFluid(contained);
-	    }
-
+	    updateSnapshots(transaction);
+	    contained.grow(fillAmount);
+	    setFluid(contained);
 	    return fillAmount;
 	}
 
@@ -85,39 +105,46 @@ public class RestrictedFluidHandlerItemStack implements IFluidHandlerItem {
     }
 
     @Override
-    public FluidStack drain(FluidStack resource, FluidAction action) {
-	if (container.getCount() != 1 || resource.isEmpty()
-		|| !FluidStack.isSameFluidSameComponents(getFluid(), resource))
-	    return FluidStack.EMPTY;
-	return drain(resource.getAmount(), action);
-    }
-
-    @Override
-    public FluidStack drain(int maxDrain, FluidAction action) {
-	if (container.getCount() != 1 || maxDrain <= 0)
-	    return FluidStack.EMPTY;
+    public int extract(int index, FluidResource resource, int amount, TransactionContext transaction) {
+	Objects.checkIndex(index, 1);
+	if (container.getCount() != 1 || resource.isEmpty() || amount <= 0)
+	    return 0;
 
 	FluidStack contained = getFluid();
-	if (contained.isEmpty())
-	    return FluidStack.EMPTY;
+	if (contained.isEmpty() || !resource.matches(contained))
+	    return 0;
 
-	final int drainAmount = Math.min(contained.getAmount(), maxDrain);
+	int drainAmount = Math.min(contained.getAmount(), amount);
 
-	FluidStack drained = contained.copyWithAmount(drainAmount);
-
-	if (action.execute()) {
-	    contained.shrink(drainAmount);
-	    if (contained.isEmpty()) {
-		setContainerToEmpty();
-	    } else {
-		setFluid(contained);
-	    }
+	updateSnapshots(transaction);
+	contained.shrink(drainAmount);
+	if (contained.isEmpty()) {
+	    setContainerToEmpty();
+	} else {
+	    setFluid(contained);
 	}
 
-	return drained;
+	return drainAmount;
     }
 
     @Override
+    protected State createSnapshot() {
+	return new State(container.copy(), container);
+    }
+
+    @Override
+    protected void revertToSnapshot(State snapshot) {
+	container = snapshot.activeContainer();
+	container.setCount(snapshot.contents().getCount());
+	FluidStack snapFluid = snapshot.contents().getOrDefault(VoltaicDataComponentTypes.FLUID_STACK,
+		FluidStackComponent.EMPTY).fluid;
+	if (snapFluid.isEmpty()) {
+	    container.remove(VoltaicDataComponentTypes.FLUID_STACK);
+	} else {
+	    container.set(VoltaicDataComponentTypes.FLUID_STACK, new FluidStackComponent(snapFluid.copy()));
+	}
+    }
+
     public ItemStack getContainer() {
 	return container;
     }

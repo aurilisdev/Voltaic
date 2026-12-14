@@ -25,7 +25,7 @@ import net.minecraft.core.ClientAsset;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.RegistryOps;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ItemLike;
@@ -38,8 +38,8 @@ public class AdvancementBuilder implements IAdvancementBuilderExtension {
     private AdvancementRequirements.Strategy requirementsStrategy = AdvancementRequirements.Strategy.AND;
     private final Map<String, Criterion<?>> criteria = Maps.newLinkedHashMap();
 
-    public final ResourceLocation id;
-    private @Nullable ResourceLocation parentId;
+    public final Identifier id;
+    private @Nullable Identifier parentId;
     private @Nullable AdvancementHolder parent;
     private @Nullable DisplayInfo display;
     private @Nullable AdvancementRequirements requirements;
@@ -48,11 +48,11 @@ public class AdvancementBuilder implements IAdvancementBuilderExtension {
     private @Nullable AdvancementHolder holder;
     private @Nullable List<ICondition> conditions;
 
-    private AdvancementBuilder(ResourceLocation id) {
+    private AdvancementBuilder(Identifier id) {
 	this.id = id;
     }
 
-    public static AdvancementBuilder create(ResourceLocation id) {
+    public static AdvancementBuilder create(Identifier id) {
 	return new AdvancementBuilder(id);
     }
 
@@ -61,7 +61,7 @@ public class AdvancementBuilder implements IAdvancementBuilderExtension {
 	return this;
     }
 
-    public AdvancementBuilder parent(ResourceLocation parentId) {
+    public AdvancementBuilder parent(Identifier parentId) {
 	this.parentId = parentId;
 	return this;
     }
@@ -70,7 +70,7 @@ public class AdvancementBuilder implements IAdvancementBuilderExtension {
 	    AdvancementBackgrounds background, AdvancementType frame, boolean showToast, boolean announceToChat,
 	    boolean hidden) {
 	return this.display(new DisplayInfo(new ItemStack(item), title, description,
-		background.loc == null ? Optional.empty() : Optional.of(new ClientAsset(background.loc)), frame,
+		background.loc == null ? Optional.empty() : Optional.of(new ClientAsset.ResourceTexture(background.loc)), frame,
 		showToast, announceToChat, hidden));
     }
 
@@ -78,7 +78,7 @@ public class AdvancementBuilder implements IAdvancementBuilderExtension {
 	    AdvancementBackgrounds background, AdvancementType frame, boolean showToast, boolean announceToChat,
 	    boolean hidden) {
 	return this.display(new DisplayInfo(stack, title, description,
-		background.loc == null ? Optional.empty() : Optional.of(new ClientAsset(background.loc)), frame,
+		background.loc == null ? Optional.empty() : Optional.of(new ClientAsset.ResourceTexture(background.loc)), frame,
 		showToast, announceToChat, hidden));
     }
 
@@ -88,18 +88,18 @@ public class AdvancementBuilder implements IAdvancementBuilderExtension {
      *                   from it, exactly like vanilla JSON does.
      */
     public AdvancementBuilder display(ItemStack stack, Component title, Component description,
-	    @Nullable ResourceLocation background, AdvancementType frame, boolean showToast, boolean announceToChat,
+	    @Nullable Identifier background, AdvancementType frame, boolean showToast, boolean announceToChat,
 	    boolean hidden) {
 	return this.display(new DisplayInfo(stack, title, description,
-		background == null ? Optional.empty() : Optional.of(new ClientAsset(background)), frame, showToast,
+		background == null ? Optional.empty() : Optional.of(new ClientAsset.ResourceTexture(background)), frame, showToast,
 		announceToChat, hidden));
     }
 
     public AdvancementBuilder display(ItemLike item, Component title, Component description,
-	    @Nullable ResourceLocation background, AdvancementType frame, boolean showToast, boolean announceToChat,
+	    @Nullable Identifier background, AdvancementType frame, boolean showToast, boolean announceToChat,
 	    boolean hidden) {
 	return this.display(new DisplayInfo(new ItemStack(item.asItem()), title, description,
-		background == null ? Optional.empty() : Optional.of(new ClientAsset(background)), frame, showToast,
+		background == null ? Optional.empty() : Optional.of(new ClientAsset.ResourceTexture(background)), frame, showToast,
 		announceToChat, hidden));
     }
 
@@ -156,7 +156,7 @@ public class AdvancementBuilder implements IAdvancementBuilderExtension {
      * Tries to resolve the parent of this advancement, if possible. Returns
      * {@code true} on success.
      */
-    public boolean canBuild(Function<ResourceLocation, AdvancementHolder> parentLookup) {
+    public boolean canBuild(Function<Identifier, AdvancementHolder> parentLookup) {
 	if (parentId == null)
 	    return true;
 	if (parent == null) {
@@ -219,9 +219,9 @@ public class AdvancementBuilder implements IAdvancementBuilderExtension {
 	STONE(Voltaic.vanillarl("gui/advancements/backgrounds/stone")); //
 
 	@Nullable
-	public final ResourceLocation loc;
+	public final Identifier loc;
 
-	private AdvancementBackgrounds(@Nullable ResourceLocation loc) {
+	private AdvancementBackgrounds(@Nullable Identifier loc) {
 	    this.loc = loc;
 	}
 

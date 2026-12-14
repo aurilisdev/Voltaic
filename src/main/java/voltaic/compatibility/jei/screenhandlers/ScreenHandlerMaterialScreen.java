@@ -2,10 +2,11 @@ package voltaic.compatibility.jei.screenhandlers;
 
 import java.util.Optional;
 
+import mezz.jei.api.gui.builder.IClickableIngredientFactory;
 import mezz.jei.api.gui.handlers.IGuiContainerHandler;
 import mezz.jei.api.runtime.IClickableIngredient;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.IFluidTank;
+import voltaic.api.fluid.PropertyFluidTank;
 import voltaic.api.gas.GasStack;
 import voltaic.api.gas.utils.IGasTank;
 import voltaic.compatibility.jei.screenhandlers.clickableingredients.ClickableFluidIngredient;
@@ -17,8 +18,8 @@ import voltaic.prefab.screen.types.GenericMaterialScreen;
 public class ScreenHandlerMaterialScreen implements IGuiContainerHandler<GenericMaterialScreen<?>> {
 
     @Override
-    public Optional<IClickableIngredient<?>> getClickableIngredientUnderMouse(GenericMaterialScreen<?> screen,
-	    double mouseX, double mouseY) {
+    public Optional<IClickableIngredient<?>> getClickableIngredientUnderMouse(IClickableIngredientFactory factory,
+	    GenericMaterialScreen<?> screen, double mouseX, double mouseY) {
 
 	double xAxis = mouseX - screen.getGuiWidth();
 	double yAxis = mouseY - screen.getGuiHeight();
@@ -26,7 +27,7 @@ public class ScreenHandlerMaterialScreen implements IGuiContainerHandler<Generic
 	for (ScreenComponentFluidGauge gauge : screen.getFluidGauges()) {
 
 	    if (gauge.isMouseOver(xAxis, yAxis)) {
-		IFluidTank tank = gauge.fluidInfoHandler.getTank();
+		PropertyFluidTank tank = gauge.fluidInfoHandler.getTank();
 		if (tank == null) {
 		    continue;
 		}

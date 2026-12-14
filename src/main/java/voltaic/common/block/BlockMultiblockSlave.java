@@ -1,7 +1,7 @@
 package voltaic.common.block;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
@@ -18,7 +18,7 @@ import voltaic.prefab.block.GenericMachineBlock;
 
 public class BlockMultiblockSlave extends GenericMachineBlock {
 
-    public BlockMultiblockSlave(ResourceLocation id) {
+    public BlockMultiblockSlave(Identifier id) {
 	super(TileMultiblockSlave::new, VoxelShapeProvider.DEFAULT, id);
     }
 

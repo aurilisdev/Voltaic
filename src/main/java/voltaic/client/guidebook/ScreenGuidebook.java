@@ -11,6 +11,8 @@ import javax.annotation.Nullable;
 import com.mojang.blaze3d.platform.InputConstants;
 
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.RenderPipelines;
@@ -19,7 +21,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
 import voltaic.Voltaic;
@@ -120,9 +122,9 @@ public class ScreenGuidebook extends GenericScreen<ContainerGuidebook> {
 
     public static final HashSet<Object> JEI_INGREDIENTS = new HashSet<>();
 
-    private static final ResourceLocation PAGE_TEXTURE_LEFT = Voltaic
+    private static final Identifier PAGE_TEXTURE_LEFT = Voltaic
 	    .rl("textures/screen/guidebook/resources/guidebookpageleft.png");
-    private static final ResourceLocation PAGE_TEXTURE_RIGHT = Voltaic
+    private static final Identifier PAGE_TEXTURE_RIGHT = Voltaic
 	    .rl("textures/screen/guidebook/resources/guidebookpageright.png");
 
     private static @Nullable ButtonGuidebook forward;
@@ -1054,10 +1056,10 @@ public class ScreenGuidebook extends GenericScreen<ContainerGuidebook> {
     }
 
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+    public boolean keyPressed(KeyEvent event) {
 	Minecraft minecraft = this.minecraft;
 	if (minecraft == null)
-	    return super.keyPressed(keyCode, scanCode, modifiers);
+	    return super.keyPressed(event);
 	double mouseX = minecraft.mouseHandler.xpos() * minecraft.getWindow().getGuiScaledWidth()
 		/ minecraft.getWindow().getScreenWidth();
 	double mouseY = minecraft.mouseHandler.ypos() * minecraft.getWindow().getGuiScaledHeight()
@@ -1073,16 +1075,16 @@ public class ScreenGuidebook extends GenericScreen<ContainerGuidebook> {
 	int yAxis = (int) (mouseY - guiHeight);
 
 	handlePageKeyPress(LEFT_X_SHIFT, (int) mouseX, (int) mouseY, refX, refY, xAxis, yAxis, guiWidth, guiHeight,
-		keyCode, scanCode, modifiers, getCurrentPage());
+		event.key(), event.scancode(), event.modifiers(), getCurrentPage());
 	handlePageKeyPress(RIGHT_X_SHIFT - 8, (int) mouseX, (int) mouseY, refX, refY, xAxis, yAxis, guiWidth, guiHeight,
-		keyCode, scanCode, modifiers, getNextPage());
+		event.key(), event.scancode(), event.modifiers(), getNextPage());
 
-	InputConstants.Key mouseKey = InputConstants.getKey(keyCode, scanCode);
+	InputConstants.Key mouseKey = InputConstants.getKey(event);
 	EditBoxSpecificPage searchBox = ScreenGuidebook.searchBox;
 	if (minecraft.options.keyInventory.isActiveAndMatches(mouseKey) && searchBox != null && searchBox.isVisible()
 		&& searchBox.isFocused())
 	    return false;
-	return super.keyPressed(keyCode, scanCode, modifiers);
+	return super.keyPressed(event);
     }
 
     private void handlePageKeyPress(int xPageShift, int mouseX, int mouseY, int refX, int refY, int xAxis, int yAxis,
@@ -1142,22 +1144,22 @@ public class ScreenGuidebook extends GenericScreen<ContainerGuidebook> {
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
 	int refX = getXRef();
 	int refY = getYRef();
 
 	int guiWidth = (width - imageWidth) / 2;
 	int guiHeight = (height - imageHeight) / 2;
 
-	int xAxis = (int) (mouseX - guiWidth);
-	int yAxis = (int) (mouseY - guiHeight);
+	int xAxis = (int) (event.x() - guiWidth);
+	int yAxis = (int) (event.y() - guiHeight);
 
-	handlePageClick(LEFT_X_SHIFT, (int) mouseX, (int) mouseY, refX, refY, xAxis, yAxis, guiWidth, guiHeight,
+	handlePageClick(LEFT_X_SHIFT, (int) event.x(), (int) event.y(), refX, refY, xAxis, yAxis, guiWidth, guiHeight,
 		getCurrentPage());
-	handlePageClick(RIGHT_X_SHIFT - 8, (int) mouseX, (int) mouseY, refX, refY, xAxis, yAxis, guiWidth, guiHeight,
+	handlePageClick(RIGHT_X_SHIFT - 8, (int) event.x(), (int) event.y(), refX, refY, xAxis, yAxis, guiWidth, guiHeight,
 		getNextPage());
 
-	return super.mouseClicked(mouseX, mouseY, button);
+	return super.mouseClicked(event, doubleClick);
     }
 
     private void handlePageClick(int xPageShift, int mouseX, int mouseY, int refX, int refY, int xAxis, int yAxis,

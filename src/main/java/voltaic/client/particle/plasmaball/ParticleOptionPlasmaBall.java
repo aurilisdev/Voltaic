@@ -10,11 +10,11 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import voltaic.prefab.utilities.CodecUtils;
 import voltaic.registers.VoltaicParticles;
 
-public class ParticleOptionPlasmaBall extends ParticleType<ParticleOptionPlasmaBall> implements ParticleOptions {
+public class ParticleOptionPlasmaBall implements ParticleOptions {
     public float scale;
     public float gravity;
     public int maxAge;
@@ -41,10 +41,6 @@ public class ParticleOptionPlasmaBall extends ParticleType<ParticleOptionPlasmaB
 		    instance0 -> instance0.b, ByteBufCodecs.INT, instance0 -> instance0.a, (scale, gravity, age, r, g,
 			    b, a) -> new ParticleOptionPlasmaBall().setParameters(scale, gravity, age, r, g, b, a));
 
-    public ParticleOptionPlasmaBall() {
-	super(false);
-    }
-
     public ParticleOptionPlasmaBall setParameters(float scale, float gravity, int maxAge, int r, int g, int b, int a) {
 	this.scale = scale;
 	this.gravity = gravity;
@@ -63,20 +59,10 @@ public class ParticleOptionPlasmaBall extends ParticleType<ParticleOptionPlasmaB
 
     @Override
     public String toString() {
-	ResourceLocation key = BuiltInRegistries.PARTICLE_TYPE.getKey(getType());
+	Identifier key = BuiltInRegistries.PARTICLE_TYPE.getKey(getType());
 
 	return (key == null ? "unregistered" : key.toString()) + ", scale: " + scale + ", gravity: " + gravity
 		+ ", maxage: " + maxAge + ", r: " + r + ", g: " + g + ", b: " + b + ", a: " + a;
-    }
-
-    @Override
-    public MapCodec<ParticleOptionPlasmaBall> codec() {
-	return CODEC;
-    }
-
-    @Override
-    public StreamCodec<? super RegistryFriendlyByteBuf, ParticleOptionPlasmaBall> streamCodec() {
-	return STREAM_CODEC;
     }
 
 }

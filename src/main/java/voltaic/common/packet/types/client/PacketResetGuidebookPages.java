@@ -3,14 +3,14 @@ package voltaic.common.packet.types.client;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 import voltaic.common.packet.NetworkHandler;
 
 public class PacketResetGuidebookPages implements CustomPacketPayload {
 
     public static final PacketResetGuidebookPages PACKET = new PacketResetGuidebookPages();
-    public static final ResourceLocation PACKET_RESETGUIDEBOOKPAGES_PACKETID = NetworkHandler
+    public static final Identifier PACKET_RESETGUIDEBOOKPAGES_PACKETID = NetworkHandler
 	    .id("packetresetguidebookpages");
     public static final Type<PacketResetGuidebookPages> TYPE = new Type<>(PACKET_RESETGUIDEBOOKPAGES_PACKETID);
     public static final StreamCodec<FriendlyByteBuf, PacketResetGuidebookPages> CODEC = StreamCodec.unit(PACKET);

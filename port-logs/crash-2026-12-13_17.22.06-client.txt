@@ -1,0 +1,169 @@
+---- Minecraft Crash Report ----
+// Who set us up the TNT?
+
+Time: 2026-12-13 17:22:06
+Description: Unexpected error
+
+java.lang.IllegalStateException: Missing elements in vertex: LineWidth
+	at TRANSFORMER/minecraft@1.21.11/com.mojang.blaze3d.vertex.BufferBuilder.endLastVertex(BufferBuilder.java:120) ~[neoforge-21.11.48-client-extra-aka-minecraft-resources.jar:?] {}
+	at TRANSFORMER/minecraft@1.21.11/com.mojang.blaze3d.vertex.BufferBuilder.beginVertex(BufferBuilder.java:89) ~[neoforge-21.11.48-client-extra-aka-minecraft-resources.jar:?] {}
+	at TRANSFORMER/minecraft@1.21.11/com.mojang.blaze3d.vertex.BufferBuilder.addVertex(BufferBuilder.java:147) ~[neoforge-21.11.48-client-extra-aka-minecraft-resources.jar:?] {}
+	at TRANSFORMER/minecraft@1.21.11/com.mojang.blaze3d.vertex.VertexConsumer.addVertex(VertexConsumer.java:128) ~[neoforge-21.11.48-client-extra-aka-minecraft-resources.jar:?] {}
+	at TRANSFORMER/minecraft@1.21.11/com.mojang.blaze3d.vertex.VertexConsumer.addVertex(VertexConsumer.java:123) ~[neoforge-21.11.48-client-extra-aka-minecraft-resources.jar:?] {}
+	at TRANSFORMER/voltaic@1.2.4/voltaic.client.render.cape.CapeRenderer.line(CapeRenderer.java:299) ~[main/:?] {}
+	at TRANSFORMER/voltaic@1.2.4/voltaic.client.render.cape.CapeRenderer.lambda$renderSparks$3(CapeRenderer.java:282) ~[main/:?] {}
+	at TRANSFORMER/minecraft@1.21.11/net.minecraft.client.renderer.feature.CustomFeatureRenderer.render(CustomFeatureRenderer.java:29) ~[neoforge-21.11.48-client-extra-aka-minecraft-resources.jar:?] {}
+	at TRANSFORMER/minecraft@1.21.11/net.minecraft.client.renderer.feature.FeatureRenderDispatcher.renderAllFeatures(FeatureRenderDispatcher.java:63) ~[neoforge-21.11.48-client-extra-aka-minecraft-resources.jar:?] {}
+	at TRANSFORMER/minecraft@1.21.11/net.minecraft.client.renderer.LevelRenderer.lambda$addMainPass$1(LevelRenderer.java:673) ~[neoforge-21.11.48-client-extra-aka-minecraft-resources.jar:?] {neoforge:access_transformer}
+	at TRANSFORMER/minecraft@1.21.11/com.mojang.blaze3d.framegraph.FrameGraphBuilder.execute(FrameGraphBuilder.java:73) ~[neoforge-21.11.48-client-extra-aka-minecraft-resources.jar:?] {}
+	at TRANSFORMER/minecraft@1.21.11/net.minecraft.client.renderer.LevelRenderer.renderLevel(LevelRenderer.java:583) ~[neoforge-21.11.48-client-extra-aka-minecraft-resources.jar:?] {neoforge:access_transformer}
+	at TRANSFORMER/minecraft@1.21.11/net.minecraft.client.renderer.GameRenderer.renderLevel(GameRenderer.java:788) ~[neoforge-21.11.48-client-extra-aka-minecraft-resources.jar:?] {neoforge:access_transformer}
+	at TRANSFORMER/minecraft@1.21.11/net.minecraft.client.renderer.GameRenderer.render(GameRenderer.java:512) ~[neoforge-21.11.48-client-extra-aka-minecraft-resources.jar:?] {neoforge:access_transformer}
+	at TRANSFORMER/minecraft@1.21.11/net.minecraft.client.Minecraft.runTick(Minecraft.java:1339) [neoforge-21.11.48-client-extra-aka-minecraft-resources.jar:?] {neoforge:access_transformer}
+	at TRANSFORMER/minecraft@1.21.11/net.minecraft.client.Minecraft.run(Minecraft.java:918) [neoforge-21.11.48-client-extra-aka-minecraft-resources.jar:?] {neoforge:access_transformer}
+	at TRANSFORMER/minecraft@1.21.11/net.minecraft.client.main.Main.main(Main.java:229) [neoforge-21.11.48-client-extra-aka-minecraft-resources.jar:?] {}
+	at net.neoforged.fml.startup.Client.main(Client.java:19) [loader-10.0.36.jar:10.0] {}
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[?:?] {}
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[?:?] {}
+	at net.neoforged.devlaunch.Main.main(Main.java:57) [DevLaunch-1.0.2.jar:?] {}
+
+
+A detailed walkthrough of the error, its code path and all known details is as follows:
+---------------------------------------------------------------------------------------
+
+-- Head --
+Thread: Render thread
+Stacktrace:
+	at TRANSFORMER/minecraft@1.21.11/com.mojang.blaze3d.vertex.BufferBuilder.endLastVertex(BufferBuilder.java:120) ~[neoforge-21.11.48-client-extra-aka-minecraft-resources.jar:?] {}
+	at TRANSFORMER/minecraft@1.21.11/com.mojang.blaze3d.vertex.BufferBuilder.beginVertex(BufferBuilder.java:89) ~[neoforge-21.11.48-client-extra-aka-minecraft-resources.jar:?] {}
+	at TRANSFORMER/minecraft@1.21.11/com.mojang.blaze3d.vertex.BufferBuilder.addVertex(BufferBuilder.java:147) ~[neoforge-21.11.48-client-extra-aka-minecraft-resources.jar:?] {}
+	at TRANSFORMER/minecraft@1.21.11/com.mojang.blaze3d.vertex.VertexConsumer.addVertex(VertexConsumer.java:128) ~[neoforge-21.11.48-client-extra-aka-minecraft-resources.jar:?] {}
+	at TRANSFORMER/minecraft@1.21.11/com.mojang.blaze3d.vertex.VertexConsumer.addVertex(VertexConsumer.java:123) ~[neoforge-21.11.48-client-extra-aka-minecraft-resources.jar:?] {}
+	at TRANSFORMER/voltaic@1.2.4/voltaic.client.render.cape.CapeRenderer.line(CapeRenderer.java:299) ~[main/:?] {}
+	at TRANSFORMER/voltaic@1.2.4/voltaic.client.render.cape.CapeRenderer.lambda$renderSparks$3(CapeRenderer.java:282) ~[main/:?] {}
+	at TRANSFORMER/minecraft@1.21.11/net.minecraft.client.renderer.feature.CustomFeatureRenderer.render(CustomFeatureRenderer.java:29) ~[neoforge-21.11.48-client-extra-aka-minecraft-resources.jar:?] {}
+	at TRANSFORMER/minecraft@1.21.11/net.minecraft.client.renderer.feature.FeatureRenderDispatcher.renderAllFeatures(FeatureRenderDispatcher.java:63) ~[neoforge-21.11.48-client-extra-aka-minecraft-resources.jar:?] {}
+	at TRANSFORMER/minecraft@1.21.11/net.minecraft.client.renderer.LevelRenderer.lambda$addMainPass$1(LevelRenderer.java:673) ~[neoforge-21.11.48-client-extra-aka-minecraft-resources.jar:?] {neoforge:access_transformer}
+	at TRANSFORMER/minecraft@1.21.11/com.mojang.blaze3d.framegraph.FrameGraphBuilder.execute(FrameGraphBuilder.java:73) ~[neoforge-21.11.48-client-extra-aka-minecraft-resources.jar:?] {}
+	at TRANSFORMER/minecraft@1.21.11/net.minecraft.client.renderer.LevelRenderer.renderLevel(LevelRenderer.java:583) ~[neoforge-21.11.48-client-extra-aka-minecraft-resources.jar:?] {neoforge:access_transformer}
+	at TRANSFORMER/minecraft@1.21.11/net.minecraft.client.renderer.GameRenderer.renderLevel(GameRenderer.java:788) ~[neoforge-21.11.48-client-extra-aka-minecraft-resources.jar:?] {neoforge:access_transformer}
+-- Uptime --
+Details:
+	JVM uptime: 70.217s
+	Wall uptime: 61.628s
+	High-res time: 68.789s
+	Client ticks: 1081 ticks / 54.050s
+Stacktrace:
+	at TRANSFORMER/minecraft@1.21.11/net.minecraft.client.Minecraft.fillReport(Minecraft.java:2409) [neoforge-21.11.48-client-extra-aka-minecraft-resources.jar:?] {neoforge:access_transformer}
+	at TRANSFORMER/minecraft@1.21.11/net.minecraft.client.Minecraft.emergencySaveAndCrash(Minecraft.java:982) [neoforge-21.11.48-client-extra-aka-minecraft-resources.jar:?] {neoforge:access_transformer}
+	at TRANSFORMER/minecraft@1.21.11/net.minecraft.client.Minecraft.run(Minecraft.java:941) [neoforge-21.11.48-client-extra-aka-minecraft-resources.jar:?] {neoforge:access_transformer}
+	at TRANSFORMER/minecraft@1.21.11/net.minecraft.client.main.Main.main(Main.java:229) [neoforge-21.11.48-client-extra-aka-minecraft-resources.jar:?] {}
+	at net.neoforged.fml.startup.Client.main(Client.java:19) [loader-10.0.36.jar:10.0] {}
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[?:?] {}
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[?:?] {}
+	at net.neoforged.devlaunch.Main.main(Main.java:57) [DevLaunch-1.0.2.jar:?] {}
+
+
+-- Affected level --
+Details:
+	All players: 1 total; LocalPlayer{name=Dev, id=16, pos=(-348.6565785203149, 63.93665494615299, 350.591774665103), mode=CREATIVE, permission=permission level: OWNERS}
+	Chunk stats: 1521, 1042
+	Level dimension: minecraft:overworld
+	Level spawn location: World: (-480,68,464), Section: (at 0,4,0 in -30,4,29; chunk contains blocks -480,-64,464 to -465,319,479), Region: (-1,0; contains chunks -32,0 to -1,31, blocks -512,-64,0 to -1,319,511)
+	Level time: 802 game time, 802 day time
+	Server brand: neoforge
+	Server type: Integrated singleplayer server
+	Tracked entity count: 129
+
+-- Last reload --
+Details:
+	Reload number: 1
+	Reload reason: initial
+	Finished: Yes
+	Packs: vanilla, mod_resources, mod/voltaic, mod/mezz_config, mod/neoforge, mod/jei
+
+-- System Details --
+Details:
+	Minecraft Version: 1.21.11
+	Minecraft Version ID: 1.21.11
+	Operating System: Windows 11 (amd64) version 10.0
+	Java Version: 21.0.11, Eclipse Adoptium
+	Java VM Version: OpenJDK 64-Bit Server VM (mixed mode, sharing), Eclipse Adoptium
+	Memory: 356138864 bytes (339 MiB) / 1853882368 bytes (1768 MiB) up to 17079205888 bytes (16288 MiB)
+	CPUs: 10
+	Processor Vendor: GenuineIntel
+	Processor Name: Intel(R) Core(TM) Ultra 5 225F
+	Identifier: Intel64 Family 6 Model 198 Stepping 2
+	Microarchitecture: unknown
+	Frequency (GHz): 3.26
+	Number of physical packages: 1
+	Number of physical CPUs: 10
+	Number of logical CPUs: 10
+	Graphics card #0 name: NVIDIA GeForce RTX 5070
+	Graphics card #0 vendor: NVIDIA
+	Graphics card #0 VRAM (MiB): 12227.00
+	Graphics card #0 deviceId: VideoController1
+	Graphics card #0 versionInfo: 32.0.16.1088
+	Memory slot #0 capacity (MiB): 32768.00
+	Memory slot #0 clockSpeed (GHz): 6.40
+	Memory slot #0 type: DDR5
+	Memory slot #1 capacity (MiB): 32768.00
+	Memory slot #1 clockSpeed (GHz): 6.40
+	Memory slot #1 type: DDR5
+	Virtual memory max (MiB): 69243.93
+	Virtual memory used (MiB): 43977.10
+	Swap memory total (MiB): 4096.00
+	Swap memory used (MiB): 986.30
+	Space in storage for jna.tmpdir (MiB): <path not set>
+	Space in storage for org.lwjgl.system.SharedLibraryExtractPath (MiB): <path not set>
+	Space in storage for io.netty.native.workdir (MiB): <path not set>
+	Space in storage for java.io.tmpdir (MiB): available: 238333.78, total: 1906691.00
+	Space in storage for workdir (MiB): available: 238333.78, total: 1906691.00
+	JVM Flags: 0 total; 
+	Debug Flags: 0 total; 
+	Launched Version: 21.11.48
+	Backend library: LWJGL version 3.3.3+5
+	Backend API: NVIDIA GeForce RTX 5070/PCIe/SSE2 GL version 3.3.0 NVIDIA 610.88, NVIDIA Corporation
+	Window size: 2560x1351
+	GFLW Platform: win32
+	Render Extensions: GL_ARB_buffer_storage, GL_KHR_debug, GL_ARB_vertex_attrib_binding, GL_ARB_direct_state_access, GL_EXT_texture_filter_anisotropic
+	GL debug messages: 
+	Is Modded: Definitely; Client brand changed to 'neoforge'; Server brand changed to 'neoforge'
+	Universe: 400921fb54442d18
+	Type: Integrated Server (map_client.txt)
+	Transparency: regular
+	Render Distance: 16/16 chunks
+	Resource Packs: vanilla, mod_resources, mod/voltaic (incompatible), mod/mezz_config, mod/neoforge (incompatible), mod/jei (incompatible)
+	Current Language: en_us
+	Locale: de_DE
+	System encoding: Cp1252
+	File encoding: UTF-8
+	CPU: 10x Intel(R) Core(TM) Ultra 5 225F
+	Server Running: true
+	Player Count: 1 / 8; [ServerPlayer['Dev'/16, l='ServerLevel[New World]', x=-348.66, y=63.94, z=350.59]]
+	Active Data Packs: vanilla, mod_data, mod/voltaic (incompatible), mod/mezz_config, mod/neoforge, mod/jei (incompatible)
+	Available Data Packs: minecart_improvements, redstone_experiments, trade_rebalance, vanilla, mod/jei (incompatible), mod/mezz_config, mod/neoforge, mod/voltaic (incompatible), mod_data
+	Enabled Feature Flags: minecraft:vanilla
+	World Generation: Stable
+	World Seed: 8508841086774597390
+	Suppressed Exceptions: ~~NONE~~
+	Class Processors: 
+		00,00%: neoforge:neoforge_dev_dist_cleaner
+		00,00%: neoforge:computing_frames (marker)
+		00,00%: neoforge:runtime_enum_extender
+		03,80%: neoforge:access_transformer
+		00,05%: neoforge:mixin
+		00,00%: neoforge:simple_processors_default (marker)
+		00,01%: neoforge.coremods:field_to_getter.net.minecraft.world.level.biome.biome
+		00,01%: neoforge.coremods:field_to_getter.net.minecraft.world.level.block.flowerpotblock
+		00,01%: neoforge.coremods:field_to_getter.net.minecraft.world.level.levelgen.structure.structure
+		00,24%: neoforge.coremods:method_redirector
+	Mod List: 
+		jei-1.21.11-neoforge-27.55.0.122.jar              |Just Enough Items             |jei                           |27.55.0.122         |Manifest: ad5a53542d5e09af9a040a99d23d2f54e28330ae7dd4403f7b3f4bf21d5e54ae
+		mezz_config-1.21.11-neoforge-0.7.1.jar            |MezzConfig                    |mezz_config                   |0.7.1               |Manifest: 52d7d39c0aa69614990015d8f4c812a522c1e3b53085e274a3d39cbd46cd1fa3
+		neoforge-21.11.48-client-extra-aka-minecraft-resou|Minecraft                     |minecraft                     |1.21.11             |Manifest: NOSIGNATURE
+		neoforge-21.11.48.jar                             |NeoForge                      |neoforge                      |21.11.48            |Manifest: NOSIGNATURE
+		main                                              |Voltaic                       |voltaic                       |1.2.4               |Manifest: NOSIGNATURE
+	Crash Report UUID: e1cdc936-d6c7-4cf0-b17f-5d6007c65729
+	FML: 10.0.36
+	NeoForge: 21.11.48

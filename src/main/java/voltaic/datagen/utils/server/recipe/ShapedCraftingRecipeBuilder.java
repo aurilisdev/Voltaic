@@ -13,7 +13,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.data.recipes.RecipeBuilder;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -80,7 +80,7 @@ public class ShapedCraftingRecipeBuilder implements RecipeBuilder {
     }
 
     public ShapedCraftingRecipeBuilder addKey(Character key, String parent, String tag) {
-	return addKey(key, itemTag(ResourceLocation.fromNamespaceAndPath(parent, tag)));
+	return addKey(key, itemTag(Identifier.fromNamespaceAndPath(parent, tag)));
     }
 
     public ShapedCraftingRecipeBuilder addKey(Character key, Item item) {
@@ -102,7 +102,7 @@ public class ShapedCraftingRecipeBuilder implements RecipeBuilder {
 	    if (isKeyNotUsed(character))
 		throw new UnsupportedOperationException("The key " + character + " is defined by never used!");
 	}
-	id = ResourceKey.create(Registries.RECIPE, ResourceLocation.fromNamespaceAndPath(parent, name));
+	id = ResourceKey.create(Registries.RECIPE, Identifier.fromNamespaceAndPath(parent, name));
 	save(output);
 	return this;
     }
@@ -118,7 +118,7 @@ public class ShapedCraftingRecipeBuilder implements RecipeBuilder {
 
     }
 
-    private static TagKey<Item> itemTag(ResourceLocation tag) {
+    private static TagKey<Item> itemTag(Identifier tag) {
 	return TagKey.create(Registries.ITEM, tag);
     }
 
@@ -156,6 +156,6 @@ public class ShapedCraftingRecipeBuilder implements RecipeBuilder {
 
     @Override
     public void save(RecipeOutput output, String name) {
-	save(output, ResourceKey.create(Registries.RECIPE, ResourceLocation.parse(name)));
+	save(output, ResourceKey.create(Registries.RECIPE, Identifier.parse(name)));
     }
 }

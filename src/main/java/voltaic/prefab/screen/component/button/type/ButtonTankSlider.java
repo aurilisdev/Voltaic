@@ -2,7 +2,7 @@ package voltaic.prefab.screen.component.button.type;
 
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import voltaic.Voltaic;
 import voltaic.api.screen.ITexture;
 import voltaic.prefab.screen.component.button.ScreenComponentButton;
@@ -57,7 +57,7 @@ public class ButtonTankSlider extends ScreenComponentButton<ButtonTankSlider> {
 	private final int textureV;
 	private final int imageWidth;
 	private final int imageHeight;
-	private final ResourceLocation loc;
+	private final Identifier loc;
 
 	private TankSliderTextures(int textureWidth, int textureHeight, int textureU, int textureV, int imageWidth,
 		int imageHeight) {
@@ -71,7 +71,7 @@ public class ButtonTankSlider extends ScreenComponentButton<ButtonTankSlider> {
 	}
 
 	@Override
-	public ResourceLocation getLocation() {
+	public Identifier getLocation() {
 	    return loc;
 	}
 

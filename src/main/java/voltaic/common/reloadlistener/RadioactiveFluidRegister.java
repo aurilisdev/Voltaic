@@ -23,7 +23,7 @@ import com.google.gson.JsonObject;
 import com.mojang.serialization.JsonOps;
 
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
@@ -76,17 +76,17 @@ public class RadioactiveFluidRegister extends SimplePreparableReloadListener<Jso
     protected JsonObject prepare(ResourceManager manager, ProfilerFiller profiler) {
 	JsonObject combined = new JsonObject();
 
-	List<Map.Entry<ResourceLocation, Resource>> resources = new ArrayList<>(
+	List<Map.Entry<Identifier, Resource>> resources = new ArrayList<>(
 		manager.listResources(FOLDER, RadioactiveFluidRegister::isJson).entrySet());
 	Collections.reverse(resources);
 
-	for (Map.Entry<ResourceLocation, Resource> entry : resources) {
-	    ResourceLocation loc = entry.getKey();
+	for (Map.Entry<Identifier, Resource> entry : resources) {
+	    Identifier loc = entry.getKey();
 	    final String namespace = loc.getNamespace();
 	    final String filePath = loc.getPath();
 	    final String dataPath = filePath.substring(FOLDER.length() + 1, filePath.length() - JSON_EXTENSION_LENGTH);
 
-	    final ResourceLocation jsonFile = ResourceLocation.fromNamespaceAndPath(namespace, dataPath);
+	    final Identifier jsonFile = Identifier.fromNamespaceAndPath(namespace, dataPath);
 
 	    Resource resource = entry.getValue();
 	    try (final InputStream inputStream = resource.open();
@@ -126,11 +126,11 @@ public class RadioactiveFluidRegister extends SimplePreparableReloadListener<Jso
 
 		key = key.substring(1);
 
-		tags.put(FluidTags.create(ResourceLocation.parse(key)), value);
+		tags.put(FluidTags.create(Identifier.parse(key)), value);
 
 	    } else {
 
-		radioactiveFluidMap.put(BuiltInRegistries.FLUID.getValue(ResourceLocation.parse(key)), value);
+		radioactiveFluidMap.put(BuiltInRegistries.FLUID.getValue(Identifier.parse(key)), value);
 
 	    }
 
@@ -182,7 +182,7 @@ public class RadioactiveFluidRegister extends SimplePreparableReloadListener<Jso
 	return getInstance().radioactiveFluidMap.getOrDefault(fluid, RadioactiveObject.ZERO);
     }
 
-    private static boolean isJson(final ResourceLocation filename) {
+    private static boolean isJson(final Identifier filename) {
 	return filename.getPath().contains(FILE_NAME + JSON_EXTENSION);
     }
 

@@ -4,13 +4,10 @@ import java.util.Collections;
 import java.util.List;
 
 import net.minecraft.util.FormattedCharSequence;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import voltaic.api.screen.ITexture;
 import voltaic.api.screen.component.TextPropertySupplier;
 import voltaic.prefab.screen.component.ScreenComponentGeneric;
 
-@OnlyIn(Dist.CLIENT)
 public abstract class AbstractScreenComponentInfo extends ScreenComponentGeneric {
     public static final TextPropertySupplier EMPTY = Collections::emptyList;
     public static final int SIZE = 26;

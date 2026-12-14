@@ -5,21 +5,18 @@ import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.texture.TextureAtlas;
+import net.minecraft.data.AtlasIds;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import voltaic.Voltaic;
 import voltaic.api.screen.ITexture;
 import voltaic.prefab.screen.component.ScreenComponentGeneric;
 import voltaic.prefab.utilities.math.Color;
 
-@OnlyIn(Dist.CLIENT)
 public abstract class AbstractScreenComponentGauge extends ScreenComponentGeneric {
 
-    public static final ResourceLocation TEXTURE = Voltaic.rl("textures/screen/component/fluid.png");
+    public static final Identifier TEXTURE = Voltaic.rl("textures/screen/component/fluid.png");
 
     public AbstractScreenComponentGauge(int x, int y) {
 	super(GaugeTextures.BACKGROUND_DEFAULT, x, y);
@@ -37,12 +34,12 @@ public abstract class AbstractScreenComponentGauge extends ScreenComponentGeneri
     @Override
     public void renderBackground(GuiGraphics graphics, int xAxis, int yAxis, int guiWidth, int guiHeight) {
 	super.renderBackground(graphics, xAxis, yAxis, guiWidth, guiHeight);
-	ResourceLocation texture = getTexture();
+	Identifier texture = getTexture();
 	int scale = getScaledLevel();
 
 	if (scale > 0) {
-	    ResourceLocation blocks = TextureAtlas.LOCATION_BLOCKS;
-	    TextureAtlasSprite sprite = Minecraft.getInstance().getTextureAtlas(blocks).apply(texture);
+	    Identifier blocks = AtlasIds.BLOCKS;
+	    TextureAtlasSprite sprite = Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(blocks).getSprite(texture);
 	    // 1.21.5 removed the explicit texture binding this used to do: blitSprite
 	    // resolves the sprite's atlas location
 	    // through RenderPipelines.GUI_TEXTURED's TextureStateShard, so the render pass
@@ -81,7 +78,7 @@ public abstract class AbstractScreenComponentGauge extends ScreenComponentGeneri
 
     protected abstract int getScaledLevel();
 
-    protected abstract ResourceLocation getTexture();
+    protected abstract Identifier getTexture();
 
     protected abstract List<? extends FormattedCharSequence> getTooltips();
 
@@ -95,10 +92,10 @@ public abstract class AbstractScreenComponentGauge extends ScreenComponentGeneri
 	private final int textureV;
 	private final int imageWidth;
 	private final int imageHeight;
-	private final ResourceLocation loc;
+	private final Identifier loc;
 
 	GaugeTextures(int textureWidth, int textureHeight, int textureU, int textureV, int imageWidth, int imageHeight,
-		ResourceLocation loc) {
+		Identifier loc) {
 	    this.textureWidth = textureWidth;
 	    this.textureHeight = textureHeight;
 	    this.textureU = textureU;
@@ -109,7 +106,7 @@ public abstract class AbstractScreenComponentGauge extends ScreenComponentGeneri
 	}
 
 	@Override
-	public ResourceLocation getLocation() {
+	public Identifier getLocation() {
 	    return loc;
 	}
 

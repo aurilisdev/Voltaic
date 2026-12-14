@@ -6,7 +6,7 @@ import org.joml.Quaternionf;
 
 import com.mojang.math.Transformation;
 
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import net.minecraft.client.resources.model.ModelState;
 import net.minecraft.core.Direction;
 

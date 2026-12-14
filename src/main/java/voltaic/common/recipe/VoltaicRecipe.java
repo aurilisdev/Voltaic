@@ -22,7 +22,7 @@ import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
+import voltaic.api.fluid.PropertyFluidTank;
 import voltaic.api.gas.GasStack;
 import voltaic.api.gas.GasTank;
 import voltaic.common.recipe.recipeutils.CountableIngredient;
@@ -244,7 +244,7 @@ public abstract class VoltaicRecipe implements Recipe<VoltaicRecipe>, RecipeInpu
     }
 
     public static Pair<List<Integer>, Boolean> areFluidsValid(List<FluidIngredient> ingredients,
-	    FluidTank[] fluidTanks) {
+	    PropertyFluidTank[] fluidTanks) {
 	Boolean valid = true;
 	List<Integer> tankOrientation = new ArrayList<>();
 	for (int i = 0; i < ingredients.size(); i++) {

@@ -9,7 +9,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.data.recipes.RecipeBuilder;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -59,7 +59,7 @@ public class ShapelessCraftingRecipeBuilder implements RecipeBuilder {
     }
 
     public ShapelessCraftingRecipeBuilder addIngredient(String parent, String tag) {
-	return addIngredient(itemTag(ResourceLocation.fromNamespaceAndPath(parent, tag)));
+	return addIngredient(itemTag(Identifier.fromNamespaceAndPath(parent, tag)));
     }
 
     public ShapelessCraftingRecipeBuilder addIngredient(TagKey<Item> tag) {
@@ -82,12 +82,12 @@ public class ShapelessCraftingRecipeBuilder implements RecipeBuilder {
     }
 
     public ShapelessCraftingRecipeBuilder complete(String parent, String name, RecipeOutput output) {
-	id = ResourceKey.create(Registries.RECIPE, ResourceLocation.fromNamespaceAndPath(parent, name));
+	id = ResourceKey.create(Registries.RECIPE, Identifier.fromNamespaceAndPath(parent, name));
 	save(output);
 	return this;
     }
 
-    private static TagKey<Item> itemTag(ResourceLocation tag) {
+    private static TagKey<Item> itemTag(Identifier tag) {
 	return TagKey.create(Registries.ITEM, tag);
     }
 

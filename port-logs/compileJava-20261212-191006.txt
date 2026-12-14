@@ -1,0 +1,338 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.2.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+Settings file 'C:\Users\Bruker\Desktop\Modding 1.21\Voltaic\settings.gradle': line 19
+Properties should be assigned using the 'propName = value' syntax. Setting a property via the Gradle-generated 'propName value' or 'propName(value)' syntax in Groovy DSL has been deprecated. This is scheduled to be removed in Gradle 10. Use assignment ('url = <value>') instead. Consult the upgrading guide for further information: https://docs.gradle.org/9.2.1/userguide/upgrading_version_8.html#groovy_space_assignment_syntax
+	at settings_9k01bol3t9414ryaqb7bq3prk$_run_closure1$_closure3$_closure7.doCall$original(C:\Users\Bruker\Desktop\Modding 1.21\Voltaic\settings.gradle:19)
+	(Run with --stacktrace to get the full stack trace of this deprecation warning.)
+	at settings_9k01bol3t9414ryaqb7bq3prk$_run_closure1$_closure3.doCall$original(C:\Users\Bruker\Desktop\Modding 1.21\Voltaic\settings.gradle:18)
+	(Run with --stacktrace to get the full stack trace of this deprecation warning.)
+Settings file 'C:\Users\Bruker\Desktop\Modding 1.21\Voltaic\settings.gradle': line 22
+Properties should be assigned using the 'propName = value' syntax. Setting a property via the Gradle-generated 'propName value' or 'propName(value)' syntax in Groovy DSL has been deprecated. This is scheduled to be removed in Gradle 10. Use assignment ('url = <value>') instead. Consult the upgrading guide for further information: https://docs.gradle.org/9.2.1/userguide/upgrading_version_8.html#groovy_space_assignment_syntax
+	at settings_9k01bol3t9414ryaqb7bq3prk$_run_closure1$_closure3$_closure8.doCall$original(C:\Users\Bruker\Desktop\Modding 1.21\Voltaic\settings.gradle:22)
+	(Run with --stacktrace to get the full stack trace of this deprecation warning.)
+	at settings_9k01bol3t9414ryaqb7bq3prk$_run_closure1$_closure3.doCall$original(C:\Users\Bruker\Desktop\Modding 1.21\Voltaic\settings.gradle:21)
+	(Run with --stacktrace to get the full stack trace of this deprecation warning.)
+
+> Configure project :
+Build file 'C:\Users\Bruker\Desktop\Modding 1.21\Voltaic\build.gradle': line 161
+The archives configuration has been deprecated for artifact declaration. This will fail with an error in Gradle 10. Add artifacts as direct task dependencies of the 'assemble' task instead of declaring them in the archives configuration. Consult the upgrading guide for further information: https://docs.gradle.org/9.2.1/userguide/upgrading_version_9.html#sec:archives-configuration
+	at build_134jw6tcmfadj9j8yv8r0zpuk$_run_closure12.doCall$original(C:\Users\Bruker\Desktop\Modding 1.21\Voltaic\build.gradle:161)
+	(Run with --stacktrace to get the full stack trace of this deprecation warning.)
+Build file 'C:\Users\Bruker\Desktop\Modding 1.21\Voltaic\build.gradle': line 162
+The archives configuration has been deprecated for artifact declaration. This will fail with an error in Gradle 10. Add artifacts as direct task dependencies of the 'assemble' task instead of declaring them in the archives configuration. Consult the upgrading guide for further information: https://docs.gradle.org/9.2.1/userguide/upgrading_version_9.html#sec:archives-configuration
+	at build_134jw6tcmfadj9j8yv8r0zpuk$_run_closure12.doCall$original(C:\Users\Bruker\Desktop\Modding 1.21\Voltaic\build.gradle:162)
+	(Run with --stacktrace to get the full stack trace of this deprecation warning.)
+Build file 'C:\Users\Bruker\Desktop\Modding 1.21\Voltaic\build.gradle': line 173
+Properties should be assigned using the 'propName = value' syntax. Setting a property via the Gradle-generated 'propName value' or 'propName(value)' syntax in Groovy DSL has been deprecated. This is scheduled to be removed in Gradle 10. Use assignment ('url = <value>') instead. Consult the upgrading guide for further information: https://docs.gradle.org/9.2.1/userguide/upgrading_version_8.html#groovy_space_assignment_syntax
+	at build_134jw6tcmfadj9j8yv8r0zpuk$_run_closure13$_closure27$_closure29.doCall$original(C:\Users\Bruker\Desktop\Modding 1.21\Voltaic\build.gradle:173)
+	(Run with --stacktrace to get the full stack trace of this deprecation warning.)
+	at build_134jw6tcmfadj9j8yv8r0zpuk$_run_closure13$_closure27.doCall$original(C:\Users\Bruker\Desktop\Modding 1.21\Voltaic\build.gradle:172)
+	(Run with --stacktrace to get the full stack trace of this deprecation warning.)
+
+> Task :createMinecraftArtifacts UP-TO-DATE
+
+> Task :compileJava
+C:\Users\Bruker\Desktop\Modding 1.21\Voltaic\src\main\java\voltaic\compatibility\jei\recipecategories\fluid2fluid\Fluid2FluidRecipeCategory.java:15: Warnung: [removal] IFluidHandler in net.neoforged.neoforge.fluids.capability ist veraltet und wurde zum Entfernen markiert
+import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
+                                               ^
+C:\Users\Bruker\Desktop\Modding 1.21\Voltaic\src\main\java\voltaic\compatibility\jei\recipecategories\fluid2gas\Fluid2GasRecipeCategory.java:15: Warnung: [removal] IFluidHandler in net.neoforged.neoforge.fluids.capability ist veraltet und wurde zum Entfernen markiert
+import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
+                                               ^
+C:\Users\Bruker\Desktop\Modding 1.21\Voltaic\src\main\java\voltaic\compatibility\jei\recipecategories\fluid2item\Fluid2ItemRecipeCategory.java:15: Warnung: [removal] IFluidHandler in net.neoforged.neoforge.fluids.capability ist veraltet und wurde zum Entfernen markiert
+import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
+                                               ^
+C:\Users\Bruker\Desktop\Modding 1.21\Voltaic\src\main\java\voltaic\compatibility\jei\recipecategories\fluiditem2fluid\FluidItem2FluidRecipeCategory.java:15: Warnung: [removal] IFluidHandler in net.neoforged.neoforge.fluids.capability ist veraltet und wurde zum Entfernen markiert
+import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
+                                               ^
+C:\Users\Bruker\Desktop\Modding 1.21\Voltaic\src\main\java\voltaic\compatibility\jei\recipecategories\fluiditem2gas\FluidItem2GasRecipeCategory.java:15: Warnung: [removal] IFluidHandler in net.neoforged.neoforge.fluids.capability ist veraltet und wurde zum Entfernen markiert
+import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
+                                               ^
+C:\Users\Bruker\Desktop\Modding 1.21\Voltaic\src\main\java\voltaic\compatibility\jei\recipecategories\fluiditem2item\FluidItem2ItemRecipeCategory.java:15: Warnung: [removal] IFluidHandler in net.neoforged.neoforge.fluids.capability ist veraltet und wurde zum Entfernen markiert
+import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
+                                               ^
+C:\Users\Bruker\Desktop\Modding 1.21\Voltaic\src\main\java\voltaic\compatibility\jei\recipecategories\item2item\Item2ItemRecipeCategory.java:12: Warnung: [removal] IFluidHandler in net.neoforged.neoforge.fluids.capability ist veraltet und wurde zum Entfernen markiert
+import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
+                                               ^
+C:\Users\Bruker\Desktop\Modding 1.21\Voltaic\src\main\java\voltaic\prefab\screen\component\types\ScreenComponentCondensedFluid.java:15: Warnung: [removal] IFluidHandler in net.neoforged.neoforge.fluids.capability ist veraltet und wurde zum Entfernen markiert
+import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
+                                               ^
+C:\Users\Bruker\Desktop\Modding 1.21\Voltaic\src\main\java\voltaic\prefab\tile\GenericTile.java:251: Warnung: [removal] IItemHandler in net.neoforged.neoforge.items ist veraltet und wurde zum Entfernen markiert
+    public IItemHandler getItemHandlerCapability(@Nullable Direction side) {
+           ^
+C:\Users\Bruker\Desktop\Modding 1.21\Voltaic\src\main\java\voltaic\prefab\tile\GenericTile.java:257: Warnung: [removal] IEnergyStorage in net.neoforged.neoforge.energy ist veraltet und wurde zum Entfernen markiert
+    public IEnergyStorage getForgeEnergyCapability(@Nullable Direction side) {
+           ^
+C:\Users\Bruker\Desktop\Modding 1.21\Voltaic\src\main\java\voltaic\prefab\tile\components\type\ComponentInventory.java:50: Warnung: [removal] IItemHandlerModifiable in net.neoforged.neoforge.items ist veraltet und wurde zum Entfernen markiert
+    private final IItemHandlerModifiable[] sidedOptionals = IndexedSidedInvWrapper.create(this, Direction.values());
+                  ^
+C:\Users\Bruker\Desktop\Modding 1.21\Voltaic\src\main\java\voltaic\prefab\tile\components\type\ComponentInventory.java:210: Warnung: [removal] IItemHandler in net.neoforged.neoforge.items ist veraltet und wurde zum Entfernen markiert
+    public IItemHandler getCapability(@Nullable Direction side, CapabilityInputType type) {
+           ^
+C:\Users\Bruker\Desktop\Modding 1.21\Voltaic\src\main\java\voltaic\common\item\subtype\SubtypeItemUpgrade.java:168: Warnung: [removal] IItemHandler in net.neoforged.neoforge.items ist veraltet und wurde zum Entfernen markiert
+	IItemHandler item = itemCapability == null ? null : IItemHandler.of(itemCapability);
+	^
+C:\Users\Bruker\Desktop\Modding 1.21\Voltaic\src\main\java\voltaic\common\item\subtype\SubtypeItemUpgrade.java:168: Warnung: [removal] IItemHandler in net.neoforged.neoforge.items ist veraltet und wurde zum Entfernen markiert
+	IItemHandler item = itemCapability == null ? null : IItemHandler.of(itemCapability);
+	                                                    ^
+C:\Users\Bruker\Desktop\Modding 1.21\Voltaic\src\main\java\voltaic\common\item\subtype\SubtypeItemUpgrade.java:188: Warnung: [removal] IItemHandler in net.neoforged.neoforge.items ist veraltet und wurde zum Entfernen markiert
+	IItemHandler item = itemCapability == null ? null : IItemHandler.of(itemCapability);
+	^
+C:\Users\Bruker\Desktop\Modding 1.21\Voltaic\src\main\java\voltaic\common\item\subtype\SubtypeItemUpgrade.java:188: Warnung: [removal] IItemHandler in net.neoforged.neoforge.items ist veraltet und wurde zum Entfernen markiert
+	IItemHandler item = itemCapability == null ? null : IItemHandler.of(itemCapability);
+	                                                    ^
+C:\Users\Bruker\Desktop\Modding 1.21\Voltaic\src\main\java\voltaic\common\item\subtype\SubtypeItemUpgrade.java:197: Warnung: [removal] IItemHandler in net.neoforged.neoforge.items ist veraltet und wurde zum Entfernen markiert
+    public static void removeItemFromHandler(IItemHandler handler, ComponentInventory inv, int slot) {
+                                             ^
+C:\Users\Bruker\Desktop\Modding 1.21\Voltaic\src\main\java\voltaic\common\item\subtype\SubtypeItemUpgrade.java:198: Warnung: [removal] getSlots() in IItemHandler ist veraltet und wurde zum Entfernen markiert
+	for (int i = 0; i < handler.getSlots(); i++) {
+	                           ^
+C:\Users\Bruker\Desktop\Modding 1.21\Voltaic\src\main\java\voltaic\common\item\subtype\SubtypeItemUpgrade.java:199: Warnung: [removal] getStackInSlot(int) in IItemHandler ist veraltet und wurde zum Entfernen markiert
+	    ItemStack stack = handler.getStackInSlot(i);
+	                             ^
+C:\Users\Bruker\Desktop\Modding 1.21\Voltaic\src\main\java\voltaic\common\item\subtype\SubtypeItemUpgrade.java:208: Warnung: [removal] extractItem(int,int,boolean) in IItemHandler ist veraltet und wurde zum Entfernen markiert
+		    ItemStack removed = handler.extractItem(i, taken, false);
+		                               ^
+C:\Users\Bruker\Desktop\Modding 1.21\Voltaic\src\main\java\voltaic\common\item\subtype\SubtypeItemUpgrade.java:215: Warnung: [removal] extractItem(int,int,boolean) in IItemHandler ist veraltet und wurde zum Entfernen markiert
+		    inv.getItem(slot).grow(handler.extractItem(i, canTake, false).getCount());
+		                                  ^
+C:\Users\Bruker\Desktop\Modding 1.21\Voltaic\src\main\java\voltaic\common\item\subtype\SubtypeItemUpgrade.java:231: Warnung: [removal] IItemHandler in net.neoforged.neoforge.items ist veraltet und wurde zum Entfernen markiert
+	IItemHandler item = itemCapability == null ? null : IItemHandler.of(itemCapability);
+	^
+C:\Users\Bruker\Desktop\Modding 1.21\Voltaic\src\main\java\voltaic\common\item\subtype\SubtypeItemUpgrade.java:231: Warnung: [removal] IItemHandler in net.neoforged.neoforge.items ist veraltet und wurde zum Entfernen markiert
+	IItemHandler item = itemCapability == null ? null : IItemHandler.of(itemCapability);
+	                                                    ^
+C:\Users\Bruker\Desktop\Modding 1.21\Voltaic\src\main\java\voltaic\common\item\subtype\SubtypeItemUpgrade.java:247: Warnung: [removal] IItemHandler in net.neoforged.neoforge.items ist veraltet und wurde zum Entfernen markiert
+	IItemHandler item = itemCapability == null ? null : IItemHandler.of(itemCapability);
+	^
+C:\Users\Bruker\Desktop\Modding 1.21\Voltaic\src\main\java\voltaic\common\item\subtype\SubtypeItemUpgrade.java:247: Warnung: [removal] IItemHandler in net.neoforged.neoforge.items ist veraltet und wurde zum Entfernen markiert
+	IItemHandler item = itemCapability == null ? null : IItemHandler.of(itemCapability);
+	                                                    ^
+C:\Users\Bruker\Desktop\Modding 1.21\Voltaic\src\main\java\voltaic\common\item\subtype\SubtypeItemUpgrade.java:259: Warnung: [removal] IItemHandler in net.neoforged.neoforge.items ist veraltet und wurde zum Entfernen markiert
+    private static void addItemToHandler(IItemHandler handler, ComponentInventory inv, int index) {
+                                         ^
+C:\Users\Bruker\Desktop\Modding 1.21\Voltaic\src\main\java\voltaic\common\item\subtype\SubtypeItemUpgrade.java:260: Warnung: [removal] getSlots() in IItemHandler ist veraltet und wurde zum Entfernen markiert
+	for (int i = 0; i < handler.getSlots(); i++) {
+	                           ^
+C:\Users\Bruker\Desktop\Modding 1.21\Voltaic\src\main\java\voltaic\common\item\subtype\SubtypeItemUpgrade.java:261: Warnung: [removal] insertItem(int,ItemStack,boolean) in IItemHandler ist veraltet und wurde zum Entfernen markiert
+	    ItemStack used = handler.insertItem(i, inv.getItem(index), false);
+	                            ^
+C:\Users\Bruker\Desktop\Modding 1.21\Voltaic\src\main\java\voltaic\api\inventory\IndexedSidedInvWrapper.java:13: Warnung: [removal] IItemHandlerModifiable in net.neoforged.neoforge.items ist veraltet und wurde zum Entfernen markiert
+public class IndexedSidedInvWrapper implements IItemHandlerModifiable {
+                                               ^
+C:\Users\Bruker\Desktop\Modding 1.21\Voltaic\src\main\java\voltaic\api\inventory\IndexedSidedInvWrapper.java:170: Warnung: [removal] isItemValid(int,ItemStack) in IItemHandler ist veraltet und wurde zum Entfernen markiert
+    public boolean isItemValid(int slot, ItemStack stack) {
+                   ^
+C:\Users\Bruker\Desktop\Modding 1.21\Voltaic\src\main\java\voltaic\api\inventory\IndexedSidedInvWrapper.java:165: Warnung: [removal] getSlotLimit(int) in IItemHandler ist veraltet und wurde zum Entfernen markiert
+    public int getSlotLimit(int slot) {
+               ^
+C:\Users\Bruker\Desktop\Modding 1.21\Voltaic\src\main\java\voltaic\api\inventory\IndexedSidedInvWrapper.java:142: Warnung: [removal] extractItem(int,int,boolean) in IItemHandler ist veraltet und wurde zum Entfernen markiert
+    public ItemStack extractItem(int slot, int amount, boolean simulate) {
+                     ^
+C:\Users\Bruker\Desktop\Modding 1.21\Voltaic\src\main\java\voltaic\api\inventory\IndexedSidedInvWrapper.java:77: Warnung: [removal] insertItem(int,ItemStack,boolean) in IItemHandler ist veraltet und wurde zum Entfernen markiert
+    public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
+                     ^
+C:\Users\Bruker\Desktop\Modding 1.21\Voltaic\src\main\java\voltaic\api\inventory\IndexedSidedInvWrapper.java:71: Warnung: [removal] getStackInSlot(int) in IItemHandler ist veraltet und wurde zum Entfernen markiert
+    public ItemStack getStackInSlot(int slot) {
+                     ^
+C:\Users\Bruker\Desktop\Modding 1.21\Voltaic\src\main\java\voltaic\api\inventory\IndexedSidedInvWrapper.java:66: Warnung: [removal] getSlots() in IItemHandler ist veraltet und wurde zum Entfernen markiert
+    public int getSlots() {
+               ^
+C:\Users\Bruker\Desktop\Modding 1.21\Voltaic\src\main\java\voltaic\api\inventory\IndexedSidedInvWrapper.java:32: Warnung: [removal] IItemHandlerModifiable in net.neoforged.neoforge.items ist veraltet und wurde zum Entfernen markiert
+    public static IItemHandlerModifiable[] create(ComponentInventory inv, Direction... sides) {
+                  ^
+C:\Users\Bruker\Desktop\Modding 1.21\Voltaic\src\main\java\voltaic\api\inventory\IndexedSidedInvWrapper.java:33: Warnung: [removal] IItemHandlerModifiable in net.neoforged.neoforge.items ist veraltet und wurde zum Entfernen markiert
+	IItemHandlerModifiable[] ret = new IItemHandlerModifiable[sides.length];
+	^
+C:\Users\Bruker\Desktop\Modding 1.21\Voltaic\src\main\java\voltaic\api\inventory\IndexedSidedInvWrapper.java:33: Warnung: [removal] IItemHandlerModifiable in net.neoforged.neoforge.items ist veraltet und wurde zum Entfernen markiert
+	IItemHandlerModifiable[] ret = new IItemHandlerModifiable[sides.length];
+	                                   ^
+C:\Users\Bruker\Desktop\Modding 1.21\Voltaic\src\main\java\voltaic\api\multiblock\assemblybased\TileMultiblockController.java:163: Warnung: [removal] IItemHandler in net.neoforged.neoforge.items ist veraltet und wurde zum Entfernen markiert
+    public @Nullable IItemHandler getSlaveItemHandlerCapability(TileMultiblockSlave slave, @Nullable Direction side) {
+                     ^
+C:\Users\Bruker\Desktop\Modding 1.21\Voltaic\src\main\java\voltaic\api\multiblock\assemblybased\TileMultiblockSlave.java:263: Warnung: [removal] IItemHandler in net.neoforged.neoforge.items ist veraltet und wurde zum Entfernen markiert
+    public @Nullable IItemHandler getItemHandlerCapability(@Nullable Direction side) {
+                     ^
+C:\Users\Bruker\Desktop\Modding 1.21\Voltaic\src\main\java\voltaic\api\multiblock\subnodebased\parent\IMultiblockParentTile.java:143: Warnung: [removal] IItemHandler in net.neoforged.neoforge.items ist veraltet und wurde zum Entfernen markiert
+    default IItemHandler getSubnodeItemHandlerCapability(TileMultiSubnode subnode, @Nullable Direction side) {
+            ^
+C:\Users\Bruker\Desktop\Modding 1.21\Voltaic\src\main\java\voltaic\api\multiblock\subnodebased\TileMultiSubnode.java:85: Warnung: [removal] IItemHandler in net.neoforged.neoforge.items ist veraltet und wurde zum Entfernen markiert
+    public IItemHandler getItemHandlerCapability(@Nullable Direction side) {
+           ^
+C:\Users\Bruker\Desktop\Modding 1.21\Voltaic\src\main\java\voltaic\compatibility\jei\recipecategories\fluid2fluid\Fluid2FluidRecipeCategory.java:59: Warnung: [removal] IFluidHandlerItem in net.neoforged.neoforge.fluids.capability ist veraltet und wurde zum Entfernen markiert
+		IFluidHandlerItem handler = TransferBridges.fluidContainerItem(bucket);
+		^
+C:\Users\Bruker\Desktop\Modding 1.21\Voltaic\src\main\java\voltaic\compatibility\jei\recipecategories\fluid2fluid\Fluid2FluidRecipeCategory.java:63: Warnung: [removal] fill(FluidStack,FluidAction) in IFluidHandler ist veraltet und wurde zum Entfernen markiert
+		    handler.fill(stack, FluidAction.EXECUTE);
+		           ^
+C:\Users\Bruker\Desktop\Modding 1.21\Voltaic\src\main\java\voltaic\compatibility\jei\recipecategories\fluid2fluid\Fluid2FluidRecipeCategory.java:65: Warnung: [removal] getContainer() in IFluidHandlerItem ist veraltet und wurde zum Entfernen markiert
+		    bucket = handler.getContainer();
+		                    ^
+C:\Users\Bruker\Desktop\Modding 1.21\Voltaic\src\main\java\voltaic\compatibility\jei\recipecategories\fluid2fluid\Fluid2FluidRecipeCategory.java:84: Warnung: [removal] IFluidHandlerItem in net.neoforged.neoforge.fluids.capability ist veraltet und wurde zum Entfernen markiert
+	IFluidHandlerItem handler = TransferBridges.fluidContainerItem(bucket);
+	^
+C:\Users\Bruker\Desktop\Modding 1.21\Voltaic\src\main\java\voltaic\compatibility\jei\recipecategories\fluid2fluid\Fluid2FluidRecipeCategory.java:88: Warnung: [removal] fill(FluidStack,FluidAction) in IFluidHandler ist veraltet und wurde zum Entfernen markiert
+	    handler.fill(recipe.getFluidRecipeOutput(), FluidAction.EXECUTE);
+	           ^
+C:\Users\Bruker\Desktop\Modding 1.21\Voltaic\src\main\java\voltaic\compatibility\jei\recipecategories\fluid2fluid\Fluid2FluidRecipeCategory.java:90: Warnung: [removal] getContainer() in IFluidHandlerItem ist veraltet und wurde zum Entfernen markiert
+	    bucket = handler.getContainer();
+	                    ^
+C:\Users\Bruker\Desktop\Modding 1.21\Voltaic\src\main\java\voltaic\compatibility\jei\recipecategories\fluid2fluid\Fluid2FluidRecipeCategory.java:103: Warnung: [removal] fill(FluidStack,FluidAction) in IFluidHandler ist veraltet und wurde zum Entfernen markiert
+		    handler.fill(stack.getFullStack(), FluidAction.EXECUTE);
+		           ^
+C:\Users\Bruker\Desktop\Modding 1.21\Voltaic\src\main\java\voltaic\compatibility\jei\recipecategories\fluid2fluid\Fluid2FluidRecipeCategory.java:105: Warnung: [removal] getContainer() in IFluidHandlerItem ist veraltet und wurde zum Entfernen markiert
+		    temp = handler.getContainer();
+		                  ^
+C:\Users\Bruker\Desktop\Modding 1.21\Voltaic\src\main\java\voltaic\compatibility\jei\recipecategories\fluid2gas\Fluid2GasRecipeCategory.java:60: Warnung: [removal] IFluidHandlerItem in net.neoforged.neoforge.fluids.capability ist veraltet und wurde zum Entfernen markiert
+		IFluidHandlerItem handler = TransferBridges.fluidContainerItem(bucket);
+		^
+C:\Users\Bruker\Desktop\Modding 1.21\Voltaic\src\main\java\voltaic\compatibility\jei\recipecategories\fluid2gas\Fluid2GasRecipeCategory.java:64: Warnung: [removal] fill(FluidStack,FluidAction) in IFluidHandler ist veraltet und wurde zum Entfernen markiert
+		    handler.fill(stack, FluidAction.EXECUTE);
+		           ^
+C:\Users\Bruker\Desktop\Modding 1.21\Voltaic\src\main\java\voltaic\compatibility\jei\recipecategories\fluid2gas\Fluid2GasRecipeCategory.java:66: Warnung: [removal] getContainer() in IFluidHandlerItem ist veraltet und wurde zum Entfernen markiert
+		    bucket = handler.getContainer();
+		                    ^
+C:\Users\Bruker\Desktop\Modding 1.21\Voltaic\src\main\java\voltaic\compatibility\jei\recipecategories\fluid2item\Fluid2ItemRecipeCategory.java:64: Warnung: [removal] IFluidHandlerItem in net.neoforged.neoforge.fluids.capability ist veraltet und wurde zum Entfernen markiert
+		IFluidHandlerItem handler = TransferBridges.fluidContainerItem(bucket);
+		^
+C:\Users\Bruker\Desktop\Modding 1.21\Voltaic\src\main\java\voltaic\compatibility\jei\recipecategories\fluid2item\Fluid2ItemRecipeCategory.java:68: Warnung: [removal] fill(FluidStack,FluidAction) in IFluidHandler ist veraltet und wurde zum Entfernen markiert
+		    handler.fill(stack, FluidAction.EXECUTE);
+		           ^
+C:\Users\Bruker\Desktop\Modding 1.21\Voltaic\src\main\java\voltaic\compatibility\jei\recipecategories\fluid2item\Fluid2ItemRecipeCategory.java:70: Warnung: [removal] getContainer() in IFluidHandlerItem ist veraltet und wurde zum Entfernen markiert
+		    bucket = handler.getContainer();
+		                    ^
+C:\Users\Bruker\Desktop\Modding 1.21\Voltaic\src\main\java\voltaic\compatibility\jei\recipecategories\fluid2item\Fluid2ItemRecipeCategory.java:93: Warnung: [removal] IFluidHandlerItem in net.neoforged.neoforge.fluids.capability ist veraltet und wurde zum Entfernen markiert
+		IFluidHandlerItem handler = TransferBridges.fluidContainerItem(temp);
+		^
+C:\Users\Bruker\Desktop\Modding 1.21\Voltaic\src\main\java\voltaic\compatibility\jei\recipecategories\fluid2item\Fluid2ItemRecipeCategory.java:97: Warnung: [removal] fill(FluidStack,FluidAction) in IFluidHandler ist veraltet und wurde zum Entfernen markiert
+		    handler.fill(stack.getFullStack(), FluidAction.EXECUTE);
+		           ^
+C:\Users\Bruker\Desktop\Modding 1.21\Voltaic\src\main\java\voltaic\compatibility\jei\recipecategories\fluid2item\Fluid2ItemRecipeCategory.java:99: Warnung: [removal] getContainer() in IFluidHandlerItem ist veraltet und wurde zum Entfernen markiert
+		    temp = handler.getContainer();
+		                  ^
+C:\Users\Bruker\Desktop\Modding 1.21\Voltaic\src\main\java\voltaic\compatibility\jei\recipecategories\fluiditem2fluid\FluidItem2FluidRecipeCategory.java:69: Warnung: [removal] IFluidHandlerItem in net.neoforged.neoforge.fluids.capability ist veraltet und wurde zum Entfernen markiert
+		IFluidHandlerItem handler = TransferBridges.fluidContainerItem(bucket);
+		^
+C:\Users\Bruker\Desktop\Modding 1.21\Voltaic\src\main\java\voltaic\compatibility\jei\recipecategories\fluiditem2fluid\FluidItem2FluidRecipeCategory.java:73: Warnung: [removal] fill(FluidStack,FluidAction) in IFluidHandler ist veraltet und wurde zum Entfernen markiert
+		    handler.fill(stack, FluidAction.EXECUTE);
+		           ^
+C:\Users\Bruker\Desktop\Modding 1.21\Voltaic\src\main\java\voltaic\compatibility\jei\recipecategories\fluiditem2fluid\FluidItem2FluidRecipeCategory.java:75: Warnung: [removal] getContainer() in IFluidHandlerItem ist veraltet und wurde zum Entfernen markiert
+		    bucket = handler.getContainer();
+		                    ^
+C:\Users\Bruker\Desktop\Modding 1.21\Voltaic\src\main\java\voltaic\compatibility\jei\recipecategories\fluiditem2fluid\FluidItem2FluidRecipeCategory.java:95: Warnung: [removal] IFluidHandlerItem in net.neoforged.neoforge.fluids.capability ist veraltet und wurde zum Entfernen markiert
+	IFluidHandlerItem handler = TransferBridges.fluidContainerItem(bucket);
+	^
+C:\Users\Bruker\Desktop\Modding 1.21\Voltaic\src\main\java\voltaic\compatibility\jei\recipecategories\fluiditem2fluid\FluidItem2FluidRecipeCategory.java:98: Warnung: [removal] fill(FluidStack,FluidAction) in IFluidHandler ist veraltet und wurde zum Entfernen markiert
+	    handler.fill(recipe.getFluidRecipeOutput(), FluidAction.EXECUTE);
+	           ^
+C:\Users\Bruker\Desktop\Modding 1.21\Voltaic\src\main\java\voltaic\compatibility\jei\recipecategories\fluiditem2fluid\FluidItem2FluidRecipeCategory.java:100: Warnung: [removal] getContainer() in IFluidHandlerItem ist veraltet und wurde zum Entfernen markiert
+	    bucket = handler.getContainer();
+	                    ^
+C:\Users\Bruker\Desktop\Modding 1.21\Voltaic\src\main\java\voltaic\compatibility\jei\recipecategories\fluiditem2fluid\FluidItem2FluidRecipeCategory.java:112: Warnung: [removal] fill(FluidStack,FluidAction) in IFluidHandler ist veraltet und wurde zum Entfernen markiert
+		    handler.fill(stack.getFullStack(), FluidAction.EXECUTE);
+		           ^
+C:\Users\Bruker\Desktop\Modding 1.21\Voltaic\src\main\java\voltaic\compatibility\jei\recipecategories\fluiditem2fluid\FluidItem2FluidRecipeCategory.java:114: Warnung: [removal] getContainer() in IFluidHandlerItem ist veraltet und wurde zum Entfernen markiert
+		    temp = handler.getContainer();
+		                  ^
+C:\Users\Bruker\Desktop\Modding 1.21\Voltaic\src\main\java\voltaic\compatibility\jei\recipecategories\fluiditem2gas\FluidItem2GasRecipeCategory.java:48: Warnung: [removal] IFluidHandlerItem in net.neoforged.neoforge.fluids.capability ist veraltet und wurde zum Entfernen markiert
+		IFluidHandlerItem handler = TransferBridges.fluidContainerItem(bucket);
+		^
+C:\Users\Bruker\Desktop\Modding 1.21\Voltaic\src\main\java\voltaic\compatibility\jei\recipecategories\fluiditem2gas\FluidItem2GasRecipeCategory.java:52: Warnung: [removal] fill(FluidStack,FluidAction) in IFluidHandler ist veraltet und wurde zum Entfernen markiert
+		    handler.fill(stack, FluidAction.EXECUTE);
+		           ^
+C:\Users\Bruker\Desktop\Modding 1.21\Voltaic\src\main\java\voltaic\compatibility\jei\recipecategories\fluiditem2gas\FluidItem2GasRecipeCategory.java:54: Warnung: [removal] getContainer() in IFluidHandlerItem ist veraltet und wurde zum Entfernen markiert
+		    bucket = handler.getContainer();
+		                    ^
+C:\Users\Bruker\Desktop\Modding 1.21\Voltaic\src\main\java\voltaic\compatibility\jei\recipecategories\fluiditem2gas\FluidItem2GasRecipeCategory.java:89: Warnung: [removal] IFluidHandlerItem in net.neoforged.neoforge.fluids.capability ist veraltet und wurde zum Entfernen markiert
+		IFluidHandlerItem handler = TransferBridges.fluidContainerItem(temp);
+		^
+C:\Users\Bruker\Desktop\Modding 1.21\Voltaic\src\main\java\voltaic\compatibility\jei\recipecategories\fluiditem2gas\FluidItem2GasRecipeCategory.java:93: Warnung: [removal] fill(FluidStack,FluidAction) in IFluidHandler ist veraltet und wurde zum Entfernen markiert
+		    handler.fill(stack.getFullStack(), FluidAction.EXECUTE);
+		           ^
+C:\Users\Bruker\Desktop\Modding 1.21\Voltaic\src\main\java\voltaic\compatibility\jei\recipecategories\fluiditem2gas\FluidItem2GasRecipeCategory.java:95: Warnung: [removal] getContainer() in IFluidHandlerItem ist veraltet und wurde zum Entfernen markiert
+		    temp = handler.getContainer();
+		                  ^
+C:\Users\Bruker\Desktop\Modding 1.21\Voltaic\src\main\java\voltaic\compatibility\jei\recipecategories\fluiditem2item\FluidItem2ItemRecipeCategory.java:69: Warnung: [removal] IFluidHandlerItem in net.neoforged.neoforge.fluids.capability ist veraltet und wurde zum Entfernen markiert
+		IFluidHandlerItem handler = TransferBridges.fluidContainerItem(bucket);
+		^
+C:\Users\Bruker\Desktop\Modding 1.21\Voltaic\src\main\java\voltaic\compatibility\jei\recipecategories\fluiditem2item\FluidItem2ItemRecipeCategory.java:72: Warnung: [removal] fill(FluidStack,FluidAction) in IFluidHandler ist veraltet und wurde zum Entfernen markiert
+		    handler.fill(stack, FluidAction.EXECUTE);
+		           ^
+C:\Users\Bruker\Desktop\Modding 1.21\Voltaic\src\main\java\voltaic\compatibility\jei\recipecategories\fluiditem2item\FluidItem2ItemRecipeCategory.java:74: Warnung: [removal] getContainer() in IFluidHandlerItem ist veraltet und wurde zum Entfernen markiert
+		    bucket = handler.getContainer();
+		                    ^
+C:\Users\Bruker\Desktop\Modding 1.21\Voltaic\src\main\java\voltaic\compatibility\jei\recipecategories\fluiditem2item\FluidItem2ItemRecipeCategory.java:98: Warnung: [removal] IFluidHandlerItem in net.neoforged.neoforge.fluids.capability ist veraltet und wurde zum Entfernen markiert
+		IFluidHandlerItem handler = TransferBridges.fluidContainerItem(temp);
+		^
+C:\Users\Bruker\Desktop\Modding 1.21\Voltaic\src\main\java\voltaic\compatibility\jei\recipecategories\fluiditem2item\FluidItem2ItemRecipeCategory.java:102: Warnung: [removal] fill(FluidStack,FluidAction) in IFluidHandler ist veraltet und wurde zum Entfernen markiert
+		    handler.fill(stack.getFullStack(), FluidAction.EXECUTE);
+		           ^
+C:\Users\Bruker\Desktop\Modding 1.21\Voltaic\src\main\java\voltaic\compatibility\jei\recipecategories\fluiditem2item\FluidItem2ItemRecipeCategory.java:104: Warnung: [removal] getContainer() in IFluidHandlerItem ist veraltet und wurde zum Entfernen markiert
+		    temp = handler.getContainer();
+		                  ^
+C:\Users\Bruker\Desktop\Modding 1.21\Voltaic\src\main\java\voltaic\compatibility\jei\recipecategories\item2item\Item2ItemRecipeCategory.java:54: Warnung: [removal] IFluidHandlerItem in net.neoforged.neoforge.fluids.capability ist veraltet und wurde zum Entfernen markiert
+		IFluidHandlerItem handler = TransferBridges.fluidContainerItem(canister);
+		^
+C:\Users\Bruker\Desktop\Modding 1.21\Voltaic\src\main\java\voltaic\compatibility\jei\recipecategories\item2item\Item2ItemRecipeCategory.java:58: Warnung: [removal] fill(FluidStack,FluidAction) in IFluidHandler ist veraltet und wurde zum Entfernen markiert
+		    handler.fill(fluid.getFullStack(), FluidAction.EXECUTE);
+		           ^
+C:\Users\Bruker\Desktop\Modding 1.21\Voltaic\src\main\java\voltaic\compatibility\jei\recipecategories\item2item\Item2ItemRecipeCategory.java:60: Warnung: [removal] getContainer() in IFluidHandlerItem ist veraltet und wurde zum Entfernen markiert
+		    canister = handler.getContainer();
+		                      ^
+C:\Users\Bruker\Desktop\Modding 1.21\Voltaic\src\main\java\voltaic\compatibility\jei\screenhandlers\ScreenHandlerMaterialScreen.java:20: Warnung: [removal] getClickableIngredientUnderMouse(T,double,double) in IGuiContainerHandler ist veraltet und wurde zum Entfernen markiert
+    public Optional<IClickableIngredient<?>> getClickableIngredientUnderMouse(GenericMaterialScreen<?> screen,
+                                             ^
+  Dabei ist T eine Typvariable:
+    T erweitert AbstractContainerScreen<?>, deklariert in Schnittstelle IGuiContainerHandler
+C:\Users\Bruker\Desktop\Modding 1.21\Voltaic\src\main\java\voltaic\prefab\inventory\container\slot\itemhandler\type\SlotItemHandlerUpgrade.java:19: Warnung: [removal] IItemHandler in net.neoforged.neoforge.items ist veraltet und wurde zum Entfernen markiert
+    public SlotItemHandlerUpgrade(IItemHandler itemHandler, int index, int xPosition, int yPosition,
+                                  ^
+C:\Users\Bruker\Desktop\Modding 1.21\Voltaic\src\main\java\voltaic\prefab\screen\component\types\ScreenComponentCondensedFluid.java:91: Warnung: [removal] IFluidHandlerItem in net.neoforged.neoforge.fluids.capability ist veraltet und wurde zum Entfernen markiert
+	IFluidHandlerItem handler = TransferBridges.fluidContainerItem(stack);
+	^
+C:\Users\Bruker\Desktop\Modding 1.21\Voltaic\src\main\java\voltaic\prefab\screen\component\types\ScreenComponentCondensedFluid.java:96: Warnung: [removal] fill(FluidStack,FluidAction) in IFluidHandler ist veraltet und wurde zum Entfernen markiert
+	int taken = handler.fill(fluid, FluidAction.EXECUTE);
+	                   ^
+C:\Users\Bruker\Desktop\Modding 1.21\Voltaic\src\main\java\voltaic\prefab\screen\component\types\ScreenComponentCondensedFluid.java:103: Warnung: [removal] getContainer() in IFluidHandlerItem ist veraltet und wurde zum Entfernen markiert
+	stack = handler.getContainer();
+	               ^
+C:\Users\Bruker\Desktop\Modding 1.21\Voltaic\src\main\java\voltaic\prefab\tile\components\type\ComponentForgeEnergy.java:40: Warnung: [removal] IEnergyStorage in net.neoforged.neoforge.energy ist veraltet und wurde zum Entfernen markiert
+    public IEnergyStorage getCap(@Nullable Direction side, CapabilityInputType type) {
+           ^
+C:\Users\Bruker\Desktop\Modding 1.21\Voltaic\src\main\java\voltaic\prefab\tile\components\type\ComponentForgeEnergy.java:49: Warnung: [removal] IEnergyStorage in net.neoforged.neoforge.energy ist veraltet und wurde zum Entfernen markiert
+    private static final class ElectrodynamicWrapper implements IEnergyStorage {
+                                                                ^
+C:\Users\Bruker\Desktop\Modding 1.21\Voltaic\src\main\java\voltaic\prefab\tile\components\type\ComponentForgeEnergy.java:85: Warnung: [removal] canReceive() in IEnergyStorage ist veraltet und wurde zum Entfernen markiert
+	public boolean canReceive() {
+	               ^
+C:\Users\Bruker\Desktop\Modding 1.21\Voltaic\src\main\java\voltaic\prefab\tile\components\type\ComponentForgeEnergy.java:80: Warnung: [removal] canExtract() in IEnergyStorage ist veraltet und wurde zum Entfernen markiert
+	public boolean canExtract() {
+	               ^
+C:\Users\Bruker\Desktop\Modding 1.21\Voltaic\src\main\java\voltaic\prefab\tile\components\type\ComponentForgeEnergy.java:75: Warnung: [removal] getMaxEnergyStored() in IEnergyStorage ist veraltet und wurde zum Entfernen markiert
+	public int getMaxEnergyStored() {
+	           ^
+C:\Users\Bruker\Desktop\Modding 1.21\Voltaic\src\main\java\voltaic\prefab\tile\components\type\ComponentForgeEnergy.java:70: Warnung: [removal] getEnergyStored() in IEnergyStorage ist veraltet und wurde zum Entfernen markiert
+	public int getEnergyStored() {
+	           ^
+C:\Users\Bruker\Desktop\Modding 1.21\Voltaic\src\main\java\voltaic\prefab\tile\components\type\ComponentForgeEnergy.java:64: Warnung: [removal] extractEnergy(int,boolean) in IEnergyStorage ist veraltet und wurde zum Entfernen markiert
+	public int extractEnergy(int toExtract, boolean simulate) {
+	           ^
+C:\Users\Bruker\Desktop\Modding 1.21\Voltaic\src\main\java\voltaic\prefab\tile\components\type\ComponentForgeEnergy.java:58: Warnung: [removal] receiveEnergy(int,boolean) in IEnergyStorage ist veraltet und wurde zum Entfernen markiert
+	public int receiveEnergy(int toReceive, boolean simulate) {
+	           ^
+C:\Users\Bruker\Desktop\Modding 1.21\Voltaic\src\main\java\voltaic\registers\VoltaicCapabilities.java:59: Warnung: [removal] IItemHandler in net.neoforged.neoforge.items ist veraltet und wurde zum Entfernen markiert
+			IItemHandler itemHandler = tile.getItemHandlerCapability(side);
+			^
+C:\Users\Bruker\Desktop\Modding 1.21\Voltaic\src\main\java\voltaic\registers\VoltaicCapabilities.java:64: Warnung: [removal] IEnergyStorage in net.neoforged.neoforge.energy ist veraltet und wurde zum Entfernen markiert
+			IEnergyStorage energyStorage = tile.getForgeEnergyCapability(side);
+			^
+Hinweis: Einige Eingabedateien verwenden oder überschreiben eine veraltete API.
+Hinweis: Wiederholen Sie die Kompilierung mit -Xlint:deprecation, um Details zu erhalten.
+Hinweis: Einige Eingabedateien verwenden nicht geprüfte oder unsichere Vorgänge.
+Hinweis: Wiederholen Sie die Kompilierung mit -Xlint:unchecked, um Details zu erhalten.
+97 Warnungen
+
+[Incubating] Problems report is available at: file:///C:/Users/Bruker/Desktop/Modding%201.21/Voltaic/build/reports/problems/problems-report.html
+
+BUILD SUCCESSFUL in 11s
+2 actionable tasks: 1 executed, 1 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.2.1/userguide/configuration_cache_enabling.html

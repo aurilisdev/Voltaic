@@ -13,7 +13,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -45,7 +45,7 @@ public class ItemUpgrade extends ItemVoltaic {
      * registration location instead.
      */
     public ItemUpgrade(Properties properties, SubtypeItemUpgrade subtype, Holder<CreativeModeTab> creativeTab,
-	    ResourceLocation id) {
+	    Identifier id) {
 	super(properties.setId(ResourceKey.create(Registries.ITEM, id)).stacksTo(subtype.maxSize), creativeTab);
 	this.subtype = subtype;
     }
@@ -128,7 +128,7 @@ public class ItemUpgrade extends ItemVoltaic {
 
     @Override
     public InteractionResult use(Level world, Player player, InteractionHand hand) {
-	if (!world.isClientSide) {
+	if (!world.isClientSide()) {
 	    ItemStack handStack = player.getItemInHand(hand);
 	    SubtypeItemUpgrade localSubtype = ((ItemUpgrade) handStack.getItem()).subtype;
 	    if (localSubtype == SubtypeItemUpgrade.iteminput || localSubtype == SubtypeItemUpgrade.itemoutput) {
@@ -163,7 +163,7 @@ public class ItemUpgrade extends ItemVoltaic {
 
     @Override
     public boolean onEntitySwing(ItemStack stack, LivingEntity entity, InteractionHand hand) {
-	if (!entity.level().isClientSide && entity.isShiftKeyDown()) {
+	if (!entity.level().isClientSide() && entity.isShiftKeyDown()) {
 	    if (!entity.getItemInHand(InteractionHand.MAIN_HAND).isEmpty()
 		    || !entity.getItemInHand(InteractionHand.OFF_HAND).isEmpty()) {
 		SubtypeItemUpgrade subtype = ((ItemUpgrade) stack.getItem()).subtype;

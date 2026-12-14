@@ -2,19 +2,21 @@ package voltaic.client.particle.plasmaball;
 
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
-import net.minecraft.client.particle.ParticleEngine.SpriteParticleRegistration;
 import net.minecraft.client.particle.ParticleProvider;
-import net.minecraft.client.particle.ParticleRenderType;
+import net.minecraft.client.particle.ParticleResources;
+import net.minecraft.client.particle.SingleQuadParticle;
 import net.minecraft.client.particle.SpriteSet;
-import net.minecraft.client.particle.TextureSheetParticle;
+import net.minecraft.util.RandomSource;
 
-public class ParticlePlasmaBall extends TextureSheetParticle {
+public class ParticlePlasmaBall extends SingleQuadParticle {
 
     private final SpriteSet sprites;
 
     public ParticlePlasmaBall(ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed,
 	    double zSpeed, ParticleOptionPlasmaBall options, SpriteSet sprites) {
-	super(level, x, y, z, xSpeed, ySpeed, zSpeed);
+	// The 8-arg super needs a starting sprite; the body below re-picks it from
+	// age, and first() consumes no randomness.
+	super(level, x, y, z, xSpeed, ySpeed, zSpeed, sprites.first());
 	friction = 0.96F;
 	speedUpWhenYMotionIsBlocked = true;
 	this.sprites = sprites;
@@ -44,12 +46,13 @@ public class ParticlePlasmaBall extends TextureSheetParticle {
     }
 
     @Override
-    public ParticleRenderType getRenderType() {
-	return ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT;
+    public Layer getLayer() {
+	// 1.21.8 ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT
+	return Layer.TRANSLUCENT;
     }
 
     public static class Factory implements ParticleProvider<ParticleOptionPlasmaBall>,
-	    SpriteParticleRegistration<ParticleOptionPlasmaBall> {
+	    ParticleResources.SpriteParticleRegistration<ParticleOptionPlasmaBall> {
 
 	private final SpriteSet sprites;
 
@@ -59,7 +62,7 @@ public class ParticlePlasmaBall extends TextureSheetParticle {
 
 	@Override
 	public Particle createParticle(ParticleOptionPlasmaBall type, ClientLevel level, double x, double y, double z,
-		double xSpeed, double ySpeed, double zSpeed) {
+		double xSpeed, double ySpeed, double zSpeed, RandomSource random) {
 	    return new ParticlePlasmaBall(level, x, y, z, xSpeed, ySpeed, zSpeed, type, sprites);
 	}
 

@@ -8,7 +8,7 @@ import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
@@ -23,10 +23,11 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
-import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.neoforge.transfer.item.ItemResource;
 import voltaic.api.electricity.ICapabilityElectrodynamic;
+import voltaic.api.fluid.PropertyFluidTank;
 import voltaic.api.gas.GasTank;
 import voltaic.api.gas.IGasHandler;
 import voltaic.common.block.states.VoltaicBlockStates;
@@ -159,11 +160,13 @@ public abstract class TileMultiblockController extends TileReplaceable {
 	return null;
     }
 
-    public @Nullable IItemHandler getSlaveItemHandlerCapability(TileMultiblockSlave slave, @Nullable Direction side) {
+    public @Nullable ResourceHandler<ItemResource> getSlaveItemHandlerCapability(TileMultiblockSlave slave,
+	    @Nullable Direction side) {
 	return null;
     }
 
-    public @Nullable IFluidHandler getSlaveFluidHandlerCapability(TileMultiblockSlave slave, @Nullable Direction side) {
+    public @Nullable ResourceHandler<FluidResource> getSlaveFluidHandlerCapability(TileMultiblockSlave slave,
+	    @Nullable Direction side) {
 	return null;
     }
 
@@ -208,7 +211,7 @@ public abstract class TileMultiblockController extends TileReplaceable {
 
     }
 
-    public void onSlaveFluidTankChange(TileMultiblockSlave slave, FluidTank slaveTank) {
+    public void onSlaveFluidTankChange(TileMultiblockSlave slave, PropertyFluidTank slaveTank) {
 
     }
 
@@ -243,7 +246,7 @@ public abstract class TileMultiblockController extends TileReplaceable {
 	if (isDestroyed)
 	    return;
 
-	if (!level.isClientSide) {
+	if (!level.isClientSide()) {
 	    destroyMultiblock(level);
 	}
     }
@@ -256,7 +259,7 @@ public abstract class TileMultiblockController extends TileReplaceable {
 	return Multiblock.getNodes(level, getResourceKey(), getFacing()).get(slave.index.getValue()).renderShape();
     }
 
-    public abstract ResourceLocation getMultiblockId();
+    public abstract Identifier getMultiblockId();
 
     public abstract ResourceKey<Multiblock> getResourceKey();
 

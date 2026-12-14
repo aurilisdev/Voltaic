@@ -6,7 +6,7 @@ import com.mojang.serialization.MapCodec;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -29,7 +29,7 @@ public class BlockMachine extends GenericMachineBlock implements IMultiblockPare
 
     protected final IMachine machine;
 
-    public BlockMachine(IMachine machine, ResourceLocation id) {
+    public BlockMachine(IMachine machine, Identifier id) {
 	super(machine.getBlockEntitySupplier(), machine.getVoxelShapeProvider(), id);
 	this.machine = machine;
 	if (machine.usesLit()) {

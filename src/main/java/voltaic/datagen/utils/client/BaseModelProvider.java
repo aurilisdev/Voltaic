@@ -6,7 +6,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.CachedOutput;
 import net.minecraft.data.DataProvider;
 import net.minecraft.data.PackOutput;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import voltaic.datagen.utils.client.model.ModelFile;
@@ -56,15 +56,15 @@ public abstract class BaseModelProvider implements DataProvider {
 	return models.save(cache);
     }
 
-    public ResourceLocation modLoc(String path) {
+    public Identifier modLoc(String path) {
 	return models.modLoc(path);
     }
 
-    public ResourceLocation mcLoc(String path) {
+    public Identifier mcLoc(String path) {
 	return models.mcLoc(path);
     }
 
-    public ResourceLocation key(Block block) {
+    public Identifier key(Block block) {
 	return BuiltInRegistries.BLOCK.getKey(block);
     }
 
@@ -76,11 +76,11 @@ public abstract class BaseModelProvider implements DataProvider {
 	return BuiltInRegistries.ITEM.getKey(item).getPath();
     }
 
-    public ResourceLocation blockLoc(String texture) {
+    public Identifier blockLoc(String texture) {
 	return modLoc("block/" + texture);
     }
 
-    public ResourceLocation itemLoc(String texture) {
+    public Identifier itemLoc(String texture) {
 	return modLoc("item/" + texture);
     }
 

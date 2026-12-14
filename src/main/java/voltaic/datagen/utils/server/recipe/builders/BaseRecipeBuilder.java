@@ -12,7 +12,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.data.recipes.RecipeBuilder;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.crafting.Recipe;
 import net.neoforged.neoforge.common.conditions.ICondition;
 import voltaic.common.recipe.VoltaicRecipe;
@@ -25,7 +25,7 @@ public abstract class BaseRecipeBuilder<T extends VoltaicRecipe, A extends BaseR
 
     /**
      * MC 1.21.4: RecipeBuilder.save is now keyed by
-     * ResourceKey&lt;Recipe&lt;?&gt;&gt; rather than ResourceLocation, and
+     * ResourceKey&lt;Recipe&lt;?&gt;&gt; rather than Identifier, and
      * RecipeOutput.accept takes the same key. The advancement argument stays
      * nullable - passing null simply writes no advancement, exactly as before.
      */
@@ -53,7 +53,7 @@ public abstract class BaseRecipeBuilder<T extends VoltaicRecipe, A extends BaseR
     public BaseRecipeBuilder(RecipeCategory category, String parent, String name, String group, double experience,
 	    int processTime, double usagePerTick, HolderLookup.Provider registries) {
 	id = ResourceKey.create(Registries.RECIPE,
-		ResourceLocation.fromNamespaceAndPath(parent, category.category() + "/" + name));
+		Identifier.fromNamespaceAndPath(parent, category.category() + "/" + name));
 	this.group = group;
 	this.experience = experience;
 	this.processTime = processTime;

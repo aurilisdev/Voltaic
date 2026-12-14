@@ -176,7 +176,7 @@ public abstract class AbstractConnectBlock extends GenericEntityBlockWaterloggab
 
 	    if (blockitem.getBlock() instanceof BlockScaffold scaffold) {
 		if (!state.getValue(VoltaicBlockStates.HAS_SCAFFOLDING)) {
-		    if (!level.isClientSide) {
+		    if (!level.isClientSide()) {
 			if (!player.isCreative()) {
 			    stack.shrink(1);
 			    player.setItemInHand(hand, stack);
@@ -194,7 +194,7 @@ public abstract class AbstractConnectBlock extends GenericEntityBlockWaterloggab
 	    } else if (!(blockitem.getBlock() instanceof AbstractConnectBlock)
 		    && state.getValue(VoltaicBlockStates.HAS_SCAFFOLDING)) {
 		if (connect.isCamoAir()) {
-		    if (!level.isClientSide) {
+		    if (!level.isClientSide()) {
 			connect.setCamoBlock(blockitem.getBlock().getStateForPlacement(newCtx));
 			if (!player.isCreative()) {
 			    stack.shrink(1);
@@ -208,7 +208,7 @@ public abstract class AbstractConnectBlock extends GenericEntityBlockWaterloggab
 		    return InteractionResult.CONSUME;
 		}
 		if (!connect.getCamoBlock().is(blockitem.getBlock())) {
-		    if (!level.isClientSide) {
+		    if (!level.isClientSide()) {
 			if (!player.isCreative()) {
 			    if (!player.addItem(new ItemStack(connect.getCamoBlock().getBlock()))) {
 				level.addFreshEntity(

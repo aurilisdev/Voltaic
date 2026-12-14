@@ -2,7 +2,7 @@ package voltaic.prefab.screen.component.button.type;
 
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 import voltaic.Voltaic;
 import voltaic.api.screen.ITexture;
@@ -67,7 +67,7 @@ public class ButtonGuidebook extends ScreenComponentButton<ButtonGuidebook> {
 	private final int textureV;
 	private final int imageWidth;
 	private final int imageHeight;
-	private final ResourceLocation loc;
+	private final Identifier loc;
 
 	private GuidebookButtonTextures(int textureWidth, int textureHeight, int textureU, int textureV, int imageWidth,
 		int imageHeight, String name) {
@@ -76,7 +76,7 @@ public class ButtonGuidebook extends ScreenComponentButton<ButtonGuidebook> {
 	}
 
 	private GuidebookButtonTextures(int textureWidth, int textureHeight, int textureU, int textureV, int imageWidth,
-		int imageHeight, ResourceLocation loc) {
+		int imageHeight, Identifier loc) {
 	    this.textureWidth = textureWidth;
 	    this.textureHeight = textureHeight;
 	    this.textureU = textureU;
@@ -87,7 +87,7 @@ public class ButtonGuidebook extends ScreenComponentButton<ButtonGuidebook> {
 	}
 
 	@Override
-	public ResourceLocation getLocation() {
+	public Identifier getLocation() {
 	    return loc;
 	}
 

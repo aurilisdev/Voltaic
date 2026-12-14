@@ -6,10 +6,9 @@ import java.util.function.Consumer;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModContainer;
@@ -57,7 +56,8 @@ public final class Voltaic {
 	UnifiedVoltaicRegister.register(bus);
 
 	container.registerConfig(ModConfig.Type.COMMON, VoltaicConfig.INSTANCE.SPEC);
-	if (FMLEnvironment.dist == Dist.CLIENT) {
+	// MC 1.21.9 turned the FMLEnvironment.dist field into a getter.
+	if (FMLEnvironment.getDist() == Dist.CLIENT) {
 	    container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
 	}
     }
@@ -74,7 +74,6 @@ public final class Voltaic {
     }
 
     @SubscribeEvent
-    @OnlyIn(Dist.CLIENT)
     public static void onClientSetup(FMLClientSetupEvent event) {
 	event.enqueueWork(VoltaicClientRegister::setup);
     }
@@ -90,20 +89,20 @@ public final class Voltaic {
 	};
     }
 
-    public static ResourceLocation rl(String path) {
-	return ResourceLocation.fromNamespaceAndPath(ID, path);
+    public static Identifier rl(String path) {
+	return Identifier.fromNamespaceAndPath(ID, path);
     }
 
-    public static ResourceLocation vanillarl(String path) {
-	return ResourceLocation.withDefaultNamespace(path);
+    public static Identifier vanillarl(String path) {
+	return Identifier.withDefaultNamespace(path);
     }
 
-    public static ResourceLocation forgerl(String path) {
-	return ResourceLocation.fromNamespaceAndPath("neoforge", path);
+    public static Identifier forgerl(String path) {
+	return Identifier.fromNamespaceAndPath("neoforge", path);
     }
 
-    public static ResourceLocation commonrl(String path) {
-	return ResourceLocation.fromNamespaceAndPath("c", path);
+    public static Identifier commonrl(String path) {
+	return Identifier.fromNamespaceAndPath("c", path);
     }
 
     public static boolean isElectroLoaded() {

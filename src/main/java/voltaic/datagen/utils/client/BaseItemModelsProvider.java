@@ -2,7 +2,7 @@ package voltaic.datagen.utils.client;
 
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.PackOutput;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.material.Fluid;
@@ -28,39 +28,39 @@ public abstract class BaseItemModelsProvider extends BaseModelProvider {
 	super(output, modID);
     }
 
-    public void layeredItem(DeferredHolder<Item, ? extends Item> item, Parent parent, ResourceLocation... textures) {
+    public void layeredItem(DeferredHolder<Item, ? extends Item> item, Parent parent, Identifier... textures) {
 	String itemName = name(item);
 	models.clientItem(itemName, layeredBuilder(itemName, parent, textures));
     }
 
-    public void layeredItem(Item item, Parent parent, ResourceLocation... textures) {
+    public void layeredItem(Item item, Parent parent, Identifier... textures) {
 	String itemName = name(item);
 	models.clientItem(itemName, layeredBuilder(itemName, parent, textures));
     }
 
-    public void layeredItem(String name, Parent parent, ResourceLocation... textures) {
+    public void layeredItem(String name, Parent parent, Identifier... textures) {
 	layeredBuilder(name, parent, textures);
     }
 
     public void toggleableItem(DeferredHolder<Item, ? extends Item> item, String toggle, Parent parentOff,
-	    Parent parentOn, ResourceLocation[] offText, ResourceLocation[] onText) {
+	    Parent parentOn, Identifier[] offText, Identifier[] onText) {
 	toggleableItem(name(item), toggle, parentOff, parentOn, offText, onText);
     }
 
     public void toggleableItem(String name, String toggle, Parent parentOff, Parent parentOn,
-	    ResourceLocation[] offText, ResourceLocation[] onText) {
+	    Identifier[] offText, Identifier[] onText) {
 	ModelFile off = layeredBuilder(name, parentOff, offText);
 	ModelFile on = layeredBuilder(name + toggle, parentOn, onText);
 	off.override(VoltaicClientRegister.ON, 1.0F, on);
 	models.clientItem(name, off);
     }
 
-    public ModelFile layeredBuilder(String name, Parent parent, ResourceLocation... textures) {
+    public ModelFile layeredBuilder(String name, Parent parent, Identifier... textures) {
 	if (textures.length == 0)
 	    throw new UnsupportedOperationException("You need to provide at least one texture");
 	ModelFile builder = models.itemWithExistingParent(name, parent.loc());
 	int counter = 0;
-	for (ResourceLocation location : textures) {
+	for (Identifier location : textures) {
 	    builder.texture("layer" + counter, location);
 	    counter++;
 	}
@@ -68,12 +68,12 @@ public abstract class BaseItemModelsProvider extends BaseModelProvider {
     }
 
     /**
-     * As {@link #layeredBuilder(String, Parent, ResourceLocation...)}, but also
+     * As {@link #layeredBuilder(String, Parent, Identifier...)}, but also
      * registers the 1.21.4 ClientItem definition for {@code item}, so the item
      * actually gets a baked model. Use this overload whenever the caller has the
      * item at hand - the string overload cannot know the registry name.
      */
-    public ModelFile layeredBuilder(Item item, Parent parent, ResourceLocation... textures) {
+    public ModelFile layeredBuilder(Item item, Parent parent, Identifier... textures) {
 	String itemName = name(item);
 	ModelFile model = layeredBuilder(itemName, parent, textures);
 	models.clientItem(itemName, model);
@@ -92,7 +92,7 @@ public abstract class BaseItemModelsProvider extends BaseModelProvider {
      * {@code "type": "neoforge:fluid_container"} and needs no parent. At least one
      * of the {@code particle}, {@code base}, {@code fluid} or {@code cover}
      * textures is required; add them through
-     * {@link ModelFile#texture(String, net.minecraft.resources.ResourceLocation)}.
+     * {@link ModelFile#texture(String, net.minecraft.resources.Identifier)}.
      * The required {@code fluid} is set with {@link #fluidContainer}.
      *
      * <p>
@@ -136,7 +136,7 @@ public abstract class BaseItemModelsProvider extends BaseModelProvider {
 	return existingBlock(BuiltInRegistries.BLOCK.getKey(block));
     }
 
-    public ModelFile existingBlock(ResourceLocation loc) {
+    public ModelFile existingBlock(Identifier loc) {
 	return models.getExistingFile(ModelWriter.ITEM_FOLDER, loc);
     }
 
@@ -145,7 +145,7 @@ public abstract class BaseItemModelsProvider extends BaseModelProvider {
      *
      * <p>
      * 1.21.1 derived these from the enum constant name
-     * ({@code ResourceLocation.parse(toString().toLowerCase())}), which yielded
+     * ({@code Identifier.parse(toString().toLowerCase())}), which yielded
      * {@code minecraft:generated} and {@code minecraft:handheld} - neither of which
      * exists. The real vanilla models are {@code item/generated} and
      * {@code item/handheld}, and those are what the assets shipped with 1.21.1
@@ -159,13 +159,13 @@ public abstract class BaseItemModelsProvider extends BaseModelProvider {
 	HANDHELD("minecraft", "item/handheld"),
 	FORGE_DEFAULT("neoforge", "item/default");
 
-	private final ResourceLocation loc;
+	private final Identifier loc;
 
 	Parent(String id, String loc) {
-	    this.loc = ResourceLocation.fromNamespaceAndPath(id, loc);
+	    this.loc = Identifier.fromNamespaceAndPath(id, loc);
 	}
 
-	public ResourceLocation loc() {
+	public Identifier loc() {
 	    return loc;
 	}
     }
