@@ -80,7 +80,7 @@ public class RadiationEmitterHandler {
     public static void chunkLoad(ChunkEvent.Load event) {
 	if (!(event.getLevel() instanceof ServerLevel level) || !(event.getChunk() instanceof LevelChunk chunk))
 	    return;
-	long key = chunk.getPos().toLong();
+	long key = chunk.getPos().pack();
 	TRACKED_CHUNKS.computeIfAbsent(level, l -> {
 	    List<Set<Long>> buckets = new java.util.ArrayList<>(CONTAINER_CHECK_INTERVAL);
 	    for (int i = 0; i < CONTAINER_CHECK_INTERVAL; i++) {
@@ -97,7 +97,7 @@ public class RadiationEmitterHandler {
 	ChunkPos pos = event.getChunk().getPos();
 	List<Set<Long>> buckets = TRACKED_CHUNKS.get(level);
 	if (buckets != null) {
-	    buckets.get(bucketOf(pos.toLong())).remove(pos.toLong());
+	    buckets.get(bucketOf(pos.pack())).remove(pos.pack());
 	}
 	manager(level).clearEmittersInChunk(pos, level);
     }

@@ -1,6 +1,6 @@
 package voltaic.datagen.utils.server.recipe;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import net.minecraft.advancements.Criterion;
 import net.minecraft.core.HolderLookup;
@@ -8,12 +8,14 @@ import net.minecraft.core.NonNullList;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.recipes.RecipeBuilder;
 import net.minecraft.data.recipes.RecipeOutput;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.CraftingBookCategory;
+import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.ShapelessRecipe;
@@ -68,7 +70,9 @@ public class ShapelessCraftingRecipeBuilder implements RecipeBuilder {
     }
 
     public ShapelessCraftingRecipeBuilder addIngredient(Item item) {
-	return addIngredient(new ItemStack(item));
+	// MC 26.1: the ItemStack(Item) constructor reads the holder's default data components,
+	// which are not bound during datagen. Ingredient.of(ItemLike) stores only the holder.
+	return addIngredient(Ingredient.of(item));
     }
 
     public ShapelessCraftingRecipeBuilder addIngredient(ItemStack item) {
@@ -102,9 +106,21 @@ public class ShapelessCraftingRecipeBuilder implements RecipeBuilder {
 	return this;
     }
 
-    @Override
     public Item getResult() {
 	return item;
+    }
+
+    /**
+     * MC 26.1 made {@code RecipeBuilder.defaultId()} abstract. This builder only
+     * ever saves through an id set by {@link #complete}, so that is the default and
+     * an unset id is the same error {@link #save(RecipeOutput)} always reported.
+     */
+    @Override
+    public ResourceKey<Recipe<?>> defaultId() {
+	ResourceKey<Recipe<?>> recipeId = id;
+	if (recipeId == null)
+	    throw new IllegalStateException("Recipe ID has not been set");
+	return recipeId;
     }
 
     @Override
@@ -112,7 +128,10 @@ public class ShapelessCraftingRecipeBuilder implements RecipeBuilder {
 	RecipeOutput target = recipeConditions.length > 0 ? output.withConditions(recipeConditions) : output;
 
 	target.accept(key,
-		new ShapelessRecipe(group, CraftingBookCategory.MISC, new ItemStack(item, count), ingredients), null);
+		new ShapelessRecipe(new Recipe.CommonInfo(true),
+			new CraftingRecipe.CraftingBookInfo(CraftingBookCategory.MISC, group),
+			new ItemStackTemplate(item, count), ingredients),
+		null);
 
     }
 

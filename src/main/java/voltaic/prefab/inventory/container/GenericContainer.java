@@ -1,5 +1,7 @@
 package voltaic.prefab.inventory.container;
 
+import org.jspecify.annotations.NonNull;
+
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -14,7 +16,7 @@ public abstract class GenericContainer<CONTAINERTYPE> extends AbstractContainerM
 
     public static final SimpleContainer EMPTY = new SimpleContainer(0);
 
-    private final CONTAINERTYPE inventory;
+    private final @NonNull CONTAINERTYPE inventory;
     private final Level world;
     private final Inventory playerinv;
     private final Player player;
@@ -31,7 +33,7 @@ public abstract class GenericContainer<CONTAINERTYPE> extends AbstractContainerM
 	return nextIndex++;
     }
 
-    public GenericContainer(MenuType<?> type, int id, Inventory playerinv, CONTAINERTYPE inventory) {
+    public GenericContainer(MenuType<?> type, int id, Inventory playerinv, @NonNull CONTAINERTYPE inventory) {
 	super(type, id);
 	validateContainer(inventory);
 	this.inventory = inventory;
@@ -55,15 +57,15 @@ public abstract class GenericContainer<CONTAINERTYPE> extends AbstractContainerM
 	}
     }
 
-    public abstract void validateContainer(CONTAINERTYPE inventory);
+    public abstract void validateContainer(@NonNull CONTAINERTYPE inventory);
 
-    public abstract void addInventorySlots(CONTAINERTYPE inv, Inventory playerinv);
+    public abstract void addInventorySlots(@NonNull CONTAINERTYPE inv, Inventory playerinv);
 
     public void setPlayerInvOffset(int offset) {
 	playerInvOffset = offset;
     }
 
-    public CONTAINERTYPE getContainer() {
+    public @NonNull CONTAINERTYPE getContainer() {
 	return inventory;
     }
 

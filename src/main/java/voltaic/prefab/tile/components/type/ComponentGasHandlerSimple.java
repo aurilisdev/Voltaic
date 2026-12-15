@@ -4,7 +4,7 @@ import java.util.HashSet;
 import java.util.function.BiConsumer;
 import java.util.function.Predicate;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import net.minecraft.core.Direction;
 import net.minecraft.tags.TagKey;

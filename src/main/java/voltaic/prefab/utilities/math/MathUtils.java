@@ -2,10 +2,9 @@ package voltaic.prefab.utilities.math;
 
 import java.util.Arrays;
 
-import javax.annotation.Nullable;
-
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
+import org.jspecify.annotations.Nullable;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;

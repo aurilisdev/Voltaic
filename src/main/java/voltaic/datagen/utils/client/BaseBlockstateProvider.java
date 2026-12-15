@@ -1,6 +1,6 @@
 package voltaic.datagen.utils.client;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -8,7 +8,7 @@ import net.minecraft.data.PackOutput;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.PressurePlateBlock;
-import net.minecraft.world.level.block.SnowyDirtBlock;
+import net.minecraft.world.level.block.SnowyBlock;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import voltaic.Voltaic;
 import voltaic.common.block.states.VoltaicBlockStates;
@@ -238,8 +238,8 @@ public abstract class BaseBlockstateProvider extends BaseModelProvider {
     }
 
     public @Nullable ModelFile snowyBlock(Block block, ModelFile noSnow, ModelFile withSnow, boolean registerItem) {
-	models.blockstate(block).variant().with(SnowyDirtBlock.SNOWY, false).model(noSnow).end().variant()
-		.with(SnowyDirtBlock.SNOWY, true).model(withSnow).rotationY(0).end();
+	models.blockstate(block).variant().with(SnowyBlock.SNOWY, false).model(noSnow).end().variant()
+		.with(SnowyBlock.SNOWY, true).model(withSnow).rotationY(0).end();
 
 	if (registerItem)
 	    return blockItem(block, noSnow);

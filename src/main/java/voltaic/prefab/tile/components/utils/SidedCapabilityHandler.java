@@ -3,7 +3,7 @@ package voltaic.prefab.tile.components.utils;
 import java.util.function.IntFunction;
 import java.util.function.Supplier;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.state.BlockState;

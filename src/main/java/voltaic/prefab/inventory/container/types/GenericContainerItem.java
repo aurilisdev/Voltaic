@@ -1,12 +1,13 @@
 package voltaic.prefab.inventory.container.types;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.ContainerData;
+// MC 26.1: ClickType renamed to ContainerInput.
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.item.ItemStack;
@@ -31,7 +32,7 @@ public abstract class GenericContainerItem extends GenericContainerSlotData<Capa
     }
 
     @Override
-    public void clicked(int slot, int button, ClickType type, Player pl) {
+    public void clicked(int slot, int button, ContainerInput type, Player pl) {
 	Inventory playerinv = pl.getInventory();
 	ItemStack owner = getOwnerItem();
 	if (owner.isEmpty() || slot >= 0 && slot <= playerinv.getContainerSize() - 1

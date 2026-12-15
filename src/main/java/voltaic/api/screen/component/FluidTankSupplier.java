@@ -1,6 +1,6 @@
 package voltaic.api.screen.component;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import voltaic.api.fluid.PropertyFluidTank;
 

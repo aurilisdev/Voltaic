@@ -8,7 +8,8 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -208,7 +209,7 @@ public abstract class AbstractNetwork<C extends GenericRefreshingConnectTile<T, 
      *
      * @param cable
      */
-    public void updateConductorStatistics(C cable, boolean remove) {
+    public void updateConductorStatistics(@NonNull C cable, boolean remove) {
 
     }
 
@@ -363,7 +364,7 @@ public abstract class AbstractNetwork<C extends GenericRefreshingConnectTile<T, 
      *
      * @return the amount that was accepted
      */
-    public abstract P emit(P transfer, ArrayList<BlockEntity> ignored, boolean debug);
+    public abstract P emit(@NonNull P transfer, ArrayList<BlockEntity> ignored, boolean debug);
 
     /**
      * Checks if the tile is a cable or not
@@ -373,7 +374,7 @@ public abstract class AbstractNetwork<C extends GenericRefreshingConnectTile<T, 
      *
      * @return whether the tile is a cable or not
      */
-    public abstract boolean isConductor(BlockEntity tile, C requestingCable);
+    public abstract boolean isConductor(BlockEntity tile, @NonNull C requestingCable);
 
     /**
      * Creates a new instance of this network from the input set of cables

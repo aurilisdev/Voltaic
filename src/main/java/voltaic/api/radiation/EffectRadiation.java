@@ -22,7 +22,7 @@ public class EffectRadiation extends MobEffect {
 
     @Override
     public boolean applyEffectTick(ServerLevel level, LivingEntity entity, int amplifier) {
-	if (entity.level().random.nextFloat() < 0.033) {
+	if (entity.level().getRandom().nextFloat() < 0.033) {
 	    entity.hurt(entity.damageSources().source(VoltaicDamageTypes.RADIATION),
 		    (float) (Math.pow(amplifier, 1.3) + 1));
 	    if (entity instanceof Player pl) {

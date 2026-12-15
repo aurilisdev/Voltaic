@@ -28,6 +28,8 @@ public class AbstractNetworkFinder<C extends GenericRefreshingConnectTile<T, C, 
 
     private void loopAll(BlockPos location) {
 	BlockEntity curr = level.getBlockEntity(location);
+	if (curr == null)
+	    return;
 	if (net.isConductor(curr, (C) curr)) {
 	    iteratedTiles.add((C) curr);
 	}
@@ -37,7 +39,7 @@ public class AbstractNetworkFinder<C extends GenericRefreshingConnectTile<T, C, 
 		continue;
 	    }
 	    BlockEntity tileEntity = level.getBlockEntity(relative);
-	    if (iteratedTiles.contains(tileEntity) || !net.isConductor(tileEntity, (C) curr)) {
+	    if (tileEntity == null || iteratedTiles.contains(tileEntity) || !net.isConductor(tileEntity, (C) curr)) {
 		continue;
 	    }
 	    loopAll((C) tileEntity);

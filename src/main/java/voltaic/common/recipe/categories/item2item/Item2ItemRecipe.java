@@ -41,7 +41,7 @@ public abstract class Item2ItemRecipe extends VoltaicRecipe {
     }
 
     @Override
-    public ItemStack assemble(VoltaicRecipe p_345149_, HolderLookup.Provider p_346030_) {
+    public ItemStack assemble(VoltaicRecipe input) {
 	return getItemRecipeOutput();
     }
 

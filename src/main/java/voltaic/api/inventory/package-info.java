@@ -1,5 +1,5 @@
-@NothingNullByDefault
+@NullMarked
 
 package voltaic.api.inventory;
 
-import voltaic.api.annotation.NothingNullByDefault;
+import org.jspecify.annotations.NullMarked;

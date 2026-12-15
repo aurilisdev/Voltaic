@@ -5,21 +5,21 @@ import java.util.function.BiFunction;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.util.Util;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Style;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import net.minecraft.util.StringUtil;
+import net.minecraft.util.Util;
 import voltaic.Voltaic;
 import voltaic.api.screen.ITexture;
 import voltaic.prefab.screen.component.ScreenComponentGeneric;
@@ -436,7 +436,7 @@ public class ScreenComponentEditBox extends ScreenComponentGeneric {
     }
 
     @Override
-    public void renderBackground(GuiGraphics graphics, int xAxis, int yAxis, int guiWidth, int guiHeight) {
+    public void renderBackground(GuiGraphicsExtractor graphics, int xAxis, int yAxis, int guiWidth, int guiHeight) {
 
 	drawExpandedBox(graphics, texture.getLocation(), xLocation + guiWidth, yLocation + guiHeight, width, height);
 
@@ -461,7 +461,7 @@ public class ScreenComponentEditBox extends ScreenComponentGeneric {
 	if (!displayedText.isEmpty()) {
 	    String highlightedText = isHighlightedValid ? displayedText.substring(0, highlightedSize) : displayedText;
 	    textStartPre = textStartX + font.width(formatter.apply(highlightedText, displayPos));
-	    graphics.drawString(font, formatter.apply(highlightedText, displayPos), textStartX, textStartY,
+	    graphics.text(font, formatter.apply(highlightedText, displayPos), textStartX, textStartY,
 		    textColor.color());
 	}
 
@@ -477,19 +477,19 @@ public class ScreenComponentEditBox extends ScreenComponentGeneric {
 	}
 
 	if (!displayedText.isEmpty() && isHighlightedValid && highlightedSize < displayedText.length()) {
-	    graphics.drawString(font, formatter.apply(displayedText.substring(highlightedSize), cursorPos),
+	    graphics.text(font, formatter.apply(displayedText.substring(highlightedSize), cursorPos),
 		    textStartPre, textStartY, textColor.color());
 	}
 
 	if (!isCursorPastLength && suggestion != null) {
-	    graphics.drawString(font, suggestion, textStartPreCopy - 1, textStartY, -8355712);
+	    graphics.text(font, suggestion, textStartPreCopy - 1, textStartY, -8355712);
 	}
 
 	if (blinkCursor) {
 	    if (isCursorPastLength) {
 		graphics.fill(textStartPreCopy, textStartY - 1, textStartPreCopy + 1, textStartY + 1 + 9, -3092272);
 	    } else {
-		graphics.drawString(font, "_", textStartPreCopy, textStartY, textColor.color());
+		graphics.text(font, "_", textStartPreCopy, textStartY, textColor.color());
 	    }
 	}
 
@@ -504,7 +504,7 @@ public class ScreenComponentEditBox extends ScreenComponentGeneric {
     /**
      * Draws the blue selection box.
      */
-    private void renderHighlight(GuiGraphics graphics, int pMinX, int pMinY, int pMaxX, int pMaxY, int guiWidth,
+    private void renderHighlight(GuiGraphicsExtractor graphics, int pMinX, int pMinY, int pMaxX, int pMaxY, int guiWidth,
 	    int guiHeight) {
 	if (pMinX < pMaxX) {
 	    int i = pMinX;
@@ -653,7 +653,7 @@ public class ScreenComponentEditBox extends ScreenComponentGeneric {
 	xLocation = xPos;
     }
 
-    public static void drawExpandedBox(GuiGraphics graphics, Identifier texture, int x, int y, int boxWidth,
+    public static void drawExpandedBox(GuiGraphicsExtractor graphics, Identifier texture, int x, int y, int boxWidth,
 	    int boxHeight) {
 	// 1.21.4: the blit overload takes (x, y, u, v, width, height, regionWidth,
 	// regionHeight, textureWidth, textureHeight) - u/v come before the sizes,
@@ -785,7 +785,7 @@ public class ScreenComponentEditBox extends ScreenComponentGeneric {
 
     }
 
-    private static void draw(GuiGraphics graphics, Identifier texture, int x, int y, int widthOffset,
+    private static void draw(GuiGraphicsExtractor graphics, Identifier texture, int x, int y, int widthOffset,
 	    int heightOffset, int textXOffset, int textYOffset, int width, int height) {
 	graphics.blit(RenderPipelines.GUI_TEXTURED, texture, x + widthOffset, y + heightOffset, textXOffset,
 		textYOffset, width, height, width, height, 18, 18);

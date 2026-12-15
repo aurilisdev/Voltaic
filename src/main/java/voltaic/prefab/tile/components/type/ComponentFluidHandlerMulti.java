@@ -4,7 +4,9 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
+
+import com.google.common.collect.ObjectArrays;
 
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -58,9 +60,8 @@ public class ComponentFluidHandlerMulti implements IComponentFluidHandler {
 
     private Fluid[] validInputFluids = {};
     private Fluid[] validOutputFluids = {};
-    @SuppressWarnings("unchecked")
     private final SidedCapabilityHandler<ResourceHandler<FluidResource>> sidedHandler = new SidedCapabilityHandler<>(
-	    n -> (ResourceHandler<FluidResource>[]) new ResourceHandler<?>[n]);
+	    n -> ObjectArrays.newArray(ResourceHandler.asClass(), n));
 
     private final HashSet<Fluid> inputValidatorFluids = new HashSet<>();
     private final HashSet<Fluid> outputValidatorFluids = new HashSet<>();
@@ -460,9 +461,8 @@ public class ComponentFluidHandlerMulti implements IComponentFluidHandler {
 	private ResourceHandler<FluidResource>[] inputSidedOptionals = newBiDirecArray();
 	private ResourceHandler<FluidResource>[] outputSidedOptionals = newBiDirecArray();
 
-	@SuppressWarnings("unchecked")
 	private static ResourceHandler<FluidResource>[] newBiDirecArray() {
-	    return (ResourceHandler<FluidResource>[]) new ResourceHandler<?>[6];
+	    return ObjectArrays.newArray(ResourceHandler.asClass(), 6);
 	}
 
 	public ComponentFluidHandlerMultiBiDirec(GenericTile holder) {

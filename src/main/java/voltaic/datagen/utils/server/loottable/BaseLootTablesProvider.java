@@ -28,6 +28,8 @@ public abstract class BaseLootTablesProvider extends AbstractLootTableProvider {
      */
     public void addSilkTouchOnlyTable(DeferredHolder<Block, ? extends Block> reg) {
 	Block block = reg.get();
+	if (block == null)
+	    throw new IllegalStateException("Missing loot table block: " + reg.getId());
 	add(block, createSilkTouchOnlyTable(name(block), block));
     }
 

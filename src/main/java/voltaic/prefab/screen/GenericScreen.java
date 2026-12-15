@@ -4,11 +4,11 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -45,6 +45,14 @@ public class GenericScreen<T extends GenericContainer> extends AbstractContainer
 
     public GenericScreen(T container, Inventory inv, Component title) {
 	super(container, inv, title);
+	initializeComponents();
+    }
+
+    // MC 26.1: imageWidth/imageHeight are final constructor parameters of
+    // AbstractContainerScreen, so screens that grew the panel after construction
+    // must pass the resulting size instead of assigning the fields.
+    protected GenericScreen(T container, Inventory inv, Component title, int imageWidth, int imageHeight) {
+	super(container, inv, title, imageWidth, imageHeight);
 	initializeComponents();
     }
 
@@ -101,28 +109,23 @@ public class GenericScreen<T extends GenericContainer> extends AbstractContainer
 	}
     }
 
+    // MC 26.1: Screen#render split into the final extractRenderStateWithTooltipAndSubtitles
+    // wrapper (background + deferred tooltips) and AbstractContainerScreen#extractRenderState
+    // (contents + carried items + slot tooltip), so the old render/renderBackground/
+    // renderTooltip re-chaining is handled by the base classes now.
+
+    /**
+     * MC 26.1 removed the renderBg hook; the decorative panel blit moves into
+     * extractContents, drawn before the vanilla label/slot pass that super provides.
+     */
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
-	renderBackground(graphics, mouseX, mouseY, partialTicks);
-	super.render(graphics, mouseX, mouseY, partialTicks);
-	renderTooltip(graphics, mouseX, mouseY);
+    public void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+	renderScreenBackground(graphics);
+	super.extractContents(graphics, mouseX, mouseY, a);
     }
 
-    @Override
-    protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
-	// super.renderLabels(graphics, mouseX, mouseY);
-	int guiWidth = (int) getGuiWidth();
-	int guiHeight = (int) getGuiHeight();
-	int xAxis = mouseX - guiWidth;
-	int yAxis = mouseY - guiHeight;
-	for (AbstractScreenComponent component : components) {
-	    component.renderForeground(graphics, xAxis, yAxis, guiWidth, guiHeight);
-	}
-    }
-
-    @Override
-    protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
-	// RenderingUtils.bindTexture(defaultResource);
+    /** Ported from the old renderBg hook; override to replace the panel art. */
+    protected void renderScreenBackground(GuiGraphicsExtractor graphics) {
 	int guiWidth = (int) getGuiWidth();
 	int guiHeight = (int) getGuiHeight();
 
@@ -147,12 +150,24 @@ public class GenericScreen<T extends GenericContainer> extends AbstractContainer
     }
 
     @Override
+    protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+	// super.renderLabels(graphics, mouseX, mouseY);
+	int guiWidth = (int) getGuiWidth();
+	int guiHeight = (int) getGuiHeight();
+	int xAxis = mouseX - guiWidth;
+	int yAxis = mouseY - guiHeight;
+	for (AbstractScreenComponent component : components) {
+	    component.renderForeground(graphics, xAxis, yAxis, guiWidth, guiHeight);
+	}
+    }
+
+    @Override
     public Optional<GuiEventListener> getChildAt(double mouseX, double mouseY) {
 	for (GuiEventListener child : children()) {
 	    if (child instanceof AbstractScreenComponent component && !component.isActiveAndVisible()) {
 		continue;
 	    }
-	    if (child.isMouseOver(mouseX, mouseY)) {
+	    if (child != null && child.isMouseOver(mouseX, mouseY)) {
 		// In 1.21.8 a child hit blocks the slot press even when the child returns
 		// false.
 		// Overlay panels that replace slots must deactivate those slots while open.

@@ -1,5 +1,7 @@
 package voltaic.prefab.inventory.container.types;
 
+import org.jspecify.annotations.NonNull;
+
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.inventory.MenuType;
@@ -9,7 +11,7 @@ public abstract class GenericContainerSlotData<CONTAINERTYPE> extends GenericCon
 
     private final ContainerData data;
 
-    public GenericContainerSlotData(MenuType<?> type, int id, Inventory playerinv, CONTAINERTYPE inventory,
+    public GenericContainerSlotData(MenuType<?> type, int id, Inventory playerinv, @NonNull CONTAINERTYPE inventory,
 	    ContainerData data) {
 	super(type, id, playerinv, inventory);
 	checkContainerDataCount(data, data.getCount());

@@ -3,27 +3,29 @@ package voltaic.client;
 import java.util.HashMap;
 import java.util.List;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.ItemBlockRenderTypes;
-import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
+import net.minecraft.client.renderer.block.FluidModel;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.client.resources.model.sprite.Material;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.FileToIdConverter;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
-import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.material.Fluid;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.AddClientReloadListenersEvent;
 import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.event.RegisterBlockStateModels;
+import net.neoforged.neoforge.client.event.RegisterFluidModelsEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
 import net.neoforged.neoforge.client.event.TextureAtlasStitchedEvent;
+import net.neoforged.neoforge.client.fluid.FluidTintSources;
 import net.neoforged.neoforge.client.model.standalone.StandaloneModelKey;
 import voltaic.Voltaic;
 import voltaic.client.guidebook.ReloadListenerResetGuidebook;
@@ -39,7 +41,7 @@ import voltaic.client.screen.ScreenDO2OProcessor;
 import voltaic.client.screen.ScreenO2OProcessor;
 import voltaic.client.screen.ScreenO2OProcessorDouble;
 import voltaic.client.screen.ScreenO2OProcessorTriple;
-import voltaic.registers.VoltaicBlocks;
+import voltaic.common.fluid.SimpleWaterBasedFluidType;
 import voltaic.registers.VoltaicMenuTypes;
 import voltaic.registers.VoltaicParticles;
 
@@ -50,7 +52,7 @@ public class VoltaicClientRegister {
 
     // Custom Textures
     public static final Identifier TEXTURE_WHITE = Voltaic.forgerl("white");
-    public static final Identifier TEXTURE_MERCURY = Voltaic.rl("block/custom/mercury");
+    public static final Identifier TEXTURE_MERCURY = Voltaic.rl("component/mercury");
     public static final Identifier TEXTURE_GAS = Voltaic.rl("block/custom/gastexture");
     public static final Identifier TEXTURE_MULTISUBNODE = Voltaic.rl("block/multisubnode");
 
@@ -63,8 +65,7 @@ public class VoltaicClientRegister {
     private static final HashMap<Identifier, StandaloneModelKey<MultiblockGeometry>> MULTIBLOCK_MODELS = new HashMap<>();
     // for registration purposes only!
     private static final List<Identifier> CUSTOM_TEXTURES = List.of(VoltaicClientRegister.TEXTURE_WHITE,
-	    VoltaicClientRegister.TEXTURE_MERCURY, VoltaicClientRegister.TEXTURE_GAS,
-	    VoltaicClientRegister.TEXTURE_MULTISUBNODE);
+	    VoltaicClientRegister.TEXTURE_GAS, VoltaicClientRegister.TEXTURE_MULTISUBNODE);
 
     public static void setup() {
 
@@ -108,21 +109,30 @@ public class VoltaicClientRegister {
 	return key == null ? null : Minecraft.getInstance().getModelManager().getStandaloneModel(key);
     }
 
+    // MC 26.1 removed ItemBlockRenderTypes and with it the old
+    // VoltaicClientRegister#registerRenderLayer helper: each baked quad now carries
+    // its own chunk layer, derived from its sprite's transparency (alpha-0 pixels
+    // CUTOUT, partial alpha TRANSLUCENT, otherwise SOLID), and a model JSON Material
+    // can force translucency. Transparent geometry therefore needs no per-block
+    // registration any more; see PORTING_NOTES_26.1.md for the in-game checks that
+    // replaced the old render-layer gates.
+
     /**
-     * Registers a chunk render layer for a block whose geometry is transparent.
-     * <p>
-     * MC 1.21.5 stopped deriving a block's render type from its model: each
-     * {@code BlockModelPart} answers its own, and a plain block's default is the
-     * layer registered for that {@code Block} in {@code ItemBlockRenderTypes}. A
-     * model file's {@code render_type} property still counts when the geometry goes
-     * through {@code SimpleModelWrapper}, which is how the cable models keep their
-     * transparency, but a blockstate model that builds its own parts - or a block
-     * whose geometry comes from somewhere else entirely - needs an explicit layer
-     * here. Dependants should call this during client setup for every transparent
-     * block they register.
+     * MC 26.1 replaced the {@code IClientFluidTypeExtensions} texture/tint overrides with a
+     * per-fluid baked model in the model pipeline. {@link SimpleWaterBasedFluidType} still
+     * carries its texture and colour as plain fields, so every fluid using that type - in
+     * Voltaic or a downstream mod - gets its old look back here without any per-fluid
+     * registration code.
      */
-    public static void registerRenderLayer(Block block, ChunkSectionLayer renderType) {
-	ItemBlockRenderTypes.setRenderLayer(block, renderType);
+    @SubscribeEvent
+    public static void registerFluidModels(RegisterFluidModelsEvent event) {
+	for (Fluid fluid : BuiltInRegistries.FLUID) {
+	    if (fluid.getFluidType() instanceof SimpleWaterBasedFluidType waterBased) {
+		Material still = new Material(waterBased.texture);
+		event.register(new FluidModel.Unbaked(still, still, null,
+			FluidTintSources.constant(waterBased.color.color())), fluid);
+	    }
+	}
     }
 
     @SubscribeEvent
@@ -180,21 +190,6 @@ public class VoltaicClientRegister {
     public static void registerBlockStateModels(RegisterBlockStateModels event) {
 	event.registerModel(CableModelLoader.ID, CableModelLoader.Unbaked.MAP_CODEC);
 	event.registerModel(SlaveNodeModelLoader.ID, SlaveNodeModelLoader.Unbaked.MAP_CODEC);
-    }
-
-    /**
-     * Volt's own transparent blocks. Multiblock geometry arrives as parts of a
-     * custom blockstate model with no render type of its own, so without these the
-     * slave nodes would draw in the solid batch.
-     * {@code ItemBlockRenderTypes.setRenderLayer} insists on running while the
-     * client is still loading.
-     */
-    @SubscribeEvent
-    public static void registerRenderTypes(FMLClientSetupEvent event) {
-	event.enqueueWork(() -> {
-	    registerRenderLayer(VoltaicBlocks.BLOCK_MULTISUBNODE.get(), ChunkSectionLayer.CUTOUT);
-	    registerRenderLayer(VoltaicBlocks.BLOCK_MULTIBLOCK_SLAVE.get(), ChunkSectionLayer.CUTOUT);
-	});
     }
 
     public static TextureAtlasSprite getSprite(Identifier sprite) {

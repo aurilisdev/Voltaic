@@ -6,9 +6,9 @@ import org.joml.Quaternionf;
 
 import com.mojang.math.Transformation;
 
-import net.minecraft.util.Util;
-import net.minecraft.client.resources.model.ModelState;
+import net.minecraft.client.renderer.block.dispatch.ModelState;
 import net.minecraft.core.Direction;
+import net.minecraft.util.Util;
 
 public class ModelStateRotation implements ModelState {
 

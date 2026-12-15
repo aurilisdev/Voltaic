@@ -2,7 +2,7 @@ package voltaic.common.item.gear;
 
 import java.util.List;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerLevel;

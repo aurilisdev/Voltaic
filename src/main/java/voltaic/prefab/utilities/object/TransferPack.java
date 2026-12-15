@@ -2,7 +2,7 @@ package voltaic.prefab.utilities.object;
 
 import java.util.function.BiFunction;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;

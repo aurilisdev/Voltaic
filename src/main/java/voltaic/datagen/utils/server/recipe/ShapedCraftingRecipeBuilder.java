@@ -5,19 +5,21 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import net.minecraft.advancements.Criterion;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.recipes.RecipeBuilder;
 import net.minecraft.data.recipes.RecipeOutput;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.CraftingBookCategory;
+import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.ShapedRecipe;
@@ -84,7 +86,9 @@ public class ShapedCraftingRecipeBuilder implements RecipeBuilder {
     }
 
     public ShapedCraftingRecipeBuilder addKey(Character key, Item item) {
-	return addKey(key, new ItemStack(item));
+	// MC 26.1: the ItemStack(Item) constructor reads the holder's default data components,
+	// which are not bound during datagen. Ingredient.of(ItemLike) stores only the holder.
+	return addKey(key, Ingredient.of(item));
     }
 
     public ShapedCraftingRecipeBuilder addKey(Character key, ItemStack item) {
@@ -133,16 +137,31 @@ public class ShapedCraftingRecipeBuilder implements RecipeBuilder {
 	return this;
     }
 
-    @Override
     public Item getResult() {
 	return item;
+    }
+
+    /**
+     * MC 26.1 made {@code RecipeBuilder.defaultId()} abstract. This builder only
+     * ever saves through an id set by {@link #complete}, so that is the default and
+     * an unset id is the same error {@link #save(RecipeOutput)} always reported.
+     */
+    @Override
+    public ResourceKey<Recipe<?>> defaultId() {
+	ResourceKey<Recipe<?>> recipeId = id;
+	if (recipeId == null)
+	    throw new IllegalStateException("Recipe ID has not been set");
+	return recipeId;
     }
 
     @Override
     public void save(RecipeOutput output, ResourceKey<Recipe<?>> key) {
 	RecipeOutput target = recipeConditions.length > 0 ? output.withConditions(recipeConditions) : output;
-	target.accept(key, new ShapedRecipe(group, CraftingBookCategory.MISC, ShapedRecipePattern.of(keys, patterns),
-		new ItemStack(item, count)), null);
+	target.accept(key,
+		new ShapedRecipe(new Recipe.CommonInfo(true),
+			new CraftingRecipe.CraftingBookInfo(CraftingBookCategory.MISC, group),
+			ShapedRecipePattern.of(keys, patterns), new ItemStackTemplate(item, count)),
+		null);
     }
 
     @Override

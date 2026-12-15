@@ -27,6 +27,10 @@ description='''${mod_description}'''
 [[accessTransformers]]
 file="META-INF/accesstransformer.cfg"
 
+[[mixins]]
+
+config = "${mod_id}.mixins.json"
+
 # PARKED: Mekanism - optional dependency removed for 1.21.4 migration.
 # Will be restored when Mekanism ports to 1.21.4+.
 # [[dependencies.${mod_id}]]

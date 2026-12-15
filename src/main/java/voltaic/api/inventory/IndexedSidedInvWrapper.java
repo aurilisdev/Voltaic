@@ -2,7 +2,9 @@ package voltaic.api.inventory;
 
 import java.util.function.IntUnaryOperator;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
+
+import com.google.common.collect.ObjectArrays;
 
 import net.minecraft.core.Direction;
 import net.minecraft.world.WorldlyContainer;
@@ -38,9 +40,8 @@ public class IndexedSidedInvWrapper extends SnapshotJournal<ItemStack[]> impleme
 		getSlotLimit(wrapperSlot));
     }
 
-    @SuppressWarnings("unchecked")
     public static ResourceHandler<ItemResource>[] create(ComponentInventory inv, Direction... sides) {
-	ResourceHandler<ItemResource>[] ret = (ResourceHandler<ItemResource>[]) new ResourceHandler<?>[sides.length];
+	ResourceHandler<ItemResource>[] ret = ObjectArrays.newArray(ResourceHandler.asClass(), sides.length);
 	for (int x = 0; x < sides.length; x++) {
 	    final Direction side = sides[x];
 	    ret[x] = new IndexedSidedInvWrapper(inv, side);

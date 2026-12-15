@@ -1,6 +1,7 @@
 package voltaic.registers;
 
 import com.mojang.serialization.MapCodec;
+
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;

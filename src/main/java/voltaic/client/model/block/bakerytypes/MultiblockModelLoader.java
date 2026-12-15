@@ -4,12 +4,12 @@ import com.google.gson.JsonDeserializationContext;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 
-import net.minecraft.client.renderer.block.model.BlockModelPart;
-import net.minecraft.client.renderer.block.model.SimpleModelWrapper;
-import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.client.resources.model.ModelBaker;
 import net.minecraft.client.resources.model.ResolvedModel;
+import net.minecraft.client.resources.model.SimpleModelWrapper;
 import net.minecraft.client.resources.model.UnbakedModel;
+import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.client.model.UnbakedModelLoader;
@@ -82,9 +82,9 @@ public class MultiblockModelLoader {
      * pick the variant matching its facing without doing any geometry work at
      * render time.
      */
-    public record MultiblockGeometry(BlockModelPart[] byFacing, TextureAtlasSprite particle) {
+    public record MultiblockGeometry(BlockStateModelPart[] byFacing, Material.Baked particle) {
 
-	public BlockModelPart get(Direction facing) {
+	public BlockStateModelPart get(Direction facing) {
 	    return byFacing[facing.ordinal()];
 	}
     }
@@ -110,12 +110,12 @@ public class MultiblockModelLoader {
 	public MultiblockGeometry bake(ModelBaker baker) {
 	    ResolvedModel base = baker.getModel(modelId);
 
-	    BlockModelPart[] byFacing = new BlockModelPart[6];
+	    BlockStateModelPart[] byFacing = new BlockStateModelPart[6];
 	    for (Direction dir : Direction.values()) {
 		byFacing[dir.ordinal()] = SimpleModelWrapper.bake(baker, base, ModelStateRotation.ROTATIONS.get(dir));
 	    }
 
-	    return new MultiblockGeometry(byFacing, byFacing[0].particleIcon());
+	    return new MultiblockGeometry(byFacing, byFacing[0].particleMaterial());
 	}
 
 	@Override

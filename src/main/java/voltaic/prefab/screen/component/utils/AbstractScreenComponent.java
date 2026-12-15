@@ -1,9 +1,9 @@
 package voltaic.prefab.screen.component.utils;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import net.minecraft.client.gui.ComponentPath;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarratableEntry;
@@ -67,8 +67,9 @@ public abstract class AbstractScreenComponent implements GuiEventListener, Rende
 	return this;
     }
 
+    // MC 26.1: Renderable#render renamed to extractRenderState.
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
 	if (isVisible()) {
 	    setHovered(isMouseOver(mouseX, mouseY));
 	    int guiWidth = (int) requireScreen().getGuiWidth();
@@ -78,19 +79,19 @@ public abstract class AbstractScreenComponent implements GuiEventListener, Rende
 
     }
 
-    public void renderBackground(GuiGraphics graphics, int xAxis, int yAxis, int guiWidth, int guiHeight) {
+    public void renderBackground(GuiGraphicsExtractor graphics, int xAxis, int yAxis, int guiWidth, int guiHeight) {
 
     }
 
-    public void renderForeground(GuiGraphics graphics, int xAxis, int yAxis, int guiWidth, int guiHeight) {
+    public void renderForeground(GuiGraphicsExtractor graphics, int xAxis, int yAxis, int guiWidth, int guiHeight) {
 
     }
 
-    public void renderBoundedText(GuiGraphics graphics, Component text, int x, int y, int color, int maxLength) {
+    public void renderBoundedText(GuiGraphicsExtractor graphics, Component text, int x, int y, int color, int maxLength) {
 	int length = requireScreen().getFontRenderer().width(text);
 
 	if (length <= maxLength) {
-	    graphics.drawString(requireScreen().getFontRenderer(), text, x, y, color);
+	    graphics.text(requireScreen().getFontRenderer(), text, x, y, color);
 	} else {
 	    float scale = (float) maxLength / length;
 	    float reverse = 1 / scale;
@@ -100,7 +101,7 @@ public abstract class AbstractScreenComponent implements GuiEventListener, Rende
 
 	    graphics.pose().scale(scale, scale);
 
-	    graphics.drawString(requireScreen().getFontRenderer(), text, (int) (x * reverse),
+	    graphics.text(requireScreen().getFontRenderer(), text, (int) (x * reverse),
 		    (int) (y * reverse + yAdd), color);
 
 	    graphics.pose().popMatrix();
@@ -255,7 +256,7 @@ public abstract class AbstractScreenComponent implements GuiEventListener, Rende
 
     public static interface OnTooltip {
 
-	public void onTooltip(GuiGraphics graphics, AbstractScreenComponent component, int xAxis, int yAxis);
+	public void onTooltip(GuiGraphicsExtractor graphics, AbstractScreenComponent component, int xAxis, int yAxis);
 
     }
 

@@ -5,7 +5,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import com.mojang.datafixers.util.Pair;
 
@@ -99,6 +99,25 @@ public abstract class VoltaicRecipe implements Recipe<VoltaicRecipe>, RecipeInpu
 
     public String getGroup() {
 	return group;
+    }
+
+    /**
+     * MC 26.1 made {@code Recipe#group()} an abstract member. The constructor argument
+     * is exactly the recipe group, so it is returned unchanged.
+     */
+    @Override
+    public String group() {
+	return group;
+    }
+
+    /**
+     * MC 26.1 added {@code Recipe#showNotification()} (backing the optional JSON
+     * field "show_notification", default true). Custom machine recipes have no
+     * recipe-book notification gating, so the vanilla default applies.
+     */
+    @Override
+    public boolean showNotification() {
+	return true;
     }
 
     public boolean hasItemBiproducts() {

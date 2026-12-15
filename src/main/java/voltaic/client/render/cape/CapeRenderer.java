@@ -12,7 +12,7 @@ import java.util.Map;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import com.google.common.cache.CacheBuilder;
 import com.google.common.cache.CacheLoader;
@@ -234,7 +234,7 @@ public final class CapeRenderer {
 	    normals[3 * q + 2] = nz;
 	}
 
-	collector.submitCustomGeometry(pose, RenderTypes.entityCutoutNoCull(texture), (last, out) -> {
+	collector.submitCustomGeometry(pose, RenderTypes.entityCutout(texture), (last, out) -> {
 	    for (int q = 0; q < quads.size(); q++) {
 		for (int i = 0; i < 4; i++) {
 		    out.addVertex(last, p[12 * q + 3 * i], p[12 * q + 3 * i + 1], p[12 * q + 3 * i + 2]).setColor(-1)
@@ -252,7 +252,7 @@ public final class CapeRenderer {
      * flicker.
      */
     private static void renderSparks(Player player, PoseStack pose, SubmitNodeCollector collector) {
-	RandomSource random = player.level().random;
+	RandomSource random = player.level().getRandom();
 	Vec3 motion = player.getDeltaMovement();
 	float spread = (float) Math.floor(motion.length() * 20 + 1);
 	int count = Math.min(MAX_SPARKS, (int) spread);

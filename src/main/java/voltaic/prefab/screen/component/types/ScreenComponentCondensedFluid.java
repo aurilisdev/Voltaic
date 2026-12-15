@@ -2,8 +2,11 @@ package voltaic.prefab.screen.component.types;
 
 import java.util.function.Supplier;
 
+import org.jspecify.annotations.Nullable;
+
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.sounds.SoundEvents;
@@ -23,19 +26,18 @@ import voltaic.prefab.screen.GenericScreen;
 import voltaic.prefab.screen.component.ScreenComponentGeneric;
 import voltaic.prefab.screen.component.types.ScreenComponentSlot.IconType;
 import voltaic.prefab.tile.GenericTile;
-import net.minecraft.client.input.MouseButtonEvent;
 
 public class ScreenComponentCondensedFluid extends ScreenComponentGeneric {
 
-    private final Supplier<SingleProperty<FluidStack>> fluidPropertySupplier;
+    private final Supplier<@Nullable SingleProperty<FluidStack>> fluidPropertySupplier;
 
-    public ScreenComponentCondensedFluid(Supplier<SingleProperty<FluidStack>> fluidStackSupplier, int x, int y) {
+    public ScreenComponentCondensedFluid(Supplier<@Nullable SingleProperty<FluidStack>> fluidStackSupplier, int x, int y) {
 	super(IconType.FLUID_DARK, x, y);
 	fluidPropertySupplier = fluidStackSupplier;
     }
 
     @Override
-    public void renderBackground(GuiGraphics graphics, int xAxis, int yAxis, int guiWidth, int guiHeight) {
+    public void renderBackground(GuiGraphicsExtractor graphics, int xAxis, int yAxis, int guiWidth, int guiHeight) {
 	super.renderBackground(graphics, xAxis, yAxis, guiWidth, guiHeight);
 
 	SingleProperty<FluidStack> fluidProperty = fluidPropertySupplier.get();
@@ -78,7 +80,8 @@ public class ScreenComponentCondensedFluid extends ScreenComponentGeneric {
 	    return;
 
 	GenericScreen<?> screen = (GenericScreen<?>) requireScreen();
-	GenericContainerBlockEntity<?> menu = (GenericContainerBlockEntity<?>) screen.getMenu();
+	if (!(screen.getMenu() instanceof GenericContainerBlockEntity<?> menu))
+	    return;
 	GenericTile owner = (GenericTile) menu.getSafeHost().orElse(null);
 	if (owner == null)
 	    return;

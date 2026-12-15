@@ -1,4 +1,4 @@
-@NothingNullByDefault
+@NullMarked
 package voltaic.api.radiation;
 
-import voltaic.api.annotation.NothingNullByDefault;
+import org.jspecify.annotations.NullMarked;

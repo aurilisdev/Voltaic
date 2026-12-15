@@ -3,39 +3,41 @@ package voltaic.prefab.utilities;
 import java.util.List;
 import java.util.Random;
 
-import javax.annotation.Nullable;
-
 import org.joml.Matrix4f;
+import org.jspecify.annotations.Nullable;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.MultiBufferSource.BufferSource;
+import net.minecraft.client.renderer.block.BlockAndTintGetter;
+import net.minecraft.client.renderer.block.ModelBlockRenderer;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
+import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
-import net.minecraft.client.renderer.block.model.BlockModelPart;
-import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
-import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.data.AtlasIds;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.client.resources.model.geometry.BakedQuad;
+import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.data.AtlasIds;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
-import net.neoforged.neoforge.client.RenderTypeHelper;
-import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
 import net.neoforged.neoforge.fluids.FluidStack;
 import voltaic.Voltaic;
+import voltaic.client.misc.FluidClientInfo;
 import voltaic.common.block.states.VoltaicBlockStates;
 import voltaic.prefab.utilities.math.Color;
 import voltaic.prefab.utilities.math.MathUtils;
@@ -105,7 +107,7 @@ public class RenderingUtils {
      * MC 1.21.5 deleted {@code BakedModel} and the {@code ItemRenderer.renderItem}
      * overload that took one, so the geometry is handed to vanilla's own block
      * tesselator instead: {@code ModelBlockRenderer#tesselateBlock} consumes
-     * {@link BlockModelPart}s, which is exactly what a baked standalone model is
+     * {@link BlockStateModelPart}s, which is exactly what a baked standalone model is
      * now. Passing the part as-is keeps its quads, ambient occlusion flag and
      * render type, so the result matches the 1.21.4 output.
      * <p>
@@ -117,31 +119,67 @@ public class RenderingUtils {
      *                        lighting into the quads, so it no longer reaches the
      *                        tesselator
      */
-    public static void renderModel(@Nullable BlockModelPart part, ChunkSectionLayer type, PoseStack stack,
+    public static void renderModel(@Nullable BlockStateModelPart part, ChunkSectionLayer type, PoseStack stack,
 	    MultiBufferSource buffer, int combinedLightIn, int combinedOverlayIn) {
 	if (part == null)
 	    return;
 
-	// TODO(1.21.8-open-question): the whole model part is tessellated into a single
-	// ChunkSectionLayer buffer, so faces whose textures are transparent or
-	// translucent do
-	// not get their own render layer here. If transparent sub-model parts (tank
-	// glass,
-	// fluid windows, etc.) render incorrectly in-world, per-layer tessellation is
-	// the
-	// likely fix. Visual parity is unverified.
-	RenderType entityType = RenderTypeHelper.getEntityRenderType(type);
+	// MC 26.1: ModelBlockRenderer#tesselateBlock is driven by a BlockStateModel and
+	// reports each quad through a BlockQuadOutput. The standalone part is wrapped as
+	// a single-part model, exactly like vanilla's BlockFeatureRenderer does for its
+	// block-model submits, and every quad lands in the buffer matching its own baked
+	// layer - which also settles the old TODO about transparent faces sharing one
+	// render type. The `type` argument only documented the intended layer before;
+	// per-quad layers now decide, so it is unused but kept for binary compatibility
+	// with downstream callers.
+	final ClientLevel level = Minecraft.getInstance().level;
+	if (level == null)
+	    return;
+
+	ModelBlockRenderer tesselator = new ModelBlockRenderer(true, false, Minecraft.getInstance().getBlockColors());
 	stack.pushPose();
 	try {
 	    stack.translate(-0.5F, -0.5F, -0.5F);
-	    final ClientLevel level = Minecraft.getInstance().level;
-	    if (level != null) {
-		Minecraft.getInstance().getBlockRenderer().getModelRenderer().tesselateBlock(level, List.of(part),
-			Blocks.AIR.defaultBlockState(), BlockPos.ZERO, stack, buffer.getBuffer(entityType), false,
-			combinedOverlayIn);
-	    }
+	    tesselator.tesselateBlock((x, y, z, quad, instance) -> {
+		VertexConsumer consumer = buffer.getBuffer(switch (quad.materialInfo().layer()) {
+		    case SOLID -> RenderTypes.solidMovingBlock();
+		    case CUTOUT -> RenderTypes.cutoutMovingBlock();
+		    case TRANSLUCENT -> RenderTypes.translucentMovingBlock();
+		});
+		consumer.putBakedQuad(stack.last(), quad, instance);
+	    }, 0.0F, 0.0F, 0.0F, level, BlockPos.ZERO, Blocks.AIR.defaultBlockState(), new SinglePartModel(part), 0L);
 	} finally {
 	    stack.popPose();
+	}
+    }
+
+    /** Exposes a single baked geometry part as the model contract {@code ModelBlockRenderer} expects. */
+    private record SinglePartModel(BlockStateModelPart part) implements BlockStateModel {
+
+	@Override
+	@Deprecated
+	public void collectParts(RandomSource random, List<BlockStateModelPart> output) {
+	    output.add(part);
+	}
+
+	@Override
+	@Deprecated
+	public Material.Baked particleMaterial() {
+	    return part.particleMaterial();
+	}
+
+	@Override
+	@Deprecated
+	@BakedQuad.MaterialFlags
+	public int materialFlags() {
+	    return part.materialFlags();
+	}
+
+	@Override
+	public void collectParts(BlockAndTintGetter level, BlockPos pos,
+		net.minecraft.world.level.block.state.BlockState state, RandomSource random,
+		List<BlockStateModelPart> output) {
+	    output.add(part);
 	}
     }
 
@@ -173,11 +211,11 @@ public class RenderingUtils {
 
     public static void renderFluidBox(PoseStack stack, Minecraft minecraft, VertexConsumer builder, AABB box,
 	    FluidStack fluidStack, int light, int overlay, boolean[] renderedFaces) {
-	IClientFluidTypeExtensions attributes = IClientFluidTypeExtensions.of(fluidStack.getFluid());
-
+	// MC 26.1: texture id and tint come from the fluid type's fields / the baked
+	// FluidModel's tint source instead of IClientFluidTypeExtensions.
 	TextureAtlasSprite sp = minecraft.getAtlasManager().getAtlasOrThrow(AtlasIds.BLOCKS)
-		.getSprite(attributes.getStillTexture());
-	Color color = new Color(attributes.getTintColor(fluidStack));
+		.getSprite(FluidClientInfo.getStillTexture(fluidStack.getFluid()));
+	Color color = new Color(FluidClientInfo.getTintColor(fluidStack));
 	renderFilledBox(stack, builder, box, color.rFloat(), color.gFloat(), color.bFloat(), color.aFloat(), sp.getU0(),
 		sp.getV0(), sp.getU1(), sp.getV1(), light, overlay, renderedFaces);
     }
@@ -354,17 +392,17 @@ public class RenderingUtils {
 
     }
 
-    public static void renderItemScaled(GuiGraphics graphics, Item item, int x, int y, float scale) {
+    public static void renderItemScaled(GuiGraphicsExtractor graphics, Item item, int x, int y, float scale) {
 	ItemStack stack = new ItemStack(item);
 
-	// MC 1.21.11 removed ItemRenderer#renderStatic; GuiGraphics.renderItem captures
+	// MC 1.21.11 removed ItemRenderer#renderStatic; GuiGraphicsExtractor.renderItem captures
 	// the current GUI pose transform, so the legacy centre-based scaling is restored
 	// properly here: translate to the 16px icon centre, scale about it, draw at -8,-8.
 	// This also resolves the 1.21.8 TODO that flagged placement as unverified.
 	graphics.pose().pushMatrix();
 	graphics.pose().translate(x + 8.0F, y + 8.0F);
 	graphics.pose().scale(scale, scale);
-	graphics.renderItem(stack, -8, -8);
+	graphics.item(stack, -8, -8);
 	graphics.pose().popMatrix();
 
     }
@@ -373,7 +411,7 @@ public class RenderingUtils {
     // longer takes a
     // CompiledShaderProgram or a Identifier (only a GpuTexture), and every
     // GUI blit in Volt now
-    // goes through GuiGraphics, which binds the texture and configures the pipeline
+    // goes through GuiGraphicsExtractor, which binds the texture and configures the pipeline
     // itself. Neither had
     // a caller left, so both were dropped rather than reimplemented against an API
     // they cannot use.
@@ -381,7 +419,7 @@ public class RenderingUtils {
     public static void setShaderColor(Color color) {
 	// TODO(1.21.8-open-question):
 	// RenderSystem.setShaderColor(float,float,float,float) was removed in MC 1.21.8
-	// and GuiGraphics exposes no global shader-colour state either. GUI tinting now
+	// and GuiGraphicsExtractor exposes no global shader-colour state either. GUI tinting now
 	// requires a per-blit colour passed via the colour-taking blitSprite/blit
 	// overloads at each call site. Left as a no-op so the seven
 	// setShaderColor/resetShaderColor caller pairs still compile; visual tinting is

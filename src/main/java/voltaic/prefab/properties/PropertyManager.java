@@ -125,7 +125,9 @@ public class PropertyManager {
 
 	Object value = prop.getType()
 		.readFromTag(new IPropertyType.TagReader(prop, data, serverLevel.registryAccess()));
-	prop.setValue(value);
+	if (value != null) {
+	    prop.setValue(value);
+	}
     }
 
     public void onTileLoaded() {

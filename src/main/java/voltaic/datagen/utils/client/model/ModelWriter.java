@@ -6,6 +6,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 
+import org.jspecify.annotations.Nullable;
+
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 
@@ -361,7 +363,7 @@ public class ModelWriter {
 	return composite;
     }
 
-    private JsonObject layeredClientItem(ModelFile model, JsonArray tints, CachedOutput cache,
+    private JsonObject layeredClientItem(ModelFile model, @Nullable JsonArray tints, CachedOutput cache,
 	    List<CompletableFuture<?>> futures) {
 	JsonObject solid = itemModelJson(model.getLocation(), tints);
 	Identifier translucent = translucentParts.get(model.getParent());
@@ -389,7 +391,7 @@ public class ModelWriter {
 	return inlineClientItemJson(composite);
     }
 
-    private static JsonObject itemModelJson(Identifier model, JsonArray tints) {
+    private static JsonObject itemModelJson(Identifier model, @Nullable JsonArray tints) {
 	JsonObject modelJson = new JsonObject();
 	modelJson.addProperty("type", "minecraft:model");
 	modelJson.addProperty("model", model.toString());

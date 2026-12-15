@@ -5,7 +5,7 @@ import java.util.function.BiPredicate;
 import java.util.function.Consumer;
 import java.util.function.Function;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import com.mojang.serialization.Codec;
 
@@ -92,11 +92,8 @@ public class ArrayPropertyType<TYPE, BUFFERTYPE extends ByteBuf> implements IPro
 		TYPE value = arr[i];
 
 		if (value != null) {
-		    singleNbtCodec.encode(value, NbtOps.INSTANCE, NbtOps.INSTANCE.empty()).ifSuccess(nbt -> {
-			if (nbt != null) {
-			    tag.put("" + index, nbt);
-			}
-		    });
+		    singleNbtCodec.encode(value, NbtOps.INSTANCE, NbtOps.INSTANCE.empty())
+			    .ifSuccess(nbt -> tag.put("" + index, nbt));
 		}
 
 	    }
@@ -147,8 +144,7 @@ public class ArrayPropertyType<TYPE, BUFFERTYPE extends ByteBuf> implements IPro
     }
 
     @Override
-    @Nullable
-    public TYPE[] readFromTag(TagReader<TYPE[]> reader) {
+    public TYPE @Nullable [] readFromTag(TagReader<TYPE[]> reader) {
 	return readFromNbt.apply(reader);
     }
 

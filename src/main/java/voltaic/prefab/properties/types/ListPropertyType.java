@@ -89,11 +89,8 @@ public class ListPropertyType<TYPE, BUFFERTYPE extends ByteBuf> implements IProp
 		TYPE value = list.get(i);
 
 		if (value != null) {
-		    singleNbtCodec.encode(value, NbtOps.INSTANCE, NbtOps.INSTANCE.empty()).ifSuccess(nbt -> {
-			if (nbt != null) {
-			    tag.put("" + index, nbt);
-			}
-		    });
+		    singleNbtCodec.encode(value, NbtOps.INSTANCE, NbtOps.INSTANCE.empty())
+			    .ifSuccess(nbt -> tag.put("" + index, nbt));
 		}
 	    }
 

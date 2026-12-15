@@ -1,6 +1,6 @@
 package voltaic.prefab.utilities;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
@@ -31,7 +31,7 @@ public class ItemUtils {
     @Nullable
     public static Ingredient getIngredientFromTag(String location, String tag) {
 	return BuiltInRegistries.ITEM.get(ItemTags.create(Identifier.fromNamespaceAndPath(location, tag)))
-		.map(set -> Ingredient.of(set)).orElse(null);
+		.<Ingredient>map(Ingredient::of).orElse(null);
     }
 
     public static Item fromBlock(Block block) {

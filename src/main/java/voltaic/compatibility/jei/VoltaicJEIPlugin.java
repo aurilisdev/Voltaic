@@ -3,15 +3,23 @@ package voltaic.compatibility.jei;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.jspecify.annotations.Nullable;
+
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
+import mezz.jei.api.ingredients.subtypes.UidContext;
 import mezz.jei.api.recipe.types.IRecipeType;
 import mezz.jei.api.registration.IExtraIngredientRegistration;
 import mezz.jei.api.registration.IGuiHandlerRegistration;
 import mezz.jei.api.registration.IModIngredientRegistration;
+import mezz.jei.api.registration.ISubtypeRegistration;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.material.Fluid;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import voltaic.Voltaic;
+import voltaic.api.fluid.FluidStackComponent;
 import voltaic.api.gas.Gas;
 import voltaic.api.gas.GasStack;
 import voltaic.client.guidebook.ScreenGuidebook;
@@ -25,6 +33,7 @@ import voltaic.compatibility.jei.utils.ingredients.IngredientHelperGasStack;
 import voltaic.compatibility.jei.utils.ingredients.IngredientRendererGasStack;
 import voltaic.compatibility.jei.utils.ingredients.VoltaicJeiTypes;
 import voltaic.prefab.screen.types.GenericMaterialScreen;
+import voltaic.registers.VoltaicDataComponentTypes;
 import voltaic.registers.VoltaicGases;
 
 @JeiPlugin
@@ -38,6 +47,28 @@ public class VoltaicJEIPlugin implements IModPlugin {
     @Override
     public Identifier getPluginUid() {
 	return ID;
+    }
+
+    // Snapshot creative variants, not mutable stacks or continuously changing fill levels.
+    private record ItemVariant(boolean charged, Gas gas, Fluid fluid, int plates) {
+    }
+
+    public static void registerItemVariants(ISubtypeRegistration registration, Item item) {
+	registration.registerSubtypeInterpreter(item, VoltaicJEIPlugin::getItemVariant);
+    }
+
+    @Nullable
+    private static ItemVariant getItemVariant(ItemStack stack, UidContext context) {
+	// Recipes match the base item regardless of its charge or contents.
+	if (context != UidContext.Ingredient)
+	    return null;
+
+	var electric = stack.get(VoltaicDataComponentTypes.ELECTRIC_ITEM_DATA);
+	boolean charged = electric != null && electric.joulesStored() > 0;
+	GasStack gas = stack.getOrDefault(VoltaicDataComponentTypes.GAS_STACK, GasStack.EMPTY);
+	var fluid = stack.getOrDefault(VoltaicDataComponentTypes.FLUID_STACK, FluidStackComponent.EMPTY).fluid;
+	return new ItemVariant(charged, gas.getGas(), fluid.getFluid(),
+		stack.getOrDefault(VoltaicDataComponentTypes.PLATES, 0));
     }
 
     @Override

@@ -4,7 +4,8 @@ import java.util.function.BiPredicate;
 import java.util.function.Consumer;
 import java.util.function.Function;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.Codec;
@@ -29,11 +30,7 @@ public class SinglePropertyType<TYPE, BUFFERTYPE> implements IPropertyType<TYPE,
 		packetCodec,
 		//
 		writer -> nbtCodec.encode(writer.prop().getValue(), NbtOps.INSTANCE, NbtOps.INSTANCE.empty())
-			.ifSuccess(tag -> {
-			    if (tag != null) {
-				writer.tag().put(writer.prop().getName(), tag);
-			    }
-			}),
+			.ifSuccess(tag -> writer.tag().put(writer.prop().getName(), tag)),
 		//
 		reader -> {
 		    DataResult<Pair<TYPE, Tag>> result = nbtCodec.decode(NbtOps.INSTANCE,
@@ -69,7 +66,7 @@ public class SinglePropertyType<TYPE, BUFFERTYPE> implements IPropertyType<TYPE,
     }
 
     @Override
-    public boolean isEqual(TYPE currentValue, TYPE newValue) {
+    public boolean isEqual(@NonNull TYPE currentValue, @NonNull TYPE newValue) {
 	return comparison.test(currentValue, newValue);
     }
 

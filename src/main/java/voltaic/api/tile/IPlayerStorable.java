@@ -2,7 +2,7 @@ package voltaic.api.tile;
 
 import java.util.UUID;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import net.minecraft.world.entity.LivingEntity;
 

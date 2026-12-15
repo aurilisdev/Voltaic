@@ -1,6 +1,6 @@
 package voltaic.compatibility.jei.utils.ingredients;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import mezz.jei.api.ingredients.IIngredientHelper;
 import mezz.jei.api.ingredients.IIngredientType;

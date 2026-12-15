@@ -1,6 +1,7 @@
 package voltaic.common.block.connect;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -26,7 +27,9 @@ public abstract class AbstractRefreshingConnectBlock<CONDUCTOR extends GenericCo
 	    return;
 
 	BlockEntity tile = worldIn.getBlockEntity(pos);
-	CONDUCTOR conductor = getCableIfValid(tile);
+	if (tile == null)
+	    return;
+	@Nullable CONDUCTOR conductor = getCableIfValid(tile);
 	if (conductor == null || conductor.isRemoved())
 	    return;
 
@@ -52,7 +55,9 @@ public abstract class AbstractRefreshingConnectBlock<CONDUCTOR extends GenericCo
 	    return;
 
 	BlockEntity tile = world.getBlockEntity(pos);
-	CONDUCTOR conductor = getCableIfValid(tile);
+	if (tile == null)
+	    return;
+	@Nullable CONDUCTOR conductor = getCableIfValid(tile);
 	if (conductor == null || conductor.isRemoved())
 	    return;
 
@@ -73,7 +78,7 @@ public abstract class AbstractRefreshingConnectBlock<CONDUCTOR extends GenericCo
     }
 
     public abstract EnumConnectType getConnection(BlockState otherState, @Nullable BlockEntity otherTile,
-	    CONDUCTOR thisConductor, Direction dir);
+	    @NonNull CONDUCTOR thisConductor, Direction dir);
 
     public abstract @Nullable CONDUCTOR getCableIfValid(BlockEntity tile);
 

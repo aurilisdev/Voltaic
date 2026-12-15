@@ -1,6 +1,7 @@
 package voltaic.prefab.properties.types;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -9,7 +10,7 @@ import voltaic.prefab.properties.variant.AbstractProperty;
 
 public interface IPropertyType<TYPE, BUFFERTYPE> {
 
-    default boolean isEqual(TYPE currentValue, TYPE newValue) {
+    default boolean isEqual(@NonNull TYPE currentValue, @NonNull TYPE newValue) {
 	return currentValue.equals(newValue);
     }
 

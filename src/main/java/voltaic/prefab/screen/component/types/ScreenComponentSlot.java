@@ -3,11 +3,11 @@ package voltaic.prefab.screen.component.types;
 import java.util.ArrayList;
 import java.util.List;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -64,7 +64,7 @@ public class ScreenComponentSlot extends ScreenComponentGeneric {
     }
 
     @Override
-    public void renderBackground(GuiGraphics graphics, final int xAxis, final int yAxis, final int guiWidth,
+    public void renderBackground(GuiGraphicsExtractor graphics, final int xAxis, final int yAxis, final int guiWidth,
 	    final int guiHeight) {
 	super.renderBackground(graphics, xAxis, yAxis, guiWidth, guiHeight);
 	if (iconType == IconType.NONE)
@@ -78,7 +78,7 @@ public class ScreenComponentSlot extends ScreenComponentGeneric {
     }
 
     @Override
-    public void renderForeground(GuiGraphics graphics, int xAxis, int yAxis, int guiWidth, int guiHeight) {
+    public void renderForeground(GuiGraphicsExtractor graphics, int xAxis, int yAxis, int guiWidth, int guiHeight) {
 	if (!slot.isActive())
 	    return;
 	super.renderForeground(graphics, xAxis, yAxis, guiWidth, guiHeight);

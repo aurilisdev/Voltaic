@@ -10,12 +10,7 @@ import mezz.jei.api.recipe.types.IRecipeType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.transfer.ResourceHandler;
-import net.neoforged.neoforge.transfer.access.ItemAccess;
-import net.neoforged.neoforge.transfer.fluid.FluidResource;
-import net.neoforged.neoforge.transfer.transaction.Transaction;
 import voltaic.common.recipe.categories.fluiditem2fluid.FluidItem2FluidRecipe;
 import voltaic.common.recipe.recipeutils.CountableIngredient;
 import voltaic.common.recipe.recipeutils.FluidIngredient;
@@ -66,16 +61,10 @@ public abstract class FluidItem2FluidRecipeCategory<T extends FluidItem2FluidRec
 	for (FluidIngredient ing : recipe.getFluidIngredients()) {
 	    List<ItemStack> buckets = new ArrayList<>();
 	    for (FluidStack stack : ing.getMatchingFluids()) {
-		ItemStack bucket = new ItemStack(stack.getFluid().getBucket(), 1);
-		ResourceHandler<FluidResource> fluidAccess = ItemAccess.forStack(bucket).getCapability(Capabilities.Fluid.ITEM);
-
-		if (fluidAccess != null) {
-			try (Transaction transaction = Transaction.openRoot()) {
-				fluidAccess.insert(0, FluidResource.of(stack), stack.getAmount(), transaction);
-				transaction.commit();
-			}
+		ItemStack bucket = getFluidDisplayItem(stack);
+		if (!bucket.isEmpty()) {
+		    buckets.add(bucket);
 		}
-		buckets.add(bucket);
 	    }
 	    ingredients.add(buckets);
 	}
@@ -91,29 +80,11 @@ public abstract class FluidItem2FluidRecipeCategory<T extends FluidItem2FluidRec
 	    outputItems.addAll(Arrays.asList(recipe.getFullItemBiStacks()));
 	}
 
-	ItemStack bucket = new ItemStack(recipe.getFluidRecipeOutput().getFluid().getBucket(), 1);
-	ResourceHandler<FluidResource> fluidAccess = ItemAccess.forStack(bucket).getCapability(Capabilities.Fluid.ITEM);
-
-	if (fluidAccess != null) {
-		try (Transaction transaction = Transaction.openRoot()) {
-			fluidAccess.insert(0, FluidResource.of(recipe.getFluidRecipeOutput()), recipe.getFluidRecipeOutput().getAmount(), transaction);
-			transaction.commit();
-		}
-	}
-	outputItems.add(bucket);
+	outputItems.add(getFluidDisplayItem(recipe.getFluidRecipeOutput()));
 
 	if (recipe.hasFluidBiproducts()) {
 	    for (ProbableFluid stack : recipe.getFluidBiproducts()) {
-		ItemStack temp = new ItemStack(stack.getFullStack().getFluid().getBucket(), 1);
-		fluidAccess = ItemAccess.forStack(temp).getCapability(Capabilities.Fluid.ITEM);
-
-		if (fluidAccess != null) {
-			try (Transaction transaction = Transaction.openRoot()) {
-				fluidAccess.insert(0, FluidResource.of(stack.getFullStack()), stack.getFullStack().getAmount(), transaction);
-				transaction.commit();
-			}
-		}
-		outputItems.add(temp);
+		outputItems.add(getFluidDisplayItem(stack.getFullStack()));
 	    }
 	}
 	return outputItems;

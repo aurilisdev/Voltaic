@@ -4,8 +4,8 @@ import java.util.concurrent.ConcurrentHashMap;
 
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.material.Fluid;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -25,6 +25,6 @@ public class VoltaicGases {
     public static final Registry<Gas> GAS_REGISTRY = VoltaicGases.GASES.makeRegistry(builder -> builder.sync(true));
 
     public static final DeferredHolder<Gas, Gas> EMPTY = GASES.register("empty",
-	    () -> new Gas(new Holder.Direct<>(Items.AIR), VoltaicTextUtils.gas("empty"), Color.WHITE));
+	    () -> new Gas(Holder.direct(Items.AIR), VoltaicTextUtils.gas("empty"), Color.WHITE));
 
 }

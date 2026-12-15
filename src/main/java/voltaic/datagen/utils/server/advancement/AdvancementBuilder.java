@@ -7,7 +7,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Function;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import com.google.common.collect.Maps;
 import com.google.gson.JsonElement;
@@ -24,10 +24,12 @@ import net.minecraft.advancements.DisplayInfo;
 import net.minecraft.core.ClientAsset;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.RegistryOps;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+// MC 26.1: DisplayInfo icons are ItemStackTemplate rather than ItemStack.
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.level.ItemLike;
 import net.neoforged.neoforge.common.conditions.ICondition;
 import net.neoforged.neoforge.common.extensions.IAdvancementBuilderExtension;
@@ -69,7 +71,7 @@ public class AdvancementBuilder implements IAdvancementBuilderExtension {
     public AdvancementBuilder display(Item item, Component title, Component description,
 	    AdvancementBackgrounds background, AdvancementType frame, boolean showToast, boolean announceToChat,
 	    boolean hidden) {
-	return this.display(new DisplayInfo(new ItemStack(item), title, description,
+	return this.display(new DisplayInfo(new ItemStackTemplate(item), title, description,
 		background.loc == null ? Optional.empty() : Optional.of(new ClientAsset.ResourceTexture(background.loc)), frame,
 		showToast, announceToChat, hidden));
     }
@@ -77,7 +79,7 @@ public class AdvancementBuilder implements IAdvancementBuilderExtension {
     public AdvancementBuilder display(ItemStack stack, Component title, Component description,
 	    AdvancementBackgrounds background, AdvancementType frame, boolean showToast, boolean announceToChat,
 	    boolean hidden) {
-	return this.display(new DisplayInfo(stack, title, description,
+	return this.display(new DisplayInfo(ItemStackTemplate.fromNonEmptyStack(stack), title, description,
 		background.loc == null ? Optional.empty() : Optional.of(new ClientAsset.ResourceTexture(background.loc)), frame,
 		showToast, announceToChat, hidden));
     }
@@ -90,7 +92,7 @@ public class AdvancementBuilder implements IAdvancementBuilderExtension {
     public AdvancementBuilder display(ItemStack stack, Component title, Component description,
 	    @Nullable Identifier background, AdvancementType frame, boolean showToast, boolean announceToChat,
 	    boolean hidden) {
-	return this.display(new DisplayInfo(stack, title, description,
+	return this.display(new DisplayInfo(ItemStackTemplate.fromNonEmptyStack(stack), title, description,
 		background == null ? Optional.empty() : Optional.of(new ClientAsset.ResourceTexture(background)), frame, showToast,
 		announceToChat, hidden));
     }
@@ -98,7 +100,7 @@ public class AdvancementBuilder implements IAdvancementBuilderExtension {
     public AdvancementBuilder display(ItemLike item, Component title, Component description,
 	    @Nullable Identifier background, AdvancementType frame, boolean showToast, boolean announceToChat,
 	    boolean hidden) {
-	return this.display(new DisplayInfo(new ItemStack(item.asItem()), title, description,
+	return this.display(new DisplayInfo(new ItemStackTemplate(item.asItem()), title, description,
 		background == null ? Optional.empty() : Optional.of(new ClientAsset.ResourceTexture(background)), frame, showToast,
 		announceToChat, hidden));
     }

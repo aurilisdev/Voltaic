@@ -1,5 +1,7 @@
 package voltaic.prefab.properties.variant;
 
+import org.jspecify.annotations.NonNull;
+
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.Level;
@@ -120,7 +122,7 @@ public abstract class AbstractProperty<T, PROPERTYTYPE extends IPropertyType> {
 
     public abstract void onTileLoaded();
 
-    public abstract void onLoadedFromTag(AbstractProperty<T, PROPERTYTYPE> prop, T loadedValue);
+    public abstract void onLoadedFromTag(AbstractProperty<T, PROPERTYTYPE> prop, @NonNull T loadedValue);
 
     public T getValue() {
 	return value;

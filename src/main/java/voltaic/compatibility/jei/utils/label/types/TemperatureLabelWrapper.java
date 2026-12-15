@@ -1,6 +1,6 @@
 package voltaic.compatibility.jei.utils.label.types;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import net.minecraft.network.chat.Component;
 import voltaic.compatibility.jei.recipecategories.AbstractRecipeCategory;

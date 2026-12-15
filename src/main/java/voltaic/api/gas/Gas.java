@@ -1,6 +1,6 @@
 package voltaic.api.gas;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
@@ -35,7 +35,7 @@ public class Gas {
 	this.container = container;
 	this.description = description;
 	condensationTemp = 0;
-	condensedFluid = new Holder.Direct<>(Fluids.EMPTY);
+	condensedFluid = Holder.direct(Fluids.EMPTY);
 	this.color = color;
     }
 

@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
@@ -39,15 +39,18 @@ public class ScreenComponentInventoryIO extends ScreenComponentGeneric {
     }
 
     @Override
-    public void renderBackground(GuiGraphics graphics, int xAxis, int yAxis, int guiWidth, int guiHeight) {
+    public void renderBackground(GuiGraphicsExtractor graphics, int xAxis, int yAxis, int guiWidth, int guiHeight) {
 	super.renderBackground(graphics, xAxis, yAxis, guiWidth, guiHeight);
 	GenericScreen<?> screen = (GenericScreen<?>) requireScreen();
-	GenericContainerBlockEntity<?> container = (GenericContainerBlockEntity<?>) screen.getMenu();
+	if (!(screen.getMenu() instanceof GenericContainerBlockEntity<?> container))
+	    return;
 	GenericTile tile = (GenericTile) container.getSafeHost().orElse(null);
-	if (tile == null || !tile.hasComponent(IComponentType.Inventory))
+	if (tile == null)
 	    return;
 
 	ComponentInventory inv = tile.<ComponentInventory>getComponent(IComponentType.Inventory).orElse(null);
+	if (inv == null)
+	    return;
 	HashSet<Integer> slots = inv.relativeDirectionToSlotsMap[side.ordinal()];
 	if (slots == null)
 	    return;
@@ -80,7 +83,7 @@ public class ScreenComponentInventoryIO extends ScreenComponentGeneric {
 
     }
 
-    private void fillSquare(GuiGraphics graphics, List<Color> colors, int x, int y) {
+    private void fillSquare(GuiGraphicsExtractor graphics, List<Color> colors, int x, int y) {
 	int wholeRows = colors.size() / COLORS_PER_ROW;
 	int lastRowCount = colors.size() % COLORS_PER_ROW;
 

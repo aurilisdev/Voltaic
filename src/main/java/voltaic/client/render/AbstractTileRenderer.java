@@ -6,11 +6,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 
-import javax.annotation.Nullable;
-
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -19,15 +19,15 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.client.renderer.block.model.SimpleModelWrapper;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.state.CameraRenderState;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.resources.model.SimpleModelWrapper;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
@@ -114,7 +114,7 @@ public abstract class AbstractTileRenderer<T extends GenericTile>
 	 * recorded and replayed from submit nodes once extraction has finished. Do not
 	 * retain the tile, the stack or the buffer source beyond this call.
 	 */
-	public abstract void render(T tile, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource,
+	public abstract void render(@NonNull T tile, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource,
 			int packedLight, int packedOverlay, Vec3 cameraPos);
 
 	/**
@@ -143,8 +143,8 @@ public abstract class AbstractTileRenderer<T extends GenericTile>
 	}
 
 	@Override
-	public void extractRenderState(T tile, TileRenderState state, float partialTick, Vec3 cameraPos,
-			ModelFeatureRenderer.CrumblingOverlay crumblingOverlay) {
+	public void extractRenderState(@NonNull T tile, TileRenderState state, float partialTick, Vec3 cameraPos,
+			ModelFeatureRenderer.@Nullable CrumblingOverlay crumblingOverlay) {
 		BlockEntityRenderState.extractBase(tile, state, crumblingOverlay);
 		state.geometry.clear();
 		state.items.clear();
@@ -294,7 +294,7 @@ public abstract class AbstractTileRenderer<T extends GenericTile>
 		public VertexConsumer setColor(int color) {
 			if (base >= 0) {
 				geometry.data[base + RecordingMultiBufferSource.OFF_COLOR] = Float.intBitsToFloat(color);
-				geometry.data[base + RecordingMultiBufferSource.OFF_FLAGS] = (float) ((int) geometry.data[base + RecordingMultiBufferSource.OFF_FLAGS] | RecordingMultiBufferSource.FLAG_COLOR);
+				geometry.data[base + RecordingMultiBufferSource.OFF_FLAGS] = (int) geometry.data[base + RecordingMultiBufferSource.OFF_FLAGS] | RecordingMultiBufferSource.FLAG_COLOR;
 			}
 			return this;
 		}
@@ -304,7 +304,7 @@ public abstract class AbstractTileRenderer<T extends GenericTile>
 			if (base >= 0) {
 				geometry.data[base + RecordingMultiBufferSource.OFF_UV0] = u;
 				geometry.data[base + RecordingMultiBufferSource.OFF_UV0 + 1] = v;
-				geometry.data[base + RecordingMultiBufferSource.OFF_FLAGS] = (float) ((int) geometry.data[base + RecordingMultiBufferSource.OFF_FLAGS] | RecordingMultiBufferSource.FLAG_UV0);
+				geometry.data[base + RecordingMultiBufferSource.OFF_FLAGS] = (int) geometry.data[base + RecordingMultiBufferSource.OFF_FLAGS] | RecordingMultiBufferSource.FLAG_UV0;
 			}
 			return this;
 		}
@@ -314,7 +314,7 @@ public abstract class AbstractTileRenderer<T extends GenericTile>
 			if (base >= 0) {
 				geometry.data[base + RecordingMultiBufferSource.OFF_UV1] = u;
 				geometry.data[base + RecordingMultiBufferSource.OFF_UV1 + 1] = v;
-				geometry.data[base + RecordingMultiBufferSource.OFF_FLAGS] = (float) ((int) geometry.data[base + RecordingMultiBufferSource.OFF_FLAGS] | RecordingMultiBufferSource.FLAG_UV1);
+				geometry.data[base + RecordingMultiBufferSource.OFF_FLAGS] = (int) geometry.data[base + RecordingMultiBufferSource.OFF_FLAGS] | RecordingMultiBufferSource.FLAG_UV1;
 			}
 			return this;
 		}
@@ -324,7 +324,7 @@ public abstract class AbstractTileRenderer<T extends GenericTile>
 			if (base >= 0) {
 				geometry.data[base + RecordingMultiBufferSource.OFF_UV2] = u;
 				geometry.data[base + RecordingMultiBufferSource.OFF_UV2 + 1] = v;
-				geometry.data[base + RecordingMultiBufferSource.OFF_FLAGS] = (float) ((int) geometry.data[base + RecordingMultiBufferSource.OFF_FLAGS] | RecordingMultiBufferSource.FLAG_UV2);
+				geometry.data[base + RecordingMultiBufferSource.OFF_FLAGS] = (int) geometry.data[base + RecordingMultiBufferSource.OFF_FLAGS] | RecordingMultiBufferSource.FLAG_UV2;
 			}
 			return this;
 		}
@@ -336,7 +336,7 @@ public abstract class AbstractTileRenderer<T extends GenericTile>
 				data[base + RecordingMultiBufferSource.OFF_NX] = x;
 				data[base + RecordingMultiBufferSource.OFF_NX + 1] = y;
 				data[base + RecordingMultiBufferSource.OFF_NX + 2] = z;
-				data[base + RecordingMultiBufferSource.OFF_FLAGS] = (float) ((int) data[base + RecordingMultiBufferSource.OFF_FLAGS] | RecordingMultiBufferSource.FLAG_NORMAL);
+				data[base + RecordingMultiBufferSource.OFF_FLAGS] = (int) data[base + RecordingMultiBufferSource.OFF_FLAGS] | RecordingMultiBufferSource.FLAG_NORMAL;
 			}
 			return this;
 		}
@@ -345,7 +345,7 @@ public abstract class AbstractTileRenderer<T extends GenericTile>
 		public VertexConsumer setLineWidth(float width) {
 			if (base >= 0) {
 				geometry.data[base + RecordingMultiBufferSource.OFF_WIDTH] = width;
-				geometry.data[base + RecordingMultiBufferSource.OFF_FLAGS] = (float) ((int) geometry.data[base + RecordingMultiBufferSource.OFF_FLAGS] | RecordingMultiBufferSource.FLAG_WIDTH);
+				geometry.data[base + RecordingMultiBufferSource.OFF_FLAGS] = (int) geometry.data[base + RecordingMultiBufferSource.OFF_FLAGS] | RecordingMultiBufferSource.FLAG_WIDTH;
 			}
 			return this;
 		}

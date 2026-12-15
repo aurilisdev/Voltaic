@@ -4,15 +4,15 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import net.minecraft.advancements.Criterion;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.recipes.RecipeBuilder;
 import net.minecraft.data.recipes.RecipeOutput;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.crafting.Recipe;
 import net.neoforged.neoforge.common.conditions.ICondition;
 import voltaic.common.recipe.VoltaicRecipe;
@@ -37,8 +37,7 @@ public abstract class BaseRecipeBuilder<T extends VoltaicRecipe, A extends BaseR
     public final int processTime;
     public final double usagePerTick;
 
-    @Nullable
-    public ICondition[] conditions;
+    public ICondition @Nullable [] conditions;
 
     /**
      * MC 1.21.4: Ingredient.of(TagKey) is gone, so tag ingredients need a registry
@@ -82,6 +81,17 @@ public abstract class BaseRecipeBuilder<T extends VoltaicRecipe, A extends BaseR
     }
 
     public abstract T makeRecipe();
+
+    /**
+     * MC 26.1 made {@code RecipeBuilder.defaultId()} abstract. Machine recipes have
+     * no result-item-derived default the way vanilla crafting recipes do; every
+     * builder here carries an explicit id from its (parent, category, name)
+     * coordinates, so that is the default.
+     */
+    @Override
+    public ResourceKey<Recipe<?>> defaultId() {
+	return id;
+    }
 
     @Override
     public void save(RecipeOutput output, ResourceKey<Recipe<?>> key) {

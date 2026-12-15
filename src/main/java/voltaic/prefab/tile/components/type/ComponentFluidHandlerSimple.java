@@ -3,7 +3,9 @@ package voltaic.prefab.tile.components.type;
 import java.util.HashSet;
 import java.util.function.Predicate;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
+
+import com.google.common.collect.ObjectArrays;
 
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -48,9 +50,8 @@ public class ComponentFluidHandlerSimple extends PropertyFluidTank implements IC
 
     private final HashSet<Fluid> validatorFluids = new HashSet<>();
 
-    @SuppressWarnings("unchecked")
     private final SidedCapabilityHandler<ResourceHandler<FluidResource>> sidedHandler = new SidedCapabilityHandler<>(
-	    n -> (ResourceHandler<FluidResource>[]) new ResourceHandler<?>[n]);
+	    n -> ObjectArrays.newArray(ResourceHandler.asClass(), n));
 
     public ComponentFluidHandlerSimple(int capacity, Predicate<FluidStack> validator, GenericTile holder, String key) {
 	super(capacity, validator, holder, key);
