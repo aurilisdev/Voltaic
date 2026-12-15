@@ -1,8 +1,7 @@
 package voltaic.prefab.utilities.object;
 
-import javax.annotation.Nullable;
-
 import org.joml.Vector3f;
+import org.jspecify.annotations.Nullable;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;

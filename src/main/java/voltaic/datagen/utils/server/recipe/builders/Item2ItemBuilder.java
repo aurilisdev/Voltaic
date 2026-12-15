@@ -30,7 +30,6 @@ public class Item2ItemBuilder<T extends Item2ItemRecipe> extends BaseRecipeBuild
 	this.output = output;
     }
 
-    @Override
     public Item getResult() {
 	return output.getItem();
     }

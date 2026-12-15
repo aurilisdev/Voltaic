@@ -1,6 +1,6 @@
 package voltaic.prefab.screen.component.button.type;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 import voltaic.Voltaic;
@@ -17,7 +17,7 @@ public class ButtonTankSlider extends ScreenComponentButton<ButtonTankSlider> {
     }
 
     @Override
-    public void renderBackground(GuiGraphics graphics, int xAxis, int yAxis, int guiWidth, int guiHeight) {
+    public void renderBackground(GuiGraphicsExtractor graphics, int xAxis, int yAxis, int guiWidth, int guiHeight) {
 	if (isVisible() && isHovered()) {
 	    // 1.21.8: RenderSystem.setShaderColor removed; the colour is passed per-blit
 	    // as the final ARGB argument instead of through the global shader state.

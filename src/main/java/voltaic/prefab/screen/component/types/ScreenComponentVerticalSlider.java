@@ -2,9 +2,9 @@ package voltaic.prefab.screen.component.types;
 
 import java.util.function.Consumer;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
@@ -75,7 +75,7 @@ public class ScreenComponentVerticalSlider extends ScreenComponentGeneric {
     }
 
     @Override
-    public void renderBackground(GuiGraphics graphics, int xAxis, int yAxis, int guiWidth, int guiHeight) {
+    public void renderBackground(GuiGraphicsExtractor graphics, int xAxis, int yAxis, int guiWidth, int guiHeight) {
 	// 1.21.4: blit takes (x, y, u, v, width, height, regionWidth, regionHeight,
 	// textureWidth, textureHeight) - u/v before the sizes.
 	ITexture bg = VerticalSliderTextures.SLIDER_BACKGROUND;

@@ -1,6 +1,6 @@
 package voltaic.prefab.screen.component.button.type;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
@@ -19,7 +19,7 @@ public class ButtonGuidebook extends ScreenComponentButton<ButtonGuidebook> {
     }
 
     @Override
-    public void renderBackground(GuiGraphics graphics, int xAxis, int yAxis, int guiWidth, int guiHeight) {
+    public void renderBackground(GuiGraphicsExtractor graphics, int xAxis, int yAxis, int guiWidth, int guiHeight) {
 	if (isActiveAndVisible() && isHovered()) {
 	    ITexture on = type.on;
 	    graphics.blit(RenderPipelines.GUI_TEXTURED, on.getLocation(), xLocation + guiWidth, yLocation + guiHeight,

@@ -2,7 +2,7 @@ package voltaic.api.multiblock.subnodebased.parent;
 
 import java.util.HashMap;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -28,7 +28,7 @@ public interface IMultiblockParentBlock {
 	public static final SubnodeWrapper EMPTY = new SubnodeWrapper(EMPTY_SUBNODES);
 	private final HashMap<Direction, Subnode[]> subnodeMap = new HashMap<>();
 
-	private final @Nullable Subnode[] omni;
+	private final Subnode @Nullable [] omni;
 
 	private SubnodeWrapper(Subnode[] omni) {
 	    this.omni = omni;

@@ -3,7 +3,7 @@ package voltaic.prefab.screen.component;
 import java.util.Objects;
 import java.util.function.Function;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import net.minecraft.network.chat.Component;
 

@@ -1,5 +1,5 @@
-@NothingNullByDefault
+@NullMarked
 
 package voltaic.prefab.inventory.container.types;
 
-import voltaic.api.annotation.NothingNullByDefault;
+import org.jspecify.annotations.NullMarked;

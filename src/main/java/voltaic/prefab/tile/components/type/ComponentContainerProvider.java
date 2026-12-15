@@ -3,7 +3,7 @@ package voltaic.prefab.tile.components.type;
 import java.util.Optional;
 import java.util.function.BiFunction;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;

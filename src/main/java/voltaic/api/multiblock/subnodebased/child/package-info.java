@@ -1,5 +1,5 @@
-@NothingNullByDefault
+@NullMarked
 
 package voltaic.api.multiblock.subnodebased.child;
 
-import voltaic.api.annotation.NothingNullByDefault;
+import org.jspecify.annotations.NullMarked;

@@ -76,7 +76,7 @@ public class SimpleRadiationSource implements IRadiationSource {
 	this.shouldLinger = shouldLinger;
 	this.shouldCombine = shouldCombine;
 	boundingBox = new AABB(location).inflate(distance);
-	chunkPos = new ChunkPos(location);
+	chunkPos = ChunkPos.containing(location);
     }
 
     @Override

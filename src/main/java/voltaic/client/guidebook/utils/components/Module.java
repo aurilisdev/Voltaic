@@ -3,7 +3,7 @@ package voltaic.client.guidebook.utils.components;
 import java.util.ArrayList;
 import java.util.List;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import net.minecraft.network.chat.MutableComponent;
 import voltaic.client.guidebook.utils.pagedata.OnClick;

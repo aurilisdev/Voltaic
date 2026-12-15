@@ -2,7 +2,7 @@ package voltaic.prefab.screen.component.types;
 
 import java.util.function.Supplier;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import voltaic.prefab.screen.component.utils.AbstractScreenComponent;
 import voltaic.prefab.utilities.math.Color;
@@ -29,9 +29,9 @@ public class ScreenComponentSimpleLabel extends AbstractScreenComponent {
     }
 
     @Override
-    public void renderForeground(GuiGraphics graphics, int xAxis, int yAxis, int guiWidth, int guiHeight) {
+    public void renderForeground(GuiGraphicsExtractor graphics, int xAxis, int yAxis, int guiWidth, int guiHeight) {
 	if (isVisible()) {
-	    graphics.drawString(requireScreen().getFontRenderer(), text.get(), xLocation, yLocation, color.color(),
+	    graphics.text(requireScreen().getFontRenderer(), text.get(), xLocation, yLocation, color.color(),
 		    false);
 	}
     }

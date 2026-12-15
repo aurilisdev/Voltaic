@@ -1,17 +1,18 @@
 package voltaic.datagen.utils.server.recipe;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import net.minecraft.advancements.Criterion;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.recipes.RecipeBuilder;
 import net.minecraft.data.recipes.RecipeOutput;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.AbstractCookingRecipe;
 import net.minecraft.world.item.crafting.BlastingRecipe;
 import net.minecraft.world.item.crafting.CookingBookCategory;
@@ -67,7 +68,15 @@ public abstract class CustomCookingRecipe<T extends CustomCookingRecipe<T, A>, A
 	return this;
     }
 
+    /**
+     * MC 26.1 made {@code RecipeBuilder.defaultId()} abstract; cooking builders are
+     * always created with an explicit id, so that is the default.
+     */
     @Override
+    public ResourceKey<Recipe<?>> defaultId() {
+	return id;
+    }
+
     public Item getResult() {
 	return result;
     }
@@ -94,7 +103,9 @@ public abstract class CustomCookingRecipe<T extends CustomCookingRecipe<T, A>, A
     }
 
     public T input(Item item) {
-	return input(new ItemStack(item));
+	// MC 26.1: the ItemStack(Item) constructor reads the holder's default data components,
+	// which are not bound during datagen. Ingredient.of(ItemLike) stores only the holder.
+	return input(Ingredient.of(item));
     }
 
     public T input(ItemStack item) {
@@ -141,8 +152,9 @@ public abstract class CustomCookingRecipe<T extends CustomCookingRecipe<T, A>, A
 
 	@Override
 	public SmeltingRecipe makeRecipe() {
-	    return new SmeltingRecipe(super.group, super.category, getIngredient(), new ItemStack(super.result),
-		    super.experience, super.cookingTime);
+	    return new SmeltingRecipe(new Recipe.CommonInfo(true),
+		    new AbstractCookingRecipe.CookingBookInfo(super.category, super.group), getIngredient(),
+		    new ItemStackTemplate(super.result), super.experience, super.cookingTime);
 	}
 
     }
@@ -156,8 +168,9 @@ public abstract class CustomCookingRecipe<T extends CustomCookingRecipe<T, A>, A
 
 	@Override
 	public SmokingRecipe makeRecipe() {
-	    return new SmokingRecipe(super.group, super.category, getIngredient(), new ItemStack(super.result),
-		    super.experience, super.cookingTime);
+	    return new SmokingRecipe(new Recipe.CommonInfo(true),
+		    new AbstractCookingRecipe.CookingBookInfo(super.category, super.group), getIngredient(),
+		    new ItemStackTemplate(super.result), super.experience, super.cookingTime);
 	}
 
     }
@@ -171,8 +184,9 @@ public abstract class CustomCookingRecipe<T extends CustomCookingRecipe<T, A>, A
 
 	@Override
 	public BlastingRecipe makeRecipe() {
-	    return new BlastingRecipe(super.group, super.category, getIngredient(), new ItemStack(super.result),
-		    super.experience, super.cookingTime);
+	    return new BlastingRecipe(new Recipe.CommonInfo(true),
+		    new AbstractCookingRecipe.CookingBookInfo(super.category, super.group), getIngredient(),
+		    new ItemStackTemplate(super.result), super.experience, super.cookingTime);
 	}
 
     }

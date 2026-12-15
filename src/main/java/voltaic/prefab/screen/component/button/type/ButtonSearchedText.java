@@ -1,7 +1,7 @@
 package voltaic.prefab.screen.component.button.type;
 
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
@@ -23,7 +23,7 @@ public class ButtonSearchedText extends ButtonSpecificPage {
     }
 
     @Override
-    public void renderBackground(GuiGraphics graphics, int xAxis, int yAxis, int guiWidth, int guiHeight) {
+    public void renderBackground(GuiGraphicsExtractor graphics, int xAxis, int yAxis, int guiWidth, int guiHeight) {
 	super.renderBackground(graphics, xAxis, yAxis, guiWidth, guiHeight);
 	drawCenteredStringNoShadow(graphics, requireScreen().getFontRenderer(), chapter.getVisualOrderText(),
 		xLocation + width / 2 + guiWidth, yLocation + guiHeight - 10, TextWrapperObject.DEFAULT_COLOR.color());
@@ -54,9 +54,9 @@ public class ButtonSearchedText extends ButtonSpecificPage {
 	return super.isVisible() && shouldShow;
     }
 
-    public static void drawCenteredStringNoShadow(GuiGraphics graphics, Font font, FormattedCharSequence text, int pX,
+    public static void drawCenteredStringNoShadow(GuiGraphicsExtractor graphics, Font font, FormattedCharSequence text, int pX,
 	    int pY, int pColor) {
-	graphics.drawString(font, text, pX - font.width(text) / 2, pY, pColor, false);
+	graphics.text(font, text, pX - font.width(text) / 2, pY, pColor, false);
     }
 
 }

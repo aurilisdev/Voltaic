@@ -1,5 +1,5 @@
-@NothingNullByDefault
+@NullMarked
 
 package voltaic.common.recipe.recipeutils;
 
-import voltaic.api.annotation.NothingNullByDefault;
+import org.jspecify.annotations.NullMarked;

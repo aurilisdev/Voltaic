@@ -1,6 +1,6 @@
 package voltaic.prefab.inventory.container.slot.item;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import net.minecraft.world.Container;
 import net.minecraft.world.inventory.Slot;

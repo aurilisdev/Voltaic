@@ -2,9 +2,8 @@ package voltaic.common.item.subtype;
 
 import java.util.List;
 
-import javax.annotation.Nullable;
-
 import org.apache.logging.log4j.util.TriConsumer;
+import org.jspecify.annotations.Nullable;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;

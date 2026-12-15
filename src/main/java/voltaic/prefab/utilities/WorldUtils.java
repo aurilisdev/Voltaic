@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -191,7 +191,7 @@ public class WorldUtils {
 
     @Nullable
     private static LevelChunk getChunk(@Nullable ServerLevel level, BlockPos pos) {
-	ChunkPos cp = new ChunkPos(pos);
+	ChunkPos cp = ChunkPos.containing(pos);
 	if (!chunkCache.containsKey(cp)) {
 	    if (level == null)
 		return null;

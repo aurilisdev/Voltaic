@@ -4,13 +4,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 import mezz.jei.api.ingredients.IIngredientRenderer;
-import mezz.jei.api.ingredients.rendering.IIngredientRenderContext;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.TooltipFlag;
 import voltaic.api.electricity.formatting.ChatFormatter;
 import voltaic.api.electricity.formatting.DisplayUnits;
@@ -23,18 +20,16 @@ public class IngredientRendererGasStack implements IIngredientRenderer<GasStack>
 
     public static final IIngredientRenderer<GasStack> LIST_RENDERER = new IIngredientRenderer<>() {
 
-	// JEI 27.55 still requires this abstract override but routes every newer call
-	// path through render(..., int, int, IIngredientRenderContext); delegating there
-	// keeps one implementation, so the suppression only covers the compatibility shim.
+	// JEI 29 made render(graphics, ingredient) abstract again and replaced the
+	// IIngredientRenderContext overload with a positioned render(graphics, T, x, y);
+	// delegating from the abstract method to the positioned one keeps a single body.
 	@Override
-	@SuppressWarnings("removal")
-	public void render(GuiGraphics graphics, GasStack ingredient) {
-	    render(graphics, ingredient, 0, 0, IIngredientRenderContext.INGREDIENT);
+	public void render(GuiGraphicsExtractor graphics, GasStack ingredient) {
+	    render(graphics, ingredient, 0, 0);
 	}
 
 	@Override
-	public void render(GuiGraphics graphics, GasStack ingredient, int posX, int posY,
-		IIngredientRenderContext context) {
+	public void render(GuiGraphicsExtractor graphics, GasStack ingredient, int posX, int posY) {
 	    // 1.21.8: RenderSystem.setShaderColor removed; the gas colour is passed
 	    // per-blit
 	    // as the final ARGB argument instead of through the global shader state.
@@ -51,15 +46,7 @@ public class IngredientRendererGasStack implements IIngredientRenderer<GasStack>
 	}
 
 	@Override
-	@Deprecated
-	@SuppressWarnings("removal") // JEI 27.55 compatibility shim; the current API is the overload below
 	public List<Component> getTooltip(GasStack ingredient, TooltipFlag tooltipFlag) {
-	    return List.of(ingredient.getGas().getDescription());
-	}
-
-	@Override
-	public List<Component> getTooltip(GasStack ingredient, Item.TooltipContext tooltipContext,
-		Player player, TooltipFlag tooltipFlag) {
 	    return List.of(ingredient.getGas().getDescription());
 	}
 
@@ -76,18 +63,14 @@ public class IngredientRendererGasStack implements IIngredientRenderer<GasStack>
 	this.bars = bars;
     }
 
-    // JEI 27.55 still requires this abstract override but routes every newer call
-    // path through render(..., int, int, IIngredientRenderContext); delegating there
-    // keeps one implementation, so the suppression only covers the compatibility shim.
+    // JEI 29: see LIST_RENDERER - the abstract overload delegates to the positioned one.
     @Override
-    @SuppressWarnings("removal")
-    public void render(GuiGraphics graphics, GasStack ingredient) {
-	render(graphics, ingredient, 0, 0, IIngredientRenderContext.INGREDIENT);
+    public void render(GuiGraphicsExtractor graphics, GasStack ingredient) {
+	render(graphics, ingredient, 0, 0);
     }
 
     @Override
-    public void render(GuiGraphics graphics, GasStack ingredient, int posX, int posY,
-	    IIngredientRenderContext context) {
+    public void render(GuiGraphicsExtractor graphics, GasStack ingredient, int posX, int posY) {
 	var pose = graphics.pose();
 	pose.pushMatrix();
 	try {
@@ -98,7 +81,7 @@ public class IngredientRendererGasStack implements IIngredientRenderer<GasStack>
 	}
     }
 
-    private void drawGauge(GuiGraphics graphics, GasStack ingredient) {
+    private void drawGauge(GuiGraphicsExtractor graphics, GasStack ingredient) {
 	if (ingredient.isEmpty())
 	    return;
 
@@ -128,15 +111,7 @@ public class IngredientRendererGasStack implements IIngredientRenderer<GasStack>
     }
 
     @Override
-    @Deprecated
-    @SuppressWarnings("removal") // JEI 27.55 compatibility shim; shared with the current overload below
     public List<Component> getTooltip(GasStack ingredient, TooltipFlag tooltipFlag) {
-	return createTooltip(ingredient);
-    }
-
-    @Override
-    public List<Component> getTooltip(GasStack ingredient, Item.TooltipContext tooltipContext,
-	    Player player, TooltipFlag tooltipFlag) {
 	return createTooltip(ingredient);
     }
 

@@ -1,6 +1,6 @@
 package voltaic.common.block.voxelshapes;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import net.minecraft.core.Direction;
 import net.minecraft.world.phys.shapes.Shapes;
@@ -9,7 +9,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public class VoxelShapeProvider {
 
     private final @Nullable VoxelShape omni;
-    private final @Nullable VoxelShape[] shapes;
+    private final VoxelShape @Nullable [] shapes;
 
     public static final VoxelShapeProvider DEFAULT = new VoxelShapeProvider(Shapes.block());
 

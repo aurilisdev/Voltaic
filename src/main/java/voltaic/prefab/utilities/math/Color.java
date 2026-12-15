@@ -1,8 +1,7 @@
 package voltaic.prefab.utilities.math;
 
-import javax.annotation.Nullable;
-
 import org.joml.Vector3f;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Wrapper class that standardizes all color value operations into fields

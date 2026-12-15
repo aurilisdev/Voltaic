@@ -1,6 +1,5 @@
 package voltaic.compatibility.jei.screenhandlers.clickableingredients;
 
-import mezz.jei.api.ingredients.IIngredientHelper;
 import mezz.jei.api.ingredients.IIngredientType;
 import mezz.jei.api.ingredients.ITypedIngredient;
 import net.minecraft.client.renderer.Rect2i;
@@ -31,13 +30,6 @@ public class ClickableGasIngredient extends AbstractClickableIngredient<GasStack
 	@Override
 	public GasStack getIngredient() {
 	    return gasStack;
-	}
-	/**
-	 * Fixed display snapshot (gauge / recipe click-through) with no mutable data to strip, so JEI's contract allows returning this instance.
-	 */
-	@Override
-	public ITypedIngredient<GasStack> normalize(IIngredientHelper<GasStack> ingredientHelper) {
-	    return this;
 	}
 
     }

@@ -1,8 +1,9 @@
 package voltaic.client.particle;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.color.block.BlockTintSource;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.SingleQuadParticle;
 import net.minecraft.client.renderer.LevelRenderer;
@@ -19,8 +20,10 @@ public class GrindedParticle extends SingleQuadParticle {
 
     public GrindedParticle(ClientLevel world, double x, double y, double z, double motionX, double motionY,
 	    double motionZ, BlockState state) {
-	super(world, x, y, z, motionX, motionY, motionZ,
-		Minecraft.getInstance().getBlockRenderer().getBlockModelShaper().getParticleIcon(state));
+	// MC 26.1: BlockModelShaper#getParticleIcon replaced by the block state model set's
+	// particle material; this mirrors vanilla's TerrainParticle.
+	super(world, x, y, z, motionX, motionY, motionZ, Minecraft.getInstance().getModelManager()
+		.getBlockStateModelSet().getParticleMaterial(state).sprite());
 	sourceState = state;
 	gravity = 1.0F;
 	rCol = 0.6F;
@@ -33,8 +36,10 @@ public class GrindedParticle extends SingleQuadParticle {
 
     @Override
     public Layer getLayer() {
-	// 1.21.8 ParticleRenderType.TERRAIN_SHEET
-	return Layer.TERRAIN;
+	// MC 26.1: Layer is a per-sprite record now; pick the terrain layer matching the
+	// current block sprite instead of the removed TERRAIN constant. The sprite updates
+	// as the particle drifts, so resolve it dynamically.
+	return Layer.bySprite(sprite);
     }
 
     public GrindedParticle setBlockPos(BlockPos pos) {
@@ -62,7 +67,11 @@ public class GrindedParticle extends SingleQuadParticle {
     }
 
     protected void multiplyColor(@Nullable BlockPos pos) {
-	int i = Minecraft.getInstance().getBlockColors().getColor(sourceState, level, pos, 0);
+	// MC 26.1: BlockColors#getStateColor replaced by per-layer tint sources.
+	BlockTintSource tintSource = Minecraft.getInstance().getBlockColors().getTintSource(sourceState, 0);
+	if (tintSource == null)
+	    return;
+	int i = tintSource.color(sourceState);
 	rCol *= (i >> 16 & 255) / 255.0F;
 	gCol *= (i >> 8 & 255) / 255.0F;
 	bCol *= (i & 255) / 255.0F;
@@ -88,19 +97,19 @@ public class GrindedParticle extends SingleQuadParticle {
 	return sprite.getV((vCoord + 1.0F) / 4.0F);
     }
 
+    // MC 26.1: particles expose packed light coordinates via getLightCoords instead of
+    // an ARGB getLightColor; the base class already samples world light at the position.
     @Override
-    public int getLightColor(float partialTick) {
-	int i = super.getLightColor(partialTick);
-	int j = LevelRenderer.getLightColor(level,
+    protected int getLightCoords(float partialTick) {
+	int i = super.getLightCoords(partialTick);
+	int j = LevelRenderer.getLightCoords(level,
 		new BlockPos((int) Math.floor(x), (int) Math.floor(y), (int) Math.floor(z)));
 	return i == 0 ? j : i;
     }
 
     private void updateSprite(BlockPos pos) {
-	// MC 1.21.5 dropped BlockModelShaper#getTexture(state, level, pos); the block's
-	// baked model now
-	// carries the particle sprite itself, which is also what a breaking-block
-	// animation uses.
-	setSprite(Minecraft.getInstance().getBlockRenderer().getBlockModelShaper().getParticleIcon(sourceState));
+	// MC 26.1: the sprite comes from the block state model set's particle material.
+	setSprite(Minecraft.getInstance().getModelManager().getBlockStateModelSet()
+		.getParticleMaterial(sourceState, level, pos).sprite());
     }
 }

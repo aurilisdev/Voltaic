@@ -6,9 +6,9 @@ import java.util.function.Supplier;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -35,7 +35,6 @@ import voltaic.prefab.utilities.VoltaicTextUtils;
 import voltaic.registers.VoltaicCapabilities;
 import voltaic.registers.VoltaicDataComponentTypes;
 import voltaic.registers.VoltaicSounds;
-import net.minecraft.client.input.MouseButtonEvent;
 
 public class ScreenComponentGasGauge extends ScreenComponentGeneric {
 
@@ -43,6 +42,7 @@ public class ScreenComponentGasGauge extends ScreenComponentGeneric {
 
     /** Height in pixels of the mercury slot this gauge fills. */
     public static final int MERCURY_HEIGHT = 47;
+    private static final int MERCURY_WIDTH = 12;
 
     public final Supplier<IGasTank> gasTank;
 
@@ -52,7 +52,7 @@ public class ScreenComponentGasGauge extends ScreenComponentGeneric {
     }
 
     @Override
-    public void renderBackground(GuiGraphics graphics, int xAxis, int yAxis, int guiWidth, int guiHeight) {
+    public void renderBackground(GuiGraphicsExtractor graphics, int xAxis, int yAxis, int guiWidth, int guiHeight) {
 	super.renderBackground(graphics, xAxis, yAxis, guiWidth, guiHeight);
 
 	IGasTank tank = gasTank.get();
@@ -73,7 +73,7 @@ public class ScreenComponentGasGauge extends ScreenComponentGeneric {
     }
 
     @Override
-    public void renderForeground(GuiGraphics graphics, int xAxis, int yAxis, int guiWidth, int guiHeight) {
+    public void renderForeground(GuiGraphicsExtractor graphics, int xAxis, int yAxis, int guiWidth, int guiHeight) {
 	if (isPointInRegion(xLocation, yLocation, xAxis, yAxis, super.texture.textureWidth(),
 		super.texture.textureHeight())) {
 
@@ -116,54 +116,18 @@ public class ScreenComponentGasGauge extends ScreenComponentGeneric {
     }
 
     /**
-     * Draws the mercury column of a gas gauge: a {@value #MERCURY_HEIGHT} pixel
-     * tall slot that fills from the bottom up according to {@code progress}.
-     * <p>
-     * 1.21.4 did this by hand - a {@code POSITION_TEX} quad fed through
-     * {@code Tesselator} and {@code BufferUploader.drawWithShader} after
-     * {@code RenderSystem.setShader(CoreShaders.POSITION_TEX)}. MC 1.21.5 removed
-     * {@code CoreShaders}, {@code BufferUploader} and
-     * {@code RenderSystem#setShader(CompiledShaderProgram)}, because geometry is
-     * now submitted through render passes owned by the pipeline.
-     * <p>
-     * {@link GuiGraphics#blit} gained an overload that takes a destination
-     * rectangle separately from the source rectangle, which is exactly the "stretch
-     * a UV window" quad this used to build, so the rendering is unchanged. The
-     * texture itself is bound implicitly: {@code RenderPipelines.GUI_TEXTURED}
-     * captures the resource location in its {@code TextureStateShard} and the
-     * render pass binds the sampler from it, which is why the old explicit
-     * {@code RenderingUtils.bindTexture} call is gone as well.
+     * Crop the animated GUI sprite from the bottom so partial fills stay within the frame.
      */
-    public static void renderMercuryTexture(GuiGraphics graphics, int x, int y, float progress) {
+    public static void renderMercuryTexture(GuiGraphicsExtractor graphics, int x, int y, float progress) {
 
-	int height = (int) (progress * MERCURY_HEIGHT);
+	int height = Math.min(MERCURY_HEIGHT, (int) (progress * MERCURY_HEIGHT));
 
 	if (height <= 0)
 	    return;
 
-	TextureAtlasSprite mercury = VoltaicClientRegister.getSprite(VoltaicClientRegister.TEXTURE_MERCURY);
-
-	// GuiGraphics#blit normalises its source coordinates by the texture size handed
-	// to it, and only ever uses that
-	// quotient. Scaling both the fractional atlas UVs and the declared texture size
-	// by the same factor therefore
-	// reproduces the old getU0()/getV1() math exactly, without needing to know the
-	// runtime atlas resolution.
-	final int texelScale = 4096;
-
-	float minU = mercury.getU0();
-	float maxU = mercury.getU1();
-
-	float maxV = mercury.getV1();
-	float deltaV = maxV - mercury.getV0();
-
-	// only the top `progress` fraction of the texture is shown, anchored to its
-	// bottom edge
-	float minV2 = maxV - deltaV * progress;
-
-	graphics.blit(RenderPipelines.GUI_TEXTURED, mercury.atlasLocation(), x, y + MERCURY_HEIGHT - height,
-		minU * texelScale, minV2 * texelScale, 12, height, (int) ((maxU - minU) * texelScale),
-		(int) (deltaV * texelScale), texelScale, texelScale);
+	int offset = MERCURY_HEIGHT - height;
+	graphics.blitSprite(RenderPipelines.GUI_TEXTURED, VoltaicClientRegister.TEXTURE_MERCURY, MERCURY_WIDTH,
+		MERCURY_HEIGHT, 0, offset, x, y + offset, MERCURY_WIDTH, height);
 
     }
 

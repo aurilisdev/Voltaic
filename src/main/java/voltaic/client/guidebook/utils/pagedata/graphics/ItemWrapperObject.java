@@ -1,6 +1,6 @@
 package voltaic.client.guidebook.utils.pagedata.graphics;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.world.item.Item;
 import voltaic.client.guidebook.utils.components.Page;
 import voltaic.prefab.utilities.RenderingUtils;
@@ -26,7 +26,7 @@ public class ItemWrapperObject extends AbstractGraphicWrapper<ItemWrapperObject>
     }
 
     @Override
-    public void render(GuiGraphics graphics, int wrapperX, int wrapperY, int xShift, int guiWidth, int guiHeight,
+    public void render(GuiGraphicsExtractor graphics, int wrapperX, int wrapperY, int xShift, int guiWidth, int guiHeight,
 	    Page page) {
 	RenderingUtils.renderItemScaled(graphics, item, guiWidth + xOffset + wrapperX + xShift,
 		guiHeight + yOffset + wrapperY, scale);

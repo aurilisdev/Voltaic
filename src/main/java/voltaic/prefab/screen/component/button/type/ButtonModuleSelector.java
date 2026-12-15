@@ -1,6 +1,6 @@
 package voltaic.prefab.screen.component.button.type;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 import voltaic.Voltaic;
@@ -20,7 +20,7 @@ public class ButtonModuleSelector extends ButtonSpecificPage {
     }
 
     @Override
-    public void renderBackground(GuiGraphics graphics, int xAxis, int yAxis, int guiWidth, int guiHeight) {
+    public void renderBackground(GuiGraphicsExtractor graphics, int xAxis, int yAxis, int guiWidth, int guiHeight) {
 
 	if (selected && isVisible()) {
 	    ITexture texture = GuidebookButtonTextures.CHECKBOX_ON;

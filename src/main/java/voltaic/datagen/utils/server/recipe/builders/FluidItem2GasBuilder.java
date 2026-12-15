@@ -38,7 +38,6 @@ public class FluidItem2GasBuilder<T extends FluidItem2GasRecipe> extends BaseRec
 	this.output = output;
     }
 
-    @Override
     public Item getResult() {
 	return Items.AIR;
     }

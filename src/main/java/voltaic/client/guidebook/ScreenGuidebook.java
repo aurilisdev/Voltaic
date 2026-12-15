@@ -6,15 +6,15 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import com.mojang.blaze3d.platform.InputConstants;
 
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
@@ -86,7 +86,7 @@ public class ScreenGuidebook extends GenericScreen<ContainerGuidebook> {
      *
      * <p>
      * MC 1.21.4's {@code blit} builds its UVs as {@code (u + width) / textureWidth}
-     * (see {@code GuiGraphics#innerBlit}), so these two arguments must be the
+     * (see {@code GuiGraphicsExtractor#innerBlit}), so these two arguments must be the
      * texture's ACTUAL dimensions. Passing the sub-region size instead makes the UV
      * span the entire 256x256 image and squash it into the 171x224 quad, which
      * leaves a transparent gap down the middle of the open book.
@@ -173,8 +173,8 @@ public class ScreenGuidebook extends GenericScreen<ContainerGuidebook> {
     private static final List<ScreenComponentButton<?>> BUTTONS = new ArrayList<>();
 
     public ScreenGuidebook(ContainerGuidebook screenContainer, Inventory inv, Component titleIn) {
-	super(screenContainer, inv, titleIn);
-	imageHeight += 58;
+	// MC 26.1: imageHeight is final; the former post-construction +58 becomes the ctor arg.
+	super(screenContainer, inv, titleIn, 176, 166 + 58);
 	inventoryLabelY += 58;
     }
 
@@ -608,8 +608,9 @@ public class ScreenGuidebook extends GenericScreen<ContainerGuidebook> {
 
     }
 
+    // MC 26.1: renderBg hook replaced by the overridable GenericScreen#renderScreenBackground.
     @Override
-    protected void renderBg(GuiGraphics graphics, float partialTick, int x, int y) {
+    protected void renderScreenBackground(GuiGraphicsExtractor graphics) {
 
 	int guiWidth = (width - imageWidth) / 2;
 	int guiHeight = (height - imageHeight) / 2;
@@ -627,14 +628,15 @@ public class ScreenGuidebook extends GenericScreen<ContainerGuidebook> {
 
     }
 
-    private static void renderPageBackground(GuiGraphics graphics, int xShift, int guiWidth, int guiHeight, Page page) {
+    private static void renderPageBackground(GuiGraphicsExtractor graphics, int xShift, int guiWidth, int guiHeight, Page page) {
 	for (GraphicWrapper graphic : page.graphics) {
 	    graphic.graphic().render(graphics, graphic.x(), graphic.y(), xShift, guiWidth, guiHeight, page);
 	}
     }
 
+    // MC 26.1: AbstractContainerScreen#renderLabels renamed to extractLabels.
     @Override
-    protected void renderLabels(GuiGraphics graphics, int x, int y) {
+    protected void extractLabels(GuiGraphicsExtractor graphics, int x, int y) {
 
 	int refX = getXRef();
 	int refY = getYRef();
@@ -655,16 +657,16 @@ public class ScreenGuidebook extends GenericScreen<ContainerGuidebook> {
 
     }
 
-    private void renderPageLabels(GuiGraphics graphics, int xPageShift, int refX, int refY, Page page) {
+    private void renderPageLabels(GuiGraphicsExtractor graphics, int xPageShift, int refX, int refY, Page page) {
 
 	for (TextWrapper text : page.text) {
 
 	    if (text.centered()) {
 		int xShift = (TEXT_WIDTH - font.width(text.characters())) / 2;
-		graphics.drawString(getFontRenderer(), Language.getInstance().getVisualOrder(text.characters()),
+		graphics.text(getFontRenderer(), Language.getInstance().getVisualOrder(text.characters()),
 			text.x() + refX + xShift + xPageShift, refY + text.y(), text.color().color(), false);
 	    } else {
-		graphics.drawString(getFontRenderer(), Language.getInstance().getVisualOrder(text.characters()),
+		graphics.text(getFontRenderer(), Language.getInstance().getVisualOrder(text.characters()),
 			text.x() + refX + xPageShift, text.y() + refY, text.color().color(), false);
 	    }
 
@@ -675,7 +677,7 @@ public class ScreenGuidebook extends GenericScreen<ContainerGuidebook> {
 	    AbstractGraphicWrapper<?> graphic = wrapper.graphic();
 
 	    for (GraphicTextDescriptor descriptor : graphic.descriptors) {
-		graphics.drawString(getFontRenderer(), descriptor.text,
+		graphics.text(getFontRenderer(), descriptor.text,
 			refX + wrapper.x() + descriptor.xOffsetFromImage + xPageShift,
 			refY + wrapper.y() + descriptor.yOffsetFromImage, descriptor.color, false);
 	    }
@@ -686,7 +688,7 @@ public class ScreenGuidebook extends GenericScreen<ContainerGuidebook> {
 
     }
 
-    private void renderPageTooltips(GuiGraphics graphics, int xPageShift, int mouseX, int mouseY, int refX, int refY,
+    private void renderPageTooltips(GuiGraphicsExtractor graphics, int xPageShift, int mouseX, int mouseY, int refX, int refY,
 	    int xAxis, int yAxis, int guiWidth, int guiHeight, Page page) {
 
 	int textWidth = 0;

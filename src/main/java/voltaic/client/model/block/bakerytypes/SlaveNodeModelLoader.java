@@ -3,24 +3,22 @@ package voltaic.client.model.block.bakerytypes;
 import java.util.ArrayList;
 import java.util.List;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
-import net.minecraft.client.renderer.block.model.BakedQuad;
-import net.minecraft.client.renderer.block.model.BlockModelPart;
-import net.minecraft.client.renderer.block.model.BlockStateModel;
-import net.minecraft.client.renderer.block.model.SimpleModelWrapper;
-import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
-import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.client.renderer.block.BlockAndTintGetter;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.client.resources.model.ModelBaker;
+import net.minecraft.client.resources.model.geometry.BakedQuad;
+import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.client.model.DynamicBlockStateModel;
 import net.neoforged.neoforge.client.model.block.CustomUnbakedBlockStateModel;
@@ -130,7 +128,7 @@ public final class SlaveNodeModelLoader {
 
 	@Override
 	public void collectParts(BlockAndTintGetter level, BlockPos pos, BlockState state, RandomSource random,
-		List<BlockModelPart> parts) {
+		List<BlockStateModelPart> parts) {
 	    ModelData data = level.getModelData(pos);
 	    if (!data.has(ModelPropertySlaveNode.INSTANCE))
 		return;
@@ -149,11 +147,46 @@ public final class SlaveNodeModelLoader {
 	/**
 	 * The 1.21.4 model drew the multisubnode texture for block particles; it is a
 	 * custom-atlas sprite rather than a model texture slot, so it still has to come
-	 * from the atlas cache.
+	 * from the atlas cache. MC 26.1 asks for the baked particle material instead of
+	 * the bare sprite; nothing about this particle forces translucency, so the flag
+	 * stays {@code false} and the layer derives from the sprite as everywhere else.
 	 */
 	@Override
-	public TextureAtlasSprite particleIcon() {
-	    return VoltaicClientRegister.getSprite(VoltaicClientRegister.TEXTURE_MULTISUBNODE);
+	public Material.Baked particleMaterial() {
+	    return new Material.Baked(VoltaicClientRegister.getSprite(VoltaicClientRegister.TEXTURE_MULTISUBNODE), false);
+	}
+
+	/**
+	 * The flags are position-dependent (they follow the referenced multiblock), so the
+	 * context-less overload has no meaningful value to report - matching what the EMPTY-level
+	 * view reports. Level-aware callers use the override below.
+	 */
+	@Override
+	@Deprecated
+	@BakedQuad.MaterialFlags
+	public int materialFlags() {
+	    return 0;
+	}
+
+	/**
+	 * MC 26.1 has no per-block render layer any more; the model reports the flags of
+	 * whatever geometry the referenced multiblock actually contributes, so level-side
+	 * checks such as {@code hasMaterialFlag} match the baked quads. The wiring is
+	 * read exactly like in {@link #collectParts}; an unresolvable reference reports
+	 * no flags, because it also contributes no quads.
+	 */
+	@Override
+	public @BakedQuad.MaterialFlags int materialFlags(BlockAndTintGetter level, BlockPos pos, BlockState state) {
+	    ModelData data = level.getModelData(pos);
+	    if (!data.has(ModelPropertySlaveNode.INSTANCE))
+		return 0;
+
+	    ModelPropertySlaveNode.SlaveNodeWrapper wrapper = data.get(ModelPropertySlaveNode.INSTANCE);
+	    if (!MultiblockSlaveNode.hasModel(wrapper.id()))
+		return 0;
+
+	    MultiblockModelLoader.MultiblockGeometry geometry = VoltaicClientRegister.multiblockGeometry(wrapper.id());
+	    return geometry == null ? 0 : geometry.byFacing()[wrapper.facing().ordinal()].materialFlags();
 	}
 
 	/**
@@ -162,7 +195,7 @@ public final class SlaveNodeModelLoader {
 	 */
 	private static final List<Object> NO_GEOMETRY = List.of();
 
-	private record Part(boolean useAmbientOcclusion, BlockModelPart geometry) implements BlockModelPart {
+	private record Part(boolean useAmbientOcclusion, BlockStateModelPart geometry) implements BlockStateModelPart {
 
 	    private static final List<BakedQuad> NO_QUADS = new ArrayList<>(0);
 
@@ -172,18 +205,18 @@ public final class SlaveNodeModelLoader {
 	    }
 
 	    @Override
-	    public TextureAtlasSprite particleIcon() {
-		return geometry == null ? null : geometry.particleIcon();
+	    public Material.Baked particleMaterial() {
+		return geometry == null ? null : geometry.particleMaterial();
 	    }
 
 	    /**
-	     * The multiblock model files declare no render type, so keep the per-block
-	     * layer (cutout).
+	     * Forwards the referenced multiblock variant's flags: MC 26.1 derives each
+	     * quad's layer from its sprite's transparency, and the part only has to
+	     * report which of those flags its quads carry.
 	     */
 	    @Override
-	    public ChunkSectionLayer getRenderType(BlockState state) {
-		return geometry instanceof SimpleModelWrapper wrapper && wrapper.renderType() != null ? wrapper.renderType()
-			: BlockModelPart.super.getRenderType(state);
+	    public @BakedQuad.MaterialFlags int materialFlags() {
+		return geometry == null ? 0 : geometry.materialFlags();
 	    }
 	}
     }

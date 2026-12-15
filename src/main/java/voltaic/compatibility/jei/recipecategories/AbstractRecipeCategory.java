@@ -3,6 +3,8 @@ package voltaic.compatibility.jei.recipecategories;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.jspecify.annotations.Nullable;
+
 import mezz.jei.api.constants.VanillaTypes;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.drawable.IDrawable;
@@ -17,10 +19,15 @@ import mezz.jei.api.recipe.category.IRecipeCategory;
 import mezz.jei.api.recipe.types.IRecipeType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.access.ItemAccess;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
 import voltaic.api.gas.GasStack;
 import voltaic.api.screen.ITexture;
 import voltaic.compatibility.jei.utils.gui.ScreenObject;
@@ -90,7 +97,7 @@ public abstract class AbstractRecipeCategory<T> implements IRecipeCategory<T> {
     }
 
     @Override
-    public void draw(T recipe, IRecipeSlotsView recipeSlotsView, GuiGraphics graphics, double mouseX, double mouseY) {
+    public void draw(T recipe, IRecipeSlotsView recipeSlotsView, GuiGraphicsExtractor graphics, double mouseX, double mouseY) {
 
 	drawnBackground(recipe, recipeSlotsView, graphics);
 
@@ -108,7 +115,7 @@ public abstract class AbstractRecipeCategory<T> implements IRecipeCategory<T> {
 	postLabels(graphics, recipe);
     }
 
-    public void drawnBackground(T recipe, IRecipeSlotsView recipeSlotsView, GuiGraphics graphics) {
+    public void drawnBackground(T recipe, IRecipeSlotsView recipeSlotsView, GuiGraphicsExtractor graphics) {
 	background.draw(graphics);
     }
 
@@ -276,7 +283,7 @@ public abstract class AbstractRecipeCategory<T> implements IRecipeCategory<T> {
 	SlotDataWrapper wrapper;
 	for (int i = 0; i < inputSlotWrappers.length; i++) {
 	    wrapper = inputSlotWrappers[i];
-	    if (wrapper != null) {
+	    if (wrapper != null && i < inputs.size() && !inputs.get(i).isEmpty()) {
 		builder.addSlot(wrapper.role(), wrapper.x(), wrapper.y()).addItemStacks(inputs.get(i));
 	    }
 	}
@@ -287,10 +294,33 @@ public abstract class AbstractRecipeCategory<T> implements IRecipeCategory<T> {
 	for (int i = 0; i < outputSlotWrappers.length; i++) {
 	    wrapper = outputSlotWrappers[i];
 	    if (wrapper != null) {
-		if (i < outputs.size()) {
+		if (i < outputs.size() && !outputs.get(i).isEmpty()) {
 		    builder.addSlot(wrapper.role(), wrapper.x(), wrapper.y()).add(outputs.get(i));
 		}
 	    }
+	}
+    }
+
+    protected static ItemStack getFluidDisplayItem(FluidStack fluid) {
+	if (fluid.isEmpty()) {
+	    return ItemStack.EMPTY;
+	}
+	ItemStack container = new ItemStack(fluid.getFluid().getBucket());
+	// Some fluids have no item form; their JEI gauge still shows the fluid.
+	if (container.isEmpty()) {
+	    return ItemStack.EMPTY;
+	}
+	fillDisplayItem(ItemAccess.forStack(container).getCapability(Capabilities.Fluid.ITEM), fluid);
+	return container;
+    }
+
+    private static void fillDisplayItem(@Nullable ResourceHandler<FluidResource> handler, FluidStack fluid) {
+	if (handler == null) {
+	    return;
+	}
+	try (Transaction transaction = Transaction.openRoot()) {
+	    handler.insert(0, FluidResource.of(fluid), fluid.getAmount(), transaction);
+	    transaction.commit();
 	}
     }
 
@@ -426,44 +456,44 @@ public abstract class AbstractRecipeCategory<T> implements IRecipeCategory<T> {
 	}
     }
 
-    public void drawStatic(GuiGraphics graphics) {
+    public void drawStatic(GuiGraphicsExtractor graphics) {
 	for (StaticWrapper wrapper : staticDrawables) {
 	    wrapper.stat().draw(graphics, wrapper.x(), wrapper.y());
 	}
     }
 
-    public void drawAnimated(GuiGraphics graphics) {
+    public void drawAnimated(GuiGraphicsExtractor graphics) {
 	for (AnimatedWrapper wrapper : animatedDrawables) {
 	    wrapper.anim().draw(graphics, wrapper.x(), wrapper.y());
 	}
     }
 
-    public void drawPre(GuiGraphics graphics, T recipe) {
+    public void drawPre(GuiGraphicsExtractor graphics, T recipe) {
 
     }
 
-    public void drawPost(GuiGraphics graphics, T recipe) {
+    public void drawPost(GuiGraphicsExtractor graphics, T recipe) {
 
     }
 
-    public void addLabels(GuiGraphics graphics, T recipe) {
+    public void addLabels(GuiGraphicsExtractor graphics, T recipe) {
 	Font font = Minecraft.getInstance().font;
 	for (AbstractLabelWrapper wrap : labels) {
 	    Component text = wrap.getComponent(this, recipe);
 	    if (text != null && wrap.xIsEnd()) {
-		graphics.drawString(font, text, wrap.getXPos() - font.width(text.getVisualOrderText()), wrap.getYPos(),
+		graphics.text(font, text, wrap.getXPos() - font.width(text.getVisualOrderText()), wrap.getYPos(),
 			wrap.getColor().color(), false);
 	    } else {
-		graphics.drawString(font, text, wrap.getXPos(), wrap.getYPos(), wrap.getColor().color(), false);
+		graphics.text(font, text, wrap.getXPos(), wrap.getYPos(), wrap.getColor().color(), false);
 	    }
 	}
     }
 
-    public void preLabels(GuiGraphics graphics, T recipe) {
+    public void preLabels(GuiGraphicsExtractor graphics, T recipe) {
 
     }
 
-    public void postLabels(GuiGraphics graphics, T recipe) {
+    public void postLabels(GuiGraphicsExtractor graphics, T recipe) {
 
     }
 

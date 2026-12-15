@@ -3,10 +3,10 @@ package voltaic.prefab.screen.component.types.gauges;
 import java.util.List;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.data.AtlasIds;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.data.AtlasIds;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
 import voltaic.Voltaic;
@@ -32,7 +32,7 @@ public abstract class AbstractScreenComponentGauge extends ScreenComponentGeneri
     }
 
     @Override
-    public void renderBackground(GuiGraphics graphics, int xAxis, int yAxis, int guiWidth, int guiHeight) {
+    public void renderBackground(GuiGraphicsExtractor graphics, int xAxis, int yAxis, int guiWidth, int guiHeight) {
 	super.renderBackground(graphics, xAxis, yAxis, guiWidth, guiHeight);
 	Identifier texture = getTexture();
 	int scale = getScaledLevel();
@@ -45,7 +45,7 @@ public abstract class AbstractScreenComponentGauge extends ScreenComponentGeneri
 	    // through RenderPipelines.GUI_TEXTURED's TextureStateShard, so the render pass
 	    // binds
 	    // the sampler itself.
-	    // 1.21.8: RenderSystem.setShaderColor was removed and GuiGraphics has no global
+	    // 1.21.8: RenderSystem.setShaderColor was removed and GuiGraphicsExtractor has no global
 	    // tint, so the fluid's colour is passed per-blit as the final ARGB argument.
 	    int tint = applyColor().color();
 	    for (int i = 0; i < 16; i += 16) {

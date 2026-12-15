@@ -1,6 +1,5 @@
 package voltaic.compatibility.jei.screenhandlers.clickableingredients;
 
-import mezz.jei.api.ingredients.IIngredientHelper;
 import mezz.jei.api.ingredients.IIngredientType;
 import mezz.jei.api.ingredients.ITypedIngredient;
 import mezz.jei.api.neoforge.NeoForgeTypes;
@@ -31,13 +30,6 @@ public class ClickableFluidIngredient extends AbstractClickableIngredient<FluidS
 	@Override
 	public FluidStack getIngredient() {
 	    return fluidStack;
-	}
-	/**
-	 * Fixed display snapshot (gauge / recipe click-through) with no mutable data to strip, so JEI's contract allows returning this instance.
-	 */
-	@Override
-	public ITypedIngredient<FluidStack> normalize(IIngredientHelper<FluidStack> ingredientHelper) {
-	    return this;
 	}
     }
 

@@ -5,9 +5,8 @@ import java.util.List;
 import java.util.function.BiPredicate;
 import java.util.function.IntPredicate;
 
-import javax.annotation.Nullable;
-
 import org.apache.logging.log4j.util.TriConsumer;
+import org.jspecify.annotations.Nullable;
 
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
@@ -382,8 +381,7 @@ public class ComponentProcessor implements IComponent {
 		&& hasRoomForBiproducts(recipe, procNumber, mainOutput);
     }
 
-    @Nullable
-    public <R extends VoltaicRecipe> R prepareRecipe(int procNumber, RecipeType<?> typeIn, Class<R> recipeClass) {
+    public <R extends VoltaicRecipe> @Nullable R prepareRecipe(int procNumber, RecipeType<?> typeIn, Class<R> recipeClass) {
 	VoltaicRecipe recipe;
 	if (checkExistingRecipe(procNumber)) {
 	    setShouldKeepProgress(true, procNumber);
@@ -402,8 +400,7 @@ public class ComponentProcessor implements IComponent {
 	return typedRecipe;
     }
 
-    @Nullable
-    private <R extends VoltaicRecipe> R getActiveRecipe(int procNumber, Class<R> recipeClass) {
+    private <R extends VoltaicRecipe> @Nullable R getActiveRecipe(int procNumber, Class<R> recipeClass) {
 	VoltaicRecipe recipe = getRecipe(procNumber);
 	return recipe == null ? null : requireRecipeType(recipe, recipeClass, procNumber);
     }

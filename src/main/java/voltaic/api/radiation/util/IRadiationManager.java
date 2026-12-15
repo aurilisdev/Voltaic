@@ -156,7 +156,7 @@ public interface IRadiationManager {
 	    this.radiation = radiation;
 	    this.position = position;
 	    boundingBox = new AABB(this.position).inflate(distance);
-	    chunkPos = new ChunkPos(position);
+	    chunkPos = ChunkPos.containing(position);
 	}
 
     }
@@ -195,7 +195,7 @@ public interface IRadiationManager {
 	    this.distance = distance;
 	    this.position = position;
 	    boundingBox = new AABB(this.position).inflate(distance);
-	    chunkPos = new ChunkPos(position);
+	    chunkPos = ChunkPos.containing(position);
 	}
 
     }

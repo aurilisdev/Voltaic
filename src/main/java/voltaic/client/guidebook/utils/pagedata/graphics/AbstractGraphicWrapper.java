@@ -1,8 +1,8 @@
 package voltaic.client.guidebook.utils.pagedata.graphics;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import voltaic.client.guidebook.ScreenGuidebook;
 import voltaic.client.guidebook.utils.components.Page;
@@ -84,7 +84,7 @@ public abstract class AbstractGraphicWrapper<T extends AbstractGraphicWrapper<?>
 	return (T) this;
     }
 
-    public abstract void render(GuiGraphics graphics, int wrapperX, int wrapperY, int xShift, int guiWidth,
+    public abstract void render(GuiGraphicsExtractor graphics, int wrapperX, int wrapperY, int xShift, int guiWidth,
 	    int guiHeight, Page page);
 
     public static class GraphicTextDescriptor {

@@ -2,15 +2,15 @@ package voltaic.prefab.screen.component.button;
 
 import java.util.function.Supplier;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.WidgetSprites;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.network.chat.Component;
@@ -83,7 +83,7 @@ public class ScreenComponentButton<T extends ScreenComponentButton<?>> extends S
     }
 
     @Override
-    public void renderBackground(GuiGraphics graphics, int xAxis, int yAxis, int guiWidth, int guiHeight) {
+    public void renderBackground(GuiGraphicsExtractor graphics, int xAxis, int yAxis, int guiWidth, int guiHeight) {
 	if (isVanillaRender && isVisible()) {
 	    Minecraft minecraft = Minecraft.getInstance();
 	    // 1.21.8: RenderSystem.setShaderColor removed; the button colour is passed
@@ -102,7 +102,7 @@ public class ScreenComponentButton<T extends ScreenComponentButton<?>> extends S
 	    }
 	    Font font = minecraft.font;
 	    if (label != null) {
-		graphics.drawCenteredString(font, label.get(), xLocation + guiWidth + width / 2,
+		graphics.centeredText(font, label.get(), xLocation + guiWidth + width / 2,
 			yLocation + guiHeight + (height - 8) / 2, color.color());
 	    }
 	} else {

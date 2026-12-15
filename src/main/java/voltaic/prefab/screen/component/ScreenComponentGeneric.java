@@ -1,8 +1,8 @@
 package voltaic.prefab.screen.component;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
 import voltaic.api.screen.ITexture;
 import voltaic.api.screen.ITexture.Textures;
@@ -54,10 +54,10 @@ public class ScreenComponentGeneric extends AbstractScreenComponent {
     }
 
     @Override
-    public void renderBackground(GuiGraphics graphics, int xAxis, int yAxis, int guiWidth, int guiHeight) {
+    public void renderBackground(GuiGraphicsExtractor graphics, int xAxis, int yAxis, int guiWidth, int guiHeight) {
 	if (!isVisible())
 	    return;
-	// 1.21.8: RenderSystem.setShaderColor was removed and GuiGraphics has no global
+	// 1.21.8: RenderSystem.setShaderColor was removed and GuiGraphicsExtractor has no global
 	// tint,
 	// so the component colour is passed per-blit as the final ARGB argument
 	// instead.
@@ -76,7 +76,7 @@ public class ScreenComponentGeneric extends AbstractScreenComponent {
     }
 
     @Override
-    public void renderForeground(GuiGraphics graphics, int xAxis, int yAxis, int guiWidth, int guiHeight) {
+    public void renderForeground(GuiGraphicsExtractor graphics, int xAxis, int yAxis, int guiWidth, int guiHeight) {
 	super.renderForeground(graphics, xAxis, yAxis, guiWidth, guiHeight);
 	if (isVisible() && isHovered() && onTooltip != null) {
 	    // 1.21.8: setTooltipForNextFrame positions the deferred tooltip in screen

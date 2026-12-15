@@ -1,6 +1,6 @@
 package voltaic.compatibility.jei.utils.gui.types;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import mezz.jei.api.recipe.RecipeIngredientRole;
 import voltaic.api.screen.ITexture;

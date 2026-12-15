@@ -1,6 +1,6 @@
 package voltaic.client.guidebook.utils.pagedata.graphics;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
 import voltaic.api.gas.Gas;
 import voltaic.client.VoltaicClientRegister;
@@ -17,7 +17,7 @@ public class GasWrapperObject extends AbstractGraphicWrapper<GasWrapperObject> {
     }
 
     @Override
-    public void render(GuiGraphics graphics, int wrapperX, int wrapperY, int xShift, int guiWidth, int guiHeight,
+    public void render(GuiGraphicsExtractor graphics, int wrapperX, int wrapperY, int xShift, int guiWidth, int guiHeight,
 	    Page page) {
 	// 1.21.8: RenderSystem.setShaderColor removed; the gas colour is passed
 	// per-blit as

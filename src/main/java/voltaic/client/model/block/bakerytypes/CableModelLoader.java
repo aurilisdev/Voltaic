@@ -3,26 +3,25 @@ package voltaic.client.model.block.bakerytypes;
 import java.util.ArrayList;
 import java.util.List;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
-import net.minecraft.client.renderer.block.model.BakedQuad;
-import net.minecraft.client.renderer.block.model.BlockModelPart;
-import net.minecraft.client.renderer.block.model.SimpleModelWrapper;
-import net.minecraft.client.renderer.block.model.BlockStateModel;
-import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
-import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.client.resources.model.BlockModelRotation;
+import net.minecraft.client.renderer.block.BlockAndTintGetter;
+import net.minecraft.client.renderer.block.dispatch.BlockModelRotation;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
+import net.minecraft.client.renderer.block.dispatch.ModelState;
 import net.minecraft.client.resources.model.ModelBaker;
-import net.minecraft.client.resources.model.ModelState;
+import net.minecraft.client.resources.model.SimpleModelWrapper;
+import net.minecraft.client.resources.model.geometry.BakedQuad;
+import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.client.model.DynamicBlockStateModel;
 import net.neoforged.neoforge.client.model.block.CustomUnbakedBlockStateModel;
@@ -61,11 +60,12 @@ import voltaic.common.block.connect.EnumConnectType;
  * 1.21.4 loader used as {@code {"parent": ...}} targets, so the geometry is
  * unchanged.
  * <p>
- * Render types need no longer be chosen here: 1.21.5 derives a part's render
- * type from {@code BlockModelPart#getRenderType(state)} (a NeoForge extension),
- * which defaults to the per-block layer in {@code ItemBlockRenderTypes}. Cables
- * therefore have to be registered there instead - see
- * {@link voltaic.client.VoltaicClientRegister#registerCutout}.
+ * Render types need no longer be chosen here: MC 26.1 removed
+ * {@code ItemBlockRenderTypes} and the per-part render-type question entirely. Each
+ * baked quad now carries its own layer, derived from its sprite's transparency
+ * (alpha-0 pixels give CUTOUT, partial alpha TRANSLUCENT, otherwise SOLID), so a
+ * cable inherits whatever its wire/inventory textures already say and nothing has
+ * to be registered per block.
  */
 public final class CableModelLoader {
 
@@ -97,10 +97,10 @@ public final class CableModelLoader {
 
 	@Override
 	public BlockStateModel bake(ModelBaker baker) {
-	    BlockModelPart noneModel = SimpleModelWrapper.bake(baker, none, BlockModelRotation.IDENTITY);
+	    BlockStateModelPart noneModel = SimpleModelWrapper.bake(baker, none, BlockModelRotation.IDENTITY);
 
-	    BlockModelPart[] wires = new BlockModelPart[6];
-	    BlockModelPart[] inventories = new BlockModelPart[6];
+	    BlockStateModelPart[] wires = new BlockStateModelPart[6];
+	    BlockStateModelPart[] inventories = new BlockStateModelPart[6];
 
 	    for (Direction dir : Direction.values()) {
 		ModelState transform = ModelStateRotation.ROTATIONS.get(dir);
@@ -108,31 +108,12 @@ public final class CableModelLoader {
 		inventories[dir.ordinal()] = SimpleModelWrapper.bake(baker, inventory, transform);
 	    }
 
-	    return new CableModel(ambientOcclusion, resolveParticle(noneModel, wires, inventories),
-		    resolveRenderType(noneModel, wires, inventories), noneModel, wires, inventories);
+	    return new CableModel(ambientOcclusion, resolveParticle(noneModel, wires, inventories), noneModel, wires,
+		    inventories);
 	}
 
 	/**
-	 * Picks the render type the cable should be drawn with.
-	 * <p>
-	 * MC 1.21.5 no longer derives a chunk render type from
-	 * {@code ChunkRenderTypeSet}; each part answers its own render type and a plain
-	 * block's default is the layer registered for that {@code Block} in
-	 * {@code ItemBlockRenderTypes}. NeoForge's {@link SimpleModelWrapper#bake}
-	 * still carries over a model file's {@code render_type} property, so reading it
-	 * off the already-baked sub models keeps every cable transparent exactly as its
-	 * 1.21.4 JSON said, without asking dependants to register anything per block.
-	 */
-	private static @Nullable ChunkSectionLayer resolveRenderType(BlockModelPart none,
-		BlockModelPart[] wires, BlockModelPart[] inventories) {
-	    for (BlockModelPart model : new BlockModelPart[] { none, wires[0], inventories[0] })
-		if (model instanceof SimpleModelWrapper wrapper && wrapper.renderType() != null)
-		    return wrapper.renderType();
-	    return null;
-	}
-
-	/**
-	 * Resolves the sprite used for this cable's block particles.
+	 * Resolves the material used for this cable's block particles.
 	 * <p>
 	 * A blockstate model carries no texture slots of its own, so there is no root
 	 * {@code particle} slot to ask for - asking a model that declares none made MC
@@ -141,23 +122,23 @@ public final class CableModelLoader {
 	 * as that placeholder. The sub models do declare a {@code particle} slot
 	 * (Electrodynamics sets it to their conductor or insulation texture) and each
 	 * is baked unconditionally above, which already resolved that slot against its
-	 * own parent chain. Reusing the icon they baked therefore costs nothing extra,
-	 * introduces no further missing-reference reports, and gives every cable the
-	 * texture it actually renders with.
+	 * own parent chain. Reusing the material they baked therefore costs nothing
+	 * extra, introduces no further missing-reference reports, and gives every cable
+	 * the texture it actually renders with.
 	 * 
-	 * @return the {@code none} sub model's icon, falling back to a directional
-	 *         wire, an inventory variant, or finally the {@code none} model's own
-	 *         sprite
+	 * @return the {@code none} sub model's particle material, falling back to a
+	 *         directional wire, an inventory variant, or finally the {@code none}
+	 *         model's own material
 	 */
-	private static TextureAtlasSprite resolveParticle(BlockModelPart none, BlockModelPart[] wires,
-		BlockModelPart[] inventories) {
-	    for (BlockModelPart model : new BlockModelPart[] { none, wires[0], inventories[0] })
-		if (model != null && model.particleIcon() != null)
-		    return model.particleIcon();
+	private static Material.Baked resolveParticle(BlockStateModelPart none, BlockStateModelPart[] wires,
+		BlockStateModelPart[] inventories) {
+	    for (BlockStateModelPart model : new BlockStateModelPart[] { none, wires[0], inventories[0] })
+		if (model != null && model.particleMaterial() != null)
+		    return model.particleMaterial();
 
 	    // Nothing declares a particle anywhere: report it as before rather than
 	    // guessing a texture.
-	    return none.particleIcon();
+	    return none.particleMaterial();
 	}
 
 	@Override
@@ -187,27 +168,39 @@ public final class CableModelLoader {
 	 */
 	private static final EnumConnectType[] NO_CONNECTIONS = new EnumConnectType[0];
 
-	/**
-	 * The render type the sub models declare through their {@code render_type}
-	 * model property, or {@code null} when none of them does - in which case parts
-	 * fall back to the per-block layer.
-	 */
-	private final @Nullable ChunkSectionLayer renderType;
-
 	private final boolean ambientOcclusion;
-	private final TextureAtlasSprite particle;
-	private final BlockModelPart none;
-	private final BlockModelPart[] wires;
-	private final BlockModelPart[] inventories;
+	private final Material.Baked particle;
+	private final BlockStateModelPart none;
+	private final BlockStateModelPart[] wires;
+	private final BlockStateModelPart[] inventories;
 
-	public CableModel(boolean ambientOcclusion, TextureAtlasSprite particle, @Nullable ChunkSectionLayer renderType,
-		BlockModelPart none, BlockModelPart[] wires, BlockModelPart[] inventories) {
+	/**
+	 * OR of every sub model's material flags. MC 26.1 has no per-block render layer
+	 * any more; a model reports the union of its quads' flags (translucent /
+	 * animated) so level-side checks like {@code hasMaterialFlag} see the same value
+	 * the baked quads carry. Computed once because the sub models never change after
+	 * baking.
+	 */
+	private final @BakedQuad.MaterialFlags int materialFlags;
+
+	public CableModel(boolean ambientOcclusion, Material.Baked particle, BlockStateModelPart none,
+		BlockStateModelPart[] wires, BlockStateModelPart[] inventories) {
 	    this.ambientOcclusion = ambientOcclusion;
 	    this.particle = particle;
-	    this.renderType = renderType;
 	    this.none = none;
 	    this.wires = wires;
 	    this.inventories = inventories;
+	    int flags = none.materialFlags();
+	    for (BlockStateModelPart part : wires)
+		flags |= part.materialFlags();
+	    for (BlockStateModelPart part : inventories)
+		flags |= part.materialFlags();
+	    this.materialFlags = flags;
+	}
+
+	@Override
+	public @BakedQuad.MaterialFlags int materialFlags() {
+	    return materialFlags;
 	}
 
 	/**
@@ -229,13 +222,12 @@ public final class CableModelLoader {
 
 	@Override
 	public void collectParts(BlockAndTintGetter level, BlockPos pos, BlockState state, RandomSource random,
-		List<BlockModelPart> parts) {
-	    parts.add(new Part(renderType, ambientOcclusion, none, wires, inventories, connections(level, pos),
-		    particle));
+		List<BlockStateModelPart> parts) {
+	    parts.add(new Part(ambientOcclusion, none, wires, inventories, connections(level, pos), particle));
 	}
 
 	@Override
-	public TextureAtlasSprite particleIcon() {
+	public Material.Baked particleMaterial() {
 	    return particle;
 	}
 
@@ -265,21 +257,31 @@ public final class CableModelLoader {
 	}
 
 	// The component is deliberately named useAmbientOcclusion:
-	// BlockModelPartExtension declares an
+	// BlockStateModelPartExtension declares an
 	// ambientOcclusion() returning a TriState, so a record component of that name
 	// would collide with it.
-	private record Part(@Nullable ChunkSectionLayer renderType, boolean useAmbientOcclusion,
-		BlockModelPart none, BlockModelPart[] wires, BlockModelPart[] inventories,
-		EnumConnectType[] connections, TextureAtlasSprite particle) implements BlockModelPart {
+	private record Part(boolean useAmbientOcclusion, BlockStateModelPart none, BlockStateModelPart[] wires,
+		BlockStateModelPart[] inventories, EnumConnectType[] connections, Material.Baked particle)
+		implements BlockStateModelPart {
 
 	    /**
-	     * Forwards the sub models' declared render type; {@code null} keeps NeoForge's
-	     * default of the per-block layer, which is solid unless somebody registered
-	     * something for this block.
+	     * OR of the material flags of exactly the sub models this wiring draws: each
+	     * connection contributes its wire or inventory part, and any unconnected side
+	     * contributes the bare "nothing connected" model. This mirrors what
+	     * {@link #getQuads} returns, so translucent / animated quads are never hidden
+	     * from a consumer that asks before collecting.
 	     */
 	    @Override
-	    public ChunkSectionLayer getRenderType(BlockState state) {
-		return renderType != null ? renderType : BlockModelPart.super.getRenderType(state);
+	    public @BakedQuad.MaterialFlags int materialFlags() {
+		int flags = 0;
+		for (int i = 0; i < connections.length; i++) {
+		    switch (connections[i]) {
+		    case WIRE -> flags |= wires[i].materialFlags();
+		    case INVENTORY -> flags |= inventories[i].materialFlags();
+		    default -> flags |= none.materialFlags();
+		    }
+		}
+		return flags;
 	    }
 
 	    @Override
@@ -304,7 +306,7 @@ public final class CableModelLoader {
 	    }
 
 	    @Override
-	    public TextureAtlasSprite particleIcon() {
+	    public Material.Baked particleMaterial() {
 		return particle;
 	    }
 	}

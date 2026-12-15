@@ -3,7 +3,7 @@ package voltaic.prefab.properties.variant;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;

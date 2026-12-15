@@ -67,7 +67,7 @@ public class ProbableFluid extends AbstractProbable<FluidStack> {
 	if (passesChance(random)) {
 	    double amount = isGuaranteed() ? stack.getAmount() : stack.getAmount() * random;
 	    int fluidAmount = (int) Math.ceil(amount);
-	    return new FluidStack(stack.getFluidHolder(), fluidAmount);
+	    return new FluidStack(stack.typeHolder(), fluidAmount);
 	}
 	return FluidStack.EMPTY;
     }

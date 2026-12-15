@@ -7,9 +7,9 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
-import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.resources.Identifier;
 
 public abstract class GenericArmorModel<T extends HumanoidRenderState> extends HumanoidModel<T> {
@@ -42,7 +42,9 @@ public abstract class GenericArmorModel<T extends HumanoidRenderState> extends H
     }
 
     public GenericArmorModel(ModelPart root) {
-	this(root, RenderTypes::entityCutoutNoCull);
+	// MC 26.1: the entityCutoutNoCull field became the entityCutout methods; the
+	// single-argument overload uses the no-cull ENTITY_CUTOUT pipeline.
+	this(root, RenderTypes::entityCutout);
     }
 
     protected VertexConsumer getCustomConsumer(RenderType type) {

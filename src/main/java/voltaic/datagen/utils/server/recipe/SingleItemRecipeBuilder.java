@@ -1,15 +1,15 @@
 package voltaic.datagen.utils.server.recipe;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import net.minecraft.advancements.Criterion;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.recipes.RecipeBuilder;
 import net.minecraft.data.recipes.RecipeOutput;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.SingleItemRecipe;
@@ -67,15 +67,27 @@ public class SingleItemRecipeBuilder implements RecipeBuilder {
 	return this;
     }
 
-    @Override
     public Item getResult() {
 	return result;
+    }
+
+    /**
+     * MC 26.1 made {@code RecipeBuilder.defaultId()} abstract. This builder only
+     * ever saves through an id set by {@link #complete}, so that is the default and
+     * an unset id is the same error {@link #save(RecipeOutput)} always reported.
+     */
+    @Override
+    public ResourceKey<Recipe<?>> defaultId() {
+	ResourceKey<Recipe<?>> recipeId = id;
+	if (recipeId == null)
+	    throw new IllegalStateException("Recipe ID has not been set");
+	return recipeId;
     }
 
     @Override
     public void save(RecipeOutput output, ResourceKey<Recipe<?>> key) {
 	RecipeOutput target = conditions.length > 0 ? output.withConditions(conditions) : output;
-	target.accept(key, factory.create(group, ingredient, new ItemStack(result, count)), null);
+	target.accept(key, factory.create(new Recipe.CommonInfo(true), ingredient, new ItemStackTemplate(result, count)), null);
 
     }
 

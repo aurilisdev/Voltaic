@@ -13,9 +13,8 @@ import java.util.List;
 import java.util.Map.Entry;
 import java.util.function.Consumer;
 
-import javax.annotation.Nullable;
-
 import org.apache.logging.log4j.Logger;
+import org.jspecify.annotations.Nullable;
 
 import com.google.gson.Gson;
 import com.google.gson.JsonElement;

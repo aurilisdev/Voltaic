@@ -32,7 +32,6 @@ public class Item2FluidBuilder<T extends Item2FluidRecipe> extends BaseRecipeBui
 	this.output = output;
     }
 
-    @Override
     public Item getResult() {
 	return Items.AIR;
     }

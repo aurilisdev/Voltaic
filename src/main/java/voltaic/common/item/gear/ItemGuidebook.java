@@ -4,12 +4,13 @@ import java.net.URI;
 import java.util.function.Consumer;
 
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.MenuProvider;
@@ -58,15 +59,14 @@ public class ItemGuidebook extends ItemVoltaic {
     public InteractionResult use(Level world, Player player, InteractionHand handIn) {
 	if (world.isClientSide()) {
 	    if (player.isShiftKeyDown()) {
-		// 1.21.4 removed Player#sendSystemMessage; the client-side replacement
-		// displays the clickable wiki link through the local chat instead.
-		player.displayClientMessage(
+		// MC 26.1 removed Player#displayClientMessage again; LocalPlayer#sendSystemMessage
+		// is the client-side path for a plain system chat message (overlay = false).
+		((LocalPlayer) player).sendSystemMessage(
 			VoltaicTextUtils.chatMessage("guidebookclick")
 				.withStyle(ChatFormatting.BOLD, ChatFormatting.RED)
 				// MC 1.21.5 turned ClickEvent into an interface with record implementations;
 				// OPEN_URL became ClickEvent.OpenUrl and now takes a URI rather than a String.
-				.withStyle(style -> style.withClickEvent(new ClickEvent.OpenUrl(URI.create(LINK)))),
-			false);
+				.withStyle(style -> style.withClickEvent(new ClickEvent.OpenUrl(URI.create(LINK)))));
 		return InteractionResult.PASS;
 	    }
 	} else if (!player.isShiftKeyDown()) {

@@ -1,7 +1,8 @@
 package voltaic.api.network.cable.type;
 
 import javax.annotation.Nonnegative;
-import javax.annotation.Nullable;
+
+import org.jspecify.annotations.Nullable;
 
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;

@@ -1,6 +1,6 @@
 package voltaic.client.guidebook.utils.pagedata;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import voltaic.client.guidebook.ScreenGuidebook;
 
