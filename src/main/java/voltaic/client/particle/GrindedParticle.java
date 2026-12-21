@@ -6,7 +6,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.color.block.BlockTintSource;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.SingleQuadParticle;
-import net.minecraft.client.renderer.LevelRenderer;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -102,7 +102,7 @@ public class GrindedParticle extends SingleQuadParticle {
     @Override
     protected int getLightCoords(float partialTick) {
 	int i = super.getLightCoords(partialTick);
-	int j = LevelRenderer.getLightCoords(level,
+	int j = LightCoordsUtil.getLightCoords(level,
 		new BlockPos((int) Math.floor(x), (int) Math.floor(y), (int) Math.floor(z)));
 	return i == 0 ? j : i;
     }

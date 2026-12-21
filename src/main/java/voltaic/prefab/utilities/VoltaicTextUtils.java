@@ -1,7 +1,7 @@
 package voltaic.prefab.utilities;
 
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.resources.language.I18n;
+import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceKey;
@@ -98,7 +98,8 @@ public class VoltaicTextUtils {
     }
 
     public static boolean translationExists(String base, String key) {
-	return I18n.exists(base + "." + Voltaic.ID + "." + key);
+	// MC 26.2: I18n.exists is removed; Language.has is the direct key-presence check.
+	return Language.getInstance().has(base + "." + Voltaic.ID + "." + key);
     }
 
     public static MutableComponent voltageTooltip(int voltage) {

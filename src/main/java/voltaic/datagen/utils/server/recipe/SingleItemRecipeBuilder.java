@@ -2,7 +2,7 @@ package voltaic.datagen.utils.server.recipe;
 
 import org.jspecify.annotations.Nullable;
 
-import net.minecraft.advancements.Criterion;
+import net.minecraft.advancements.triggers.Criterion;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.recipes.RecipeBuilder;
 import net.minecraft.data.recipes.RecipeOutput;

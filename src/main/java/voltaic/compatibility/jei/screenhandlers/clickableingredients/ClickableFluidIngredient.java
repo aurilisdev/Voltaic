@@ -1,5 +1,6 @@
 package voltaic.compatibility.jei.screenhandlers.clickableingredients;
 
+import mezz.jei.api.ingredients.IIngredientHelper;
 import mezz.jei.api.ingredients.IIngredientType;
 import mezz.jei.api.ingredients.ITypedIngredient;
 import mezz.jei.api.neoforge.NeoForgeTypes;
@@ -30,6 +31,13 @@ public class ClickableFluidIngredient extends AbstractClickableIngredient<FluidS
 	@Override
 	public FluidStack getIngredient() {
 	    return fluidStack;
+	}
+
+	// JEI 30.18 added ITypedIngredient#normalize; this wrapper carries an already-valid
+	// ingredient, so this instance is the documented no-op normalized result.
+	@Override
+	public ITypedIngredient<FluidStack> normalize(IIngredientHelper<FluidStack> ingredientHelper) {
+	    return this;
 	}
     }
 

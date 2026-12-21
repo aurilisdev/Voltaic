@@ -1,6 +1,7 @@
 package voltaic.compatibility.jei.screenhandlers.clickableingredients;
 
 import mezz.jei.api.constants.VanillaTypes;
+import mezz.jei.api.ingredients.IIngredientHelper;
 import mezz.jei.api.ingredients.IIngredientType;
 import mezz.jei.api.ingredients.ITypedIngredient;
 import net.minecraft.client.renderer.Rect2i;
@@ -30,6 +31,13 @@ public class ClickableItemIngredient extends AbstractClickableIngredient<ItemSta
 	@Override
 	public ItemStack getIngredient() {
 	    return ingredient;
+	}
+
+	// JEI 30.18 added ITypedIngredient#normalize; this wrapper carries an already-valid
+	// ingredient, so this instance is the documented no-op normalized result.
+	@Override
+	public ITypedIngredient<ItemStack> normalize(IIngredientHelper<ItemStack> ingredientHelper) {
+	    return this;
 	}
 
     }

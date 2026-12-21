@@ -2,9 +2,6 @@ package voltaic.client.model.armor;
 
 import java.util.function.Function;
 
-import com.mojang.blaze3d.vertex.VertexConsumer;
-
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
@@ -47,8 +44,9 @@ public abstract class GenericArmorModel<T extends HumanoidRenderState> extends H
 	this(root, RenderTypes::entityCutout);
     }
 
-    protected VertexConsumer getCustomConsumer(RenderType type) {
-	return Minecraft.getInstance().renderBuffers().bufferSource().getBuffer(type);
-    }
+    // MC 26.2: getCustomConsumer is removed - MultiBufferSource and the render buffer
+    // access are gone, so a consumer for an extra render type can no longer be
+    // requested on demand. Draw additional layers through the submit nodes instead
+    // (OrderedSubmitNodeCollector#submitModelPart / #submitCustomGeometry).
 
 }

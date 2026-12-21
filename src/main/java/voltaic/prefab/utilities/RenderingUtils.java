@@ -12,8 +12,6 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.MultiBufferSource.BufferSource;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.client.renderer.block.ModelBlockRenderer;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
@@ -38,6 +36,7 @@ import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.fluids.FluidStack;
 import voltaic.Voltaic;
 import voltaic.client.misc.FluidClientInfo;
+import voltaic.client.render.GeometryBufferSource;
 import voltaic.common.block.states.VoltaicBlockStates;
 import voltaic.prefab.utilities.math.Color;
 import voltaic.prefab.utilities.math.MathUtils;
@@ -46,7 +45,7 @@ public class RenderingUtils {
 
     public static final boolean[] ALL_FACES = { true, true, true, true, true, true }; // DUNSWE
 
-    public static void renderStar(PoseStack stack, MultiBufferSource bufferIn, float time, int starFrags, float r,
+    public static void renderStar(PoseStack stack, GeometryBufferSource bufferIn, float time, int starFrags, float r,
 	    float g, float b, float a, boolean star) {
 	stack.pushPose();
 	try {
@@ -91,9 +90,8 @@ public class RenderingUtils {
 	    }
 
 	    stack.popPose();
-	    if (bufferIn instanceof BufferSource source) {
-		source.endBatch(RenderTypes.lightning());
-	    }
+	    // MC 26.2: the BufferSource end-batch flush is gone with MultiBufferSource;
+	    // a geometry buffer source records for replay, so nothing has to be flushed.
 	} catch (Exception e) {
 	    e.printStackTrace();
 	}
@@ -115,12 +113,10 @@ public class RenderingUtils {
      * centred on the block origin here, as {@code ItemRenderer} did before.
      *
      * @param part            the baked geometry to draw; {@code null} draws nothing
-     * @param combinedLightIn kept for signature compatibility - 1.21.5 bakes
-     *                        lighting into the quads, so it no longer reaches the
-     *                        tesselator
+     * @param combinedLightIn packed light at the machine, not the model's local origin
      */
     public static void renderModel(@Nullable BlockStateModelPart part, ChunkSectionLayer type, PoseStack stack,
-	    MultiBufferSource buffer, int combinedLightIn, int combinedOverlayIn) {
+	    GeometryBufferSource buffer, int combinedLightIn, int combinedOverlayIn) {
 	if (part == null)
 	    return;
 
@@ -136,7 +132,8 @@ public class RenderingUtils {
 	if (level == null)
 	    return;
 
-	ModelBlockRenderer tesselator = new ModelBlockRenderer(true, false, Minecraft.getInstance().getBlockColors());
+	// The synthetic air block at the origin has no meaningful neighbours for ambient occlusion.
+	ModelBlockRenderer tesselator = new ModelBlockRenderer(false, false, Minecraft.getInstance().getBlockColors());
 	stack.pushPose();
 	try {
 	    stack.translate(-0.5F, -0.5F, -0.5F);
@@ -146,6 +143,8 @@ public class RenderingUtils {
 		    case CUTOUT -> RenderTypes.cutoutMovingBlock();
 		    case TRANSLUCENT -> RenderTypes.translucentMovingBlock();
 		});
+		instance.setLightCoords(combinedLightIn);
+		instance.setOverlayCoords(combinedOverlayIn);
 		consumer.putBakedQuad(stack.last(), quad, instance);
 	    }, 0.0F, 0.0F, 0.0F, level, BlockPos.ZERO, Blocks.AIR.defaultBlockState(), new SinglePartModel(part), 0L);
 	} finally {

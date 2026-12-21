@@ -12,6 +12,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.neoforged.neoforge.fluids.FluidStack;
@@ -78,7 +79,7 @@ public record PacketGaugeClickServer(BlockPos pos, boolean gas, boolean input, i
 		|| message.index < CONDENSED_INDEX)
 	    return;
 	if (!(player.level().getBlockEntity(message.pos) instanceof GenericTile tile)
-		|| player.distanceToSqr(message.pos.getCenter()) > MAX_DISTANCE_SQR
+		|| player.distanceToSqr(Vec3.atCenterOf(message.pos)) > MAX_DISTANCE_SQR
 		|| !(player.containerMenu instanceof GenericContainerBlockEntity<?> menu)
 		|| !menu.getSafeHost().map(host -> host == tile).orElse(false))
 	    return;

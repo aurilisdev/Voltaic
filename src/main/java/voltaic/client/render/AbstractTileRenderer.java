@@ -17,7 +17,6 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
@@ -114,7 +113,7 @@ public abstract class AbstractTileRenderer<T extends GenericTile>
 	 * recorded and replayed from submit nodes once extraction has finished. Do not
 	 * retain the tile, the stack or the buffer source beyond this call.
 	 */
-	public abstract void render(@NonNull T tile, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource,
+	public abstract void render(@NonNull T tile, float partialTick, PoseStack poseStack, GeometryBufferSource bufferSource,
 			int packedLight, int packedOverlay, Vec3 cameraPos);
 
 	/**
@@ -125,7 +124,7 @@ public abstract class AbstractTileRenderer<T extends GenericTile>
 	 * follows the same extract/submit lifetime as the geometry above.
 	 */
 	public void renderItem(ItemStack stack, ItemDisplayContext context, int light, int overlay, PoseStack poseStack,
-			MultiBufferSource bufferSource, @Nullable Level world, int seed) {
+			GeometryBufferSource bufferSource, @Nullable Level world, int seed) {
 		if (stack.isEmpty())
 			return;
 		if (!(bufferSource instanceof RecordingMultiBufferSource recording))
@@ -178,13 +177,13 @@ public abstract class AbstractTileRenderer<T extends GenericTile>
 	}
 
 	/**
-	 * A {@link MultiBufferSource} that records vertices per render type instead of
+	 * A {@link GeometryBufferSource} that records vertices per render type instead of
 	 * drawing them. Storage is a flat float array, one 16-float slot per vertex:
 	 * position, normal, colour and the three UV pairs, plus a per-vertex flag word
 	 * saying which attributes were actually set, so replaying never touches an
 	 * attribute a format does not have.
 	 */
-	static final class RecordingMultiBufferSource implements MultiBufferSource {
+	static final class RecordingMultiBufferSource implements GeometryBufferSource {
 		static final int STRIDE = 16;
 		static final int OFF_X = 0, OFF_NX = 3, OFF_COLOR = 6, OFF_UV0 = 7, OFF_UV1 = 9, OFF_UV2 = 11,
 				OFF_FLAGS = 13, OFF_WIDTH = 14;
@@ -239,7 +238,8 @@ public abstract class AbstractTileRenderer<T extends GenericTile>
 				pose.transformPosition(data[base], data[base + 1], data[base + 2], POS);
 				out.addVertex(POS.x(), POS.y(), POS.z());
 				if ((flags & RecordingMultiBufferSource.FLAG_COLOR) != 0) {
-					out.setColor(Float.floatToIntBits(data[base + RecordingMultiBufferSource.OFF_COLOR]));
+					// Packed ARGB values such as white are NaNs as floats; preserve their payload.
+					out.setColor(Float.floatToRawIntBits(data[base + RecordingMultiBufferSource.OFF_COLOR]));
 				}
 				if ((flags & RecordingMultiBufferSource.FLAG_UV0) != 0) {
 					out.setUv(data[base + RecordingMultiBufferSource.OFF_UV0],
