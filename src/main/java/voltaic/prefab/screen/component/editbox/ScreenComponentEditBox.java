@@ -6,7 +6,7 @@ import java.util.function.Consumer;
 import java.util.function.Predicate;
 
 import org.jspecify.annotations.Nullable;
-
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -337,8 +337,9 @@ public class ScreenComponentEditBox extends ScreenComponentGeneric {
 
 	    return true;
 	}
+	// 26.3: GLFW key literals replaced with InputConstants (HID domain) values matching event.key().
 	switch (keyCode) {
-	case 259:
+	case InputConstants.KEY_BACKSPACE:
 	    if (isEditable) {
 		shiftPressed = false;
 		deleteText(-1, event.hasControlDown());
@@ -346,14 +347,14 @@ public class ScreenComponentEditBox extends ScreenComponentGeneric {
 	    }
 
 	    return true;
-	case 260:
-	case 264:
-	case 265:
-	case 266:
-	case 267:
+	case InputConstants.KEY_INSERT:
+	case InputConstants.KEY_DOWN:
+	case InputConstants.KEY_UP:
+	case InputConstants.KEY_PAGEUP:
+	case InputConstants.KEY_PAGEDOWN:
 	default:
 	    return false;
-	case 261:
+	case InputConstants.KEY_DELETE:
 	    if (isEditable) {
 		shiftPressed = false;
 		deleteText(1, event.hasControlDown());
@@ -361,7 +362,7 @@ public class ScreenComponentEditBox extends ScreenComponentGeneric {
 	    }
 
 	    return true;
-	case 262:
+	case InputConstants.KEY_RIGHT:
 	    if (event.hasControlDown()) {
 		moveCursorTo(this.getWordPosition(1));
 	    } else {
@@ -369,7 +370,7 @@ public class ScreenComponentEditBox extends ScreenComponentGeneric {
 	    }
 
 	    return true;
-	case 263:
+	case InputConstants.KEY_LEFT:
 	    if (event.hasControlDown()) {
 		moveCursorTo(this.getWordPosition(-1));
 	    } else {
@@ -377,10 +378,10 @@ public class ScreenComponentEditBox extends ScreenComponentGeneric {
 	    }
 
 	    return true;
-	case 268:
+	case InputConstants.KEY_HOME:
 	    moveCursorToStart();
 	    return true;
-	case 269:
+	case InputConstants.KEY_END:
 	    moveCursorToEnd();
 	    return true;
 	}

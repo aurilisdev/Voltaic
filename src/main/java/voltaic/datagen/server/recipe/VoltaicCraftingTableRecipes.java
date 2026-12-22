@@ -2,7 +2,7 @@ package voltaic.datagen.server.recipe;
 
 import com.google.common.collect.Lists;
 
-import net.minecraft.core.HolderLookup;
+import net.minecraft.data.worldgen.BootstrapContextAccess;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -23,7 +23,7 @@ public class VoltaicCraftingTableRecipes extends AbstractRecipeGenerator {
     public static final String ELECTRODYNAMICS_ID = "electrodynamics";
 
     @Override
-    public void addRecipes(RecipeOutput output, HolderLookup.Provider registries) {
+    public void addRecipes(RecipeOutput output, BootstrapContextAccess registries) {
 
 	addGear(output, registries);
 
@@ -347,7 +347,7 @@ public class VoltaicCraftingTableRecipes extends AbstractRecipeGenerator {
 
     }
 
-    private static void addGear(RecipeOutput output, HolderLookup.Provider registries) {
+    private static void addGear(RecipeOutput output, BootstrapContextAccess registries) {
 
 	ShapelessCraftingRecipeBuilder.start(VoltaicItems.GUIDEBOOK.get(), 1, registries)
 		//

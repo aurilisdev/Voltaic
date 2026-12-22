@@ -1,6 +1,6 @@
 package voltaic.datagen.utils.server.loottable;
 
-import net.minecraft.core.HolderLookup;
+import net.minecraft.data.loot.LootTableSubProvider;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
@@ -10,8 +10,8 @@ import voltaic.prefab.tile.GenericTile;
 
 public abstract class BaseLootTablesProvider extends AbstractLootTableProvider {
 
-    public BaseLootTablesProvider(String modID, HolderLookup.Provider provider) {
-	super(provider, modID);
+    public BaseLootTablesProvider(String modID, LootTableSubProvider.Context context) {
+	super(context, modID);
     }
 
     public <T extends GenericTile> void addMachineTable(Block block,

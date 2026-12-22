@@ -8,7 +8,7 @@ import java.util.Map;
 import org.jspecify.annotations.Nullable;
 
 import net.minecraft.advancements.triggers.Criterion;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.data.worldgen.BootstrapContextAccess;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.recipes.RecipeBuilder;
 import net.minecraft.data.recipes.RecipeOutput;
@@ -39,20 +39,20 @@ public class ShapedCraftingRecipeBuilder implements RecipeBuilder {
      * from a resolved HolderSet, which needs a registry lookup - hence this is
      * threaded in.
      */
-    private final HolderLookup.Provider registries;
+    private final BootstrapContextAccess registries;
 
     private ICondition[] recipeConditions = {};
     private String group = "";
 
     private @Nullable ResourceKey<Recipe<?>> id;
 
-    private ShapedCraftingRecipeBuilder(Item item, int count, HolderLookup.Provider registries) {
+    private ShapedCraftingRecipeBuilder(Item item, int count, BootstrapContextAccess registries) {
 	this.item = item;
 	this.count = count;
 	this.registries = registries;
     }
 
-    public static ShapedCraftingRecipeBuilder start(Item item, int count, HolderLookup.Provider registries) {
+    public static ShapedCraftingRecipeBuilder start(Item item, int count, BootstrapContextAccess registries) {
 	return new ShapedCraftingRecipeBuilder(item, count, registries);
     }
 

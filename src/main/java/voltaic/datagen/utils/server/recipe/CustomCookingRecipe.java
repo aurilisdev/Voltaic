@@ -3,7 +3,7 @@ package voltaic.datagen.utils.server.recipe;
 import org.jspecify.annotations.Nullable;
 
 import net.minecraft.advancements.triggers.Criterion;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.data.worldgen.BootstrapContextAccess;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.recipes.RecipeBuilder;
 import net.minecraft.data.recipes.RecipeOutput;
@@ -35,7 +35,7 @@ public abstract class CustomCookingRecipe<T extends CustomCookingRecipe<T, A>, A
     /**
      * MC 1.21.4: Ingredient.of(TagKey) is gone, tag inputs need a registry lookup.
      */
-    private final HolderLookup.Provider registries;
+    private final BootstrapContextAccess registries;
 
     private @Nullable Ingredient ingredient;
     private ICondition[] conditions = {};
@@ -48,7 +48,7 @@ public abstract class CustomCookingRecipe<T extends CustomCookingRecipe<T, A>, A
     }
 
     private CustomCookingRecipe(Identifier id, String group, Item result, float experience, int cookingTime,
-	    HolderLookup.Provider registries) {
+	    BootstrapContextAccess registries) {
 	this.id = ResourceKey.create(Registries.RECIPE, id);
 	this.group = group;
 	category = CookingBookCategory.MISC;
@@ -129,24 +129,24 @@ public abstract class CustomCookingRecipe<T extends CustomCookingRecipe<T, A>, A
     public abstract A makeRecipe();
 
     public static SmeltingBuilder smeltingRecipe(Identifier id, String group, Item result, float experience,
-	    int smeltTime, HolderLookup.Provider registries) {
+	    int smeltTime, BootstrapContextAccess registries) {
 	return new SmeltingBuilder(id, group, result, experience, smeltTime, registries);
     }
 
     public static SmokingBuilder smokingRecipe(Identifier id, String group, Item result, float experience,
-	    int smeltTime, HolderLookup.Provider registries) {
+	    int smeltTime, BootstrapContextAccess registries) {
 	return new SmokingBuilder(id, group, result, experience, smeltTime, registries);
     }
 
     public static BlastingBuilder blastingRecipe(Identifier id, String group, Item result, float experience,
-	    int smeltTime, HolderLookup.Provider registries) {
+	    int smeltTime, BootstrapContextAccess registries) {
 	return new BlastingBuilder(id, group, result, experience, smeltTime, registries);
     }
 
     public static class SmeltingBuilder extends CustomCookingRecipe<SmeltingBuilder, SmeltingRecipe> {
 
 	private SmeltingBuilder(Identifier id, String group, Item result, float experience, int smeltTime,
-		HolderLookup.Provider registries) {
+		BootstrapContextAccess registries) {
 	    super(id, group, result, experience, smeltTime, registries);
 	}
 
@@ -162,7 +162,7 @@ public abstract class CustomCookingRecipe<T extends CustomCookingRecipe<T, A>, A
     public static class SmokingBuilder extends CustomCookingRecipe<SmokingBuilder, SmokingRecipe> {
 
 	private SmokingBuilder(Identifier id, String group, Item result, float experience, int smeltTime,
-		HolderLookup.Provider registries) {
+		BootstrapContextAccess registries) {
 	    super(id, group, result, experience, smeltTime, registries);
 	}
 
@@ -178,7 +178,7 @@ public abstract class CustomCookingRecipe<T extends CustomCookingRecipe<T, A>, A
     public static class BlastingBuilder extends CustomCookingRecipe<BlastingBuilder, BlastingRecipe> {
 
 	private BlastingBuilder(Identifier id, String group, Item result, float experience, int smeltTime,
-		HolderLookup.Provider registries) {
+		BootstrapContextAccess registries) {
 	    super(id, group, result, experience, smeltTime, registries);
 	}
 

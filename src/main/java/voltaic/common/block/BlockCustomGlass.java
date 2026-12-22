@@ -1,6 +1,5 @@
 package voltaic.common.block;
 
-import com.mojang.serialization.MapCodec;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -40,11 +39,6 @@ public class BlockCustomGlass extends Block {
     @Override
     public boolean propagatesSkylightDown(BlockState state) {
 	return true;
-    }
-
-    @Override
-    protected MapCodec<? extends Block> codec() {
-	throw new UnsupportedOperationException("Need to implement CODEC");
     }
 
 }

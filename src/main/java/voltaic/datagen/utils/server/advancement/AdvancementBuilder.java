@@ -196,6 +196,10 @@ public class AdvancementBuilder implements IAdvancementBuilderExtension {
 
 	JsonObject jsonObject = jsonElement.getAsJsonObject();
 
+	if (conditions != null) {
+	    ICondition.writeConditions(registryops, jsonObject, conditions);
+	}
+
 	if (author != null) {
 	    jsonObject.addProperty("__author", author);
 	}

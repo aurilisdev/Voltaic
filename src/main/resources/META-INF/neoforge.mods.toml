@@ -27,9 +27,9 @@ description='''${mod_description}'''
 [[accessTransformers]]
 file="META-INF/accesstransformer.cfg"
 
-[[mixins]]
-
-config = "${mod_id}.mixins.json"
+# 26.3: MixinReloadableServerResources removed. Recipes/datapacks decode before
+# ReloadableServerResources is constructed, so its constructor hook was too late
+# regardless; Volt now binds default components in Voltaic#onLoadComplete instead.
 
 # PARKED: Mekanism - optional dependency removed for 1.21.4 migration.
 # Will be restored when Mekanism ports to 1.21.4+.

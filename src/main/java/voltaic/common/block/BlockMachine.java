@@ -2,7 +2,6 @@ package voltaic.common.block;
 
 import org.jspecify.annotations.Nullable;
 
-import com.mojang.serialization.MapCodec;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -13,7 +12,6 @@ import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
-import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -125,8 +123,4 @@ public class BlockMachine extends GenericMachineBlock implements IMultiblockPare
 	builder.add(VoltaicBlockStates.LIT);
     }
 
-    @Override
-    protected MapCodec<? extends BaseEntityBlock> codec() {
-	throw new UnsupportedOperationException("Need to implement CODEC");
-    }
 }

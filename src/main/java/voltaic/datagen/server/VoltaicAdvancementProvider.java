@@ -25,8 +25,13 @@ public class VoltaicAdvancementProvider extends BaseAdvancementProvider {
 		//
 		.addCriterion("SpawnIn", PlayerTrigger.TriggerInstance.tick())
 		//
-		.rewards(AdvancementRewards.Builder.loot(ResourceKey.create(Registries.LOOT_TABLE,
-			Voltaic.vanillarl("advancement_reward/electroguidebook"))))
+		// MC 26.3: AdvancementRewards.Builder.loot takes a Holder<LootTable>, not a
+		// ResourceKey. The reward table is registered through the gatherer
+		// (VoltaicLootTables, voltaic namespace) and resolved here from the
+		// reloadable lookup chain.
+		.rewards(AdvancementRewards.Builder.loot(registries.lookupOrThrow(Registries.LOOT_TABLE)
+			.getOrThrow(ResourceKey.create(Registries.LOOT_TABLE,
+				Voltaic.rl("advancement_reward/electroguidebook")))))
 		//
 		.condition(new ConfigCondition());
 

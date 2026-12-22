@@ -1,4 +1,9 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "voltaic:guidebookconfig"
+    }
+  ],
   "criteria": {
     "SpawnIn": {
       "trigger": "minecraft:tick"
@@ -10,8 +15,6 @@
     ]
   ],
   "rewards": {
-    "loot": [
-      "minecraft:advancement_reward/electroguidebook"
-    ]
+    "loot": "voltaic:advancement_reward/electroguidebook"
   }
 }

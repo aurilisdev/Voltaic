@@ -3,7 +3,7 @@ package voltaic.datagen.utils.server.recipe;
 import org.jspecify.annotations.Nullable;
 
 import net.minecraft.advancements.triggers.Criterion;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.data.worldgen.BootstrapContextAccess;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.recipes.RecipeBuilder;
@@ -33,20 +33,20 @@ public class ShapelessCraftingRecipeBuilder implements RecipeBuilder {
      * from a resolved HolderSet, which needs a registry lookup - hence this is
      * threaded in.
      */
-    private final HolderLookup.Provider registries;
+    private final BootstrapContextAccess registries;
 
     private ICondition[] recipeConditions = {};
     private String group = "";
 
     private @Nullable ResourceKey<Recipe<?>> id;
 
-    private ShapelessCraftingRecipeBuilder(Item item, int count, HolderLookup.Provider registries) {
+    private ShapelessCraftingRecipeBuilder(Item item, int count, BootstrapContextAccess registries) {
 	this.item = item;
 	this.count = count;
 	this.registries = registries;
     }
 
-    public static ShapelessCraftingRecipeBuilder start(Item item, int count, HolderLookup.Provider registries) {
+    public static ShapelessCraftingRecipeBuilder start(Item item, int count, BootstrapContextAccess registries) {
 	return new ShapelessCraftingRecipeBuilder(item, count, registries);
     }
 

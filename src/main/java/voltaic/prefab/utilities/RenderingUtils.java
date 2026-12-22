@@ -56,12 +56,12 @@ public class RenderingUtils {
 	    stack.translate(0.0D, -1.0D, 0.0D);
 
 	    for (int i = 0; i < starFrags; ++i) {
-		stack.mulPose(MathUtils.rotVectorQuaternionDeg(random.nextFloat() * 360.0F, MathUtils.XP));
-		stack.mulPose(MathUtils.rotVectorQuaternionDeg(random.nextFloat() * 360.0F, MathUtils.YP));
-		stack.mulPose(MathUtils.rotVectorQuaternionDeg(random.nextFloat() * 360.0F, MathUtils.ZP));
-		stack.mulPose(MathUtils.rotVectorQuaternionDeg(random.nextFloat() * 360.0F, MathUtils.XP));
-		stack.mulPose(MathUtils.rotVectorQuaternionDeg(random.nextFloat() * 360.0F, MathUtils.YP));
-		stack.mulPose(MathUtils.rotVectorQuaternionDeg(random.nextFloat() * 360.0F + f5 * 90.0F, MathUtils.ZP));
+		stack.rotate(MathUtils.rotVectorQuaternionDeg(random.nextFloat() * 360.0F, MathUtils.XP));
+		stack.rotate(MathUtils.rotVectorQuaternionDeg(random.nextFloat() * 360.0F, MathUtils.YP));
+		stack.rotate(MathUtils.rotVectorQuaternionDeg(random.nextFloat() * 360.0F, MathUtils.ZP));
+		stack.rotate(MathUtils.rotVectorQuaternionDeg(random.nextFloat() * 360.0F, MathUtils.XP));
+		stack.rotate(MathUtils.rotVectorQuaternionDeg(random.nextFloat() * 360.0F, MathUtils.YP));
+		stack.rotate(MathUtils.rotVectorQuaternionDeg(random.nextFloat() * 360.0F + f5 * 90.0F, MathUtils.ZP));
 		// stack.mulPose(XP.rotationDegrees(random.nextFloat() * 360.0F));
 		// stack.mulPose(YP.rotationDegrees(random.nextFloat() * 360.0F));
 		// stack.mulPose(ZP.rotationDegrees(random.nextFloat() * 360.0F));
@@ -117,6 +117,20 @@ public class RenderingUtils {
      */
     public static void renderModel(@Nullable BlockStateModelPart part, ChunkSectionLayer type, PoseStack stack,
 	    GeometryBufferSource buffer, int combinedLightIn, int combinedOverlayIn) {
+	renderModel(part, type, stack, buffer, combinedLightIn, combinedOverlayIn, true);
+    }
+
+    /**
+     * Draws a model whose coordinates are already centred on its origin, without
+     * the additional block-model recentring.
+     */
+    public static void renderModelAtOrigin(@Nullable BlockStateModelPart part, ChunkSectionLayer type,
+	    PoseStack stack, GeometryBufferSource buffer, int combinedLightIn, int combinedOverlayIn) {
+	renderModel(part, type, stack, buffer, combinedLightIn, combinedOverlayIn, false);
+    }
+
+    private static void renderModel(@Nullable BlockStateModelPart part, ChunkSectionLayer type, PoseStack stack,
+	    GeometryBufferSource buffer, int combinedLightIn, int combinedOverlayIn, boolean centerModel) {
 	if (part == null)
 	    return;
 
@@ -136,7 +150,9 @@ public class RenderingUtils {
 	ModelBlockRenderer tesselator = new ModelBlockRenderer(false, false, Minecraft.getInstance().getBlockColors());
 	stack.pushPose();
 	try {
-	    stack.translate(-0.5F, -0.5F, -0.5F);
+	    if (centerModel) {
+		stack.translate(-0.5F, -0.5F, -0.5F);
+	    }
 	    tesselator.tesselateBlock((x, y, z, quad, instance) -> {
 		VertexConsumer consumer = buffer.getBuffer(switch (quad.materialInfo().layer()) {
 		    case SOLID -> RenderTypes.solidMovingBlock();
@@ -188,13 +204,13 @@ public class RenderingUtils {
 	if (state.hasProperty(VoltaicBlockStates.FACING)) {
 	    Direction facing = state.getValue(VoltaicBlockStates.FACING);
 	    if (facing == Direction.NORTH) {
-		stack.mulPose(MathUtils.rotQuaternionDeg(0, 90, 0));
+		stack.rotate(MathUtils.rotQuaternionDeg(0, 90, 0));
 		// stack.mulPose(new Quaternionf(0, 90, 0, true));
 	    } else if (facing == Direction.SOUTH) {
-		stack.mulPose(MathUtils.rotQuaternionDeg(0, 270, 0));
+		stack.rotate(MathUtils.rotQuaternionDeg(0, 270, 0));
 		// stack.mulPose(new Quaternionf(0, 270, 0, true));
 	    } else if (facing == Direction.WEST) {
-		stack.mulPose(MathUtils.rotQuaternionDeg(0, 180, 0));
+		stack.rotate(MathUtils.rotQuaternionDeg(0, 180, 0));
 		// stack.mulPose(new Quaternionf(0, 180, 0, true));
 	    }
 	}

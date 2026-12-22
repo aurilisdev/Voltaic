@@ -4,7 +4,7 @@ import java.util.function.Supplier;
 
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
-
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -156,8 +156,9 @@ public class ScreenComponentButton<T extends ScreenComponentButton<?>> extends S
 
     @Override
     public boolean keyPressed(KeyEvent event) {
-	int keyCode = event.key();
-	if (!isActiveAndVisible() || keyCode != 257 && keyCode != 32 && keyCode != 335)
+	// 26.3: SDL input domain - Enter/NumPadEnter via isConfirmation, Space via InputConstants.
+	// TODO(26.3-open-question): previous third activation key GLFW_KEY_KP_SUBTRACT (335) has no named counterpart; dropped pending user decision.
+	if (!isActiveAndVisible() || !(event.isConfirmation() || event.input() == InputConstants.KEY_SPACE))
 	    return false;
 	this.playDownSound(Minecraft.getInstance().getSoundManager());
 	this.onPress();

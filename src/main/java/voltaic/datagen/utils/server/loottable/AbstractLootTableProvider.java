@@ -7,9 +7,8 @@ import java.util.stream.Collectors;
 import com.google.gson.JsonParser;
 import com.mojang.serialization.JsonOps;
 
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
+import net.minecraft.data.loot.LootTableSubProvider;
 import net.minecraft.data.loot.packs.VanillaBlockLoot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.enchantment.Enchantments;
@@ -30,8 +29,7 @@ import net.minecraft.world.level.storage.loot.functions.SetContainerContents;
 import net.minecraft.world.level.storage.loot.functions.SetItemCountFunction;
 import net.minecraft.world.level.storage.loot.providers.nbt.ContextNbtProvider;
 import net.minecraft.world.level.storage.loot.providers.nbt.NbtProvider;
-import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
-import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
+import net.minecraft.world.level.storage.loot.providers.number.ints.ContextIntProviders;
 import voltaic.Voltaic;
 import voltaic.prefab.tile.components.type.ComponentInventory;
 
@@ -39,8 +37,8 @@ public abstract class AbstractLootTableProvider extends VanillaBlockLoot {
 
     private final String modID;
 
-    public AbstractLootTableProvider(HolderLookup.Provider provider, String modID) {
-	super(provider);
+    public AbstractLootTableProvider(LootTableSubProvider.Context context, String modID) {
+	super(context);
 	this.modID = modID;
     }
 
@@ -75,7 +73,7 @@ public abstract class AbstractLootTableProvider extends VanillaBlockLoot {
 		//
 		.name(name)
 		//
-		.setRolls(ConstantValue.exactly(1))
+		.setRolls(ContextIntProviders.exactly(1))
 		//
 		.add(
 			//
@@ -102,13 +100,13 @@ public abstract class AbstractLootTableProvider extends VanillaBlockLoot {
      * @param max      The maximum amount dropped
      * @author SeaRobber69
      */
-    protected LootTable.Builder createSilkTouchAndFortuneTable(String name, Block block, Item lootItem, float min,
-	    float max) {
+    protected LootTable.Builder createSilkTouchAndFortuneTable(String name, Block block, Item lootItem, int min,
+	    int max) {
 	LootPool.Builder builder = LootPool.lootPool()
 		//
 		.name(name)
 		//
-		.setRolls(ConstantValue.exactly(1))
+		.setRolls(ContextIntProviders.exactly(1))
 		//
 		.add(
 			//
@@ -118,10 +116,10 @@ public abstract class AbstractLootTableProvider extends VanillaBlockLoot {
 				//
 				LootItem.lootTableItem(lootItem)
 					//
-					.apply(SetItemCountFunction.setCount(UniformGenerator.between(min, max)))
+					.apply(SetItemCountFunction.setCount(ContextIntProviders.between(min, max)))
 					//
-					.apply(ApplyBonusCount.addUniformBonusCount(registries
-						.lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.FORTUNE),
+					.apply(ApplyBonusCount.addUniformBonusCount(enchantments
+						.getOrThrow(Enchantments.FORTUNE),
 						1))
 					//
 					.apply(ApplyExplosionDecay.explosionDecay())
@@ -140,7 +138,7 @@ public abstract class AbstractLootTableProvider extends VanillaBlockLoot {
      * @author SeaRobber69
      */
     protected LootTable.Builder createSilkTouchOnlyTable(String name, Block block) {
-	LootPool.Builder builder = LootPool.lootPool().name(name).setRolls(ConstantValue.exactly(1))
+	LootPool.Builder builder = LootPool.lootPool().name(name).setRolls(ContextIntProviders.exactly(1))
 		.add(LootItem.lootTableItem(block).when(hasSilkTouch())
 
 		);
@@ -148,13 +146,13 @@ public abstract class AbstractLootTableProvider extends VanillaBlockLoot {
     }
 
     protected LootTable.Builder createSimpleBlockTable(String name, Block block) {
-	LootPool.Builder builder = LootPool.lootPool().name(name).setRolls(ConstantValue.exactly(1))
+	LootPool.Builder builder = LootPool.lootPool().name(name).setRolls(ContextIntProviders.exactly(1))
 		.add(LootItem.lootTableItem(block));
 	return LootTable.lootTable().withPool(builder);
     }
 
     @Override
-    protected Iterable<Block> getKnownBlocks() {
+    public Iterable<Block> getKnownBlocks() {
 
 	return BuiltInRegistries.BLOCK.entrySet().stream().filter(
 		e -> e.getKey().identifier().getNamespace().equals(modID) && !getExcludedBlocks().contains(e.getValue()))

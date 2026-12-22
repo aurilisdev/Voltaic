@@ -114,7 +114,7 @@ public class ScreenHandlerGuidebook implements IGuiContainerHandler<ScreenGuideb
     @Override
     public List<Rect2i> getGuiExtraAreas(ScreenGuidebook screen) {
 
-	Rect2i area = new Rect2i(screen.getGuiLeft() + ScreenGuidebook.LEFT_X_SHIFT, screen.getGuiTop(),
+	Rect2i area = new Rect2i(screen.getLeftPos() + ScreenGuidebook.LEFT_X_SHIFT, screen.getTopPos(),
 		ScreenGuidebook.OLD_TEXTURE_WIDTH + ScreenGuidebook.RIGHT_TEXTURE_WIDTH,
 		ScreenGuidebook.LEFT_TEXTURE_HEIGHT);
 

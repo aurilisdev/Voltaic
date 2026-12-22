@@ -8,6 +8,7 @@ import java.util.Map;
 import org.jspecify.annotations.Nullable;
 
 import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 
 import net.minecraft.resources.Identifier;
@@ -238,6 +239,17 @@ public class ModelFile {
 	return this;
     }
 
+    /**
+     * Add a property holding arbitrary JSON, emitted as-is. Needed for shapes the
+     * wrapper does not model directly - e.g. vanilla-style {@code elements} with
+     * per-face {@code tintindex}, which MC 26.3 requires to tint a block face.
+     */
+    public ModelFile property(String key, JsonElement value) {
+	require();
+	properties.put(key, value);
+	return this;
+    }
+
     public Transforms transforms() {
 	require();
 	return new Transforms();
@@ -302,6 +314,8 @@ public class ModelFile {
 	for (Map.Entry<String, Object> entry : properties.entrySet()) {
 	    if (entry.getValue() instanceof Boolean bool)
 		root.addProperty(entry.getKey(), bool);
+	    else if (entry.getValue() instanceof JsonElement json)
+		root.add(entry.getKey(), json);
 	    else
 		root.addProperty(entry.getKey(), (String) entry.getValue());
 	}

@@ -184,11 +184,12 @@ public abstract class AbstractTileRenderer<T extends GenericTile>
 	 * attribute a format does not have.
 	 */
 	static final class RecordingMultiBufferSource implements GeometryBufferSource {
-		static final int STRIDE = 16;
+		// 26.3: STRIDE widened for UV3 (slots 15-16); slot 17 reserved to keep the stride even.
+		static final int STRIDE = 18;
 		static final int OFF_X = 0, OFF_NX = 3, OFF_COLOR = 6, OFF_UV0 = 7, OFF_UV1 = 9, OFF_UV2 = 11,
-				OFF_FLAGS = 13, OFF_WIDTH = 14;
+				OFF_FLAGS = 13, OFF_WIDTH = 14, OFF_UV3 = 15;
 		static final int FLAG_COLOR = 1, FLAG_UV0 = 2, FLAG_UV1 = 4, FLAG_UV2 = 8, FLAG_NORMAL = 16,
-				FLAG_WIDTH = 32;
+				FLAG_WIDTH = 32, FLAG_UV3 = 64;
 
 		final TileRenderState state;
 
@@ -252,6 +253,10 @@ public abstract class AbstractTileRenderer<T extends GenericTile>
 				if ((flags & RecordingMultiBufferSource.FLAG_UV2) != 0) {
 					out.setUv2((int) data[base + RecordingMultiBufferSource.OFF_UV2],
 							(int) data[base + RecordingMultiBufferSource.OFF_UV2 + 1]);
+				}
+				if ((flags & RecordingMultiBufferSource.FLAG_UV3) != 0) {
+					out.setUv3(data[base + RecordingMultiBufferSource.OFF_UV3],
+							data[base + RecordingMultiBufferSource.OFF_UV3 + 1]);
 				}
 				if ((flags & RecordingMultiBufferSource.FLAG_NORMAL) != 0) {
 					normal.transform(data[base + RecordingMultiBufferSource.OFF_NX],
@@ -325,6 +330,16 @@ public abstract class AbstractTileRenderer<T extends GenericTile>
 				geometry.data[base + RecordingMultiBufferSource.OFF_UV2] = u;
 				geometry.data[base + RecordingMultiBufferSource.OFF_UV2 + 1] = v;
 				geometry.data[base + RecordingMultiBufferSource.OFF_FLAGS] = (int) geometry.data[base + RecordingMultiBufferSource.OFF_FLAGS] | RecordingMultiBufferSource.FLAG_UV2;
+			}
+			return this;
+		}
+
+		@Override
+		public VertexConsumer setUv3(float u, float v) {
+			if (base >= 0) {
+				geometry.data[base + RecordingMultiBufferSource.OFF_UV3] = u;
+				geometry.data[base + RecordingMultiBufferSource.OFF_UV3 + 1] = v;
+				geometry.data[base + RecordingMultiBufferSource.OFF_FLAGS] = (int) geometry.data[base + RecordingMultiBufferSource.OFF_FLAGS] | RecordingMultiBufferSource.FLAG_UV3;
 			}
 			return this;
 		}

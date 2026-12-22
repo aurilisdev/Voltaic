@@ -13,7 +13,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.Level;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.registries.DataPackRegistryEvent;
+import net.neoforged.neoforge.registries.NewDatapackRegistryEvent;
 import voltaic.Voltaic;
 
 /**
@@ -51,8 +51,8 @@ public record Multiblock(Map<Direction, List<MultiblockSlaveNode>> nodes) {
     private static final class MultiblockRegistry {
 
 	@SubscribeEvent
-	public static void registerMultiblocks(DataPackRegistryEvent.NewRegistry event) {
-	    event.dataPackRegistry(REGISTRY_KEY, CODEC, CODEC);
+	public static void registerMultiblocks(NewDatapackRegistryEvent event) {
+	    event.worldRegistry(REGISTRY_KEY, CODEC, CODEC);
 	}
 
     }

@@ -7,7 +7,7 @@ import java.util.Locale;
 import org.jspecify.annotations.Nullable;
 
 import net.minecraft.advancements.triggers.Criterion;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.data.worldgen.BootstrapContextAccess;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.recipes.RecipeBuilder;
 import net.minecraft.data.recipes.RecipeOutput;
@@ -43,14 +43,14 @@ public abstract class BaseRecipeBuilder<T extends VoltaicRecipe, A extends BaseR
      * MC 1.21.4: Ingredient.of(TagKey) is gone, so tag ingredients need a registry
      * lookup. Threaded in here so every subclass can reach it from makeRecipe().
      */
-    protected final HolderLookup.Provider registries;
+    protected final BootstrapContextAccess registries;
 
     public final List<ProbableItem> itemBiproducts = new ArrayList<>();
     public final List<ProbableFluid> fluidBiproducts = new ArrayList<>();
     public final List<ProbableGas> gasBiproducts = new ArrayList<>();
 
     public BaseRecipeBuilder(RecipeCategory category, String parent, String name, String group, double experience,
-	    int processTime, double usagePerTick, HolderLookup.Provider registries) {
+	    int processTime, double usagePerTick, BootstrapContextAccess registries) {
 	id = ResourceKey.create(Registries.RECIPE,
 		Identifier.fromNamespaceAndPath(parent, category.category() + "/" + name));
 	this.group = group;

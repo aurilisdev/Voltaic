@@ -34,7 +34,7 @@ public class AbstractNetworkFinder<C extends GenericRefreshingConnectTile<T, C, 
 	    iteratedTiles.add((C) curr);
 	}
 	for (Direction direction : Direction.values()) {
-	    BlockPos relative = new BlockPos(location).relative(direction);
+	    BlockPos relative = location.relative(direction);
 	    if (toIgnore.contains(relative) || !level.hasChunkAt(relative)) {
 		continue;
 	    }

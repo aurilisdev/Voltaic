@@ -1,6 +1,5 @@
 package voltaic.common.block;
 
-import com.mojang.serialization.MapCodec;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -97,11 +96,6 @@ public class BlockMultiSubnode extends GenericEntityBlock implements IMultiblock
 	if (level.getBlockEntity(pos) instanceof GenericTile generic) {
 	    generic.onPlace(level, oldState, isMoving);
 	}
-    }
-
-    @Override
-    protected MapCodec<? extends BaseEntityBlock> codec() {
-	throw new UnsupportedOperationException("Need to implement CODEC");
     }
 
 }

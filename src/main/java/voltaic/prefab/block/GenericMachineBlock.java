@@ -4,7 +4,6 @@ import java.util.HashMap;
 
 import org.jspecify.annotations.Nullable;
 
-import com.mojang.serialization.MapCodec;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -108,14 +107,10 @@ public class GenericMachineBlock extends GenericEntityBlockWaterloggable {
 	return false;
     }
 
+    // 26.3: canConnectRedstone was absorbed into shouldRedstoneWireConnectTo; keep the previous always-connect behaviour.
     @Override
-    public boolean canConnectRedstone(BlockState state, BlockGetter level, BlockPos pos,
+    protected boolean shouldRedstoneWireConnectTo(BlockState state, BlockGetter level, BlockPos pos,
 	    @Nullable Direction direction) {
 	return true;
-    }
-
-    @Override
-    protected MapCodec<? extends BaseEntityBlock> codec() {
-	throw new UnsupportedOperationException("Need to implement CODEC");
     }
 }

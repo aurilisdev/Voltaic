@@ -5,7 +5,7 @@ import java.util.List;
 
 import com.mojang.datafixers.util.Pair;
 
-import net.minecraft.core.HolderLookup;
+import net.minecraft.data.worldgen.BootstrapContextAccess;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -32,7 +32,7 @@ public class FluidItem2GasBuilder<T extends FluidItem2GasRecipe> extends BaseRec
 
     public FluidItem2GasBuilder(FluidItem2GasRecipe.Factory<T> factory, GasStack output, RecipeCategory category,
 	    String parent, String name, String group, double experience, int processTime, double usagePerTick,
-	    HolderLookup.Provider registries) {
+	    BootstrapContextAccess registries) {
 	super(category, parent, name, group, experience, processTime, usagePerTick, registries);
 	this.factory = factory;
 	this.output = output;

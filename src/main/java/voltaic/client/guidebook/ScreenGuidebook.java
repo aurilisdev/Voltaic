@@ -1072,10 +1072,11 @@ public class ScreenGuidebook extends GenericScreen<ContainerGuidebook> {
 	int xAxis = (int) (mouseX - guiWidth);
 	int yAxis = (int) (mouseY - guiHeight);
 
+	// 26.3 SDL input: key() is the InputConstants-domain key used by MC key dispatch; keycode() carries the logical char-domain value.
 	handlePageKeyPress(LEFT_X_SHIFT, (int) mouseX, (int) mouseY, refX, refY, xAxis, yAxis, guiWidth, guiHeight,
-		event.key(), event.scancode(), event.modifiers(), getCurrentPage());
+		event.key(), event.keycode(), event.modifiers(), getCurrentPage());
 	handlePageKeyPress(RIGHT_X_SHIFT - 8, (int) mouseX, (int) mouseY, refX, refY, xAxis, yAxis, guiWidth, guiHeight,
-		event.key(), event.scancode(), event.modifiers(), getNextPage());
+		event.key(), event.keycode(), event.modifiers(), getNextPage());
 
 	InputConstants.Key mouseKey = InputConstants.getKey(event);
 	EditBoxSpecificPage searchBox = ScreenGuidebook.searchBox;

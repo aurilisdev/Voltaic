@@ -1,44 +1,23 @@
 package voltaic.datagen.server.recipe;
 
-import java.util.concurrent.CompletableFuture;
-
-import net.minecraft.core.HolderLookup;
-import net.minecraft.data.PackOutput;
-import net.minecraft.data.recipes.RecipeOutput;
-import net.minecraft.data.recipes.RecipeProvider;
+import net.minecraft.advancements.Advancement;
+import net.minecraft.data.worldgen.BootstrapContext;
+import net.minecraft.world.item.crafting.Recipe;
 import voltaic.datagen.utils.server.recipe.BaseRecipeProvider;
 
 /**
- * MC 1.21.4: RecipeProvider is no longer a DataProvider, so DataGenerators can
- * no longer add it directly. RecipeProvider.Runner is the DataProvider now - it
- * owns the PackOutput and creates the real provider once the registry lookup
- * future completes. This mirrors NeoForge's own NeoForgeRecipeProvider.Runner.
+ * MC 26.3: RecipeProvider.Runner is gone and providers are no longer DataProviders -
+ * the gatherer builds this one via DatapackRegistryGatherer.recipe(...) with the
+ * recipe and advancement bootstrap contexts, wired in DataGenerators.
  */
-public class VoltaicRecipeProvider extends RecipeProvider.Runner {
+public class VoltaicRecipeProvider extends BaseRecipeProvider {
 
-    public VoltaicRecipeProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider) {
-	super(output, lookupProvider);
+    public VoltaicRecipeProvider(BootstrapContext<Recipe<?>> recipes, BootstrapContext<Advancement> advancements) {
+	super(recipes, advancements);
     }
 
     @Override
-    protected RecipeProvider createRecipeProvider(HolderLookup.Provider registries, RecipeOutput output) {
-	return new VoltaicRecipes(registries, output);
-    }
-
-    @Override
-    public String getName() {
-	return "Voltaic Recipes";
-    }
-
-    private static class VoltaicRecipes extends BaseRecipeProvider {
-
-	protected VoltaicRecipes(HolderLookup.Provider registries, RecipeOutput output) {
-	    super(registries, output);
-	}
-
-	@Override
-	public void addRecipes() {
-	    generators.add(new VoltaicCraftingTableRecipes());
-	}
+    public void addRecipes() {
+	generators.add(new VoltaicCraftingTableRecipes());
     }
 }

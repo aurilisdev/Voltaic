@@ -1,6 +1,6 @@
 package voltaic.datagen.utils.server.recipe;
 
-import net.minecraft.core.HolderLookup;
+import net.minecraft.data.worldgen.BootstrapContextAccess;
 import net.minecraft.data.recipes.RecipeOutput;
 
 public abstract class AbstractRecipeGenerator {
@@ -13,6 +13,6 @@ public abstract class AbstractRecipeGenerator {
      * Ingredient can no longer be built straight from a TagKey - see
      * BaseRecipeProvider.
      */
-    public abstract void addRecipes(RecipeOutput output, HolderLookup.Provider registries);
+    public abstract void addRecipes(RecipeOutput output, BootstrapContextAccess registries);
 
 }

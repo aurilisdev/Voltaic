@@ -2,13 +2,14 @@
   "type": "minecraft:advancement_reward",
   "pools": [
     {
-      "rolls": 1,
       "entries": [
         {
           "type": "minecraft:item",
           "name": "voltaic:guidebook"
         }
-      ]
+      ],
+      "rolls": 1
     }
-  ]
+  ],
+  "random_sequence": "voltaic:advancement_reward/electroguidebook"
 }

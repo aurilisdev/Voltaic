@@ -18,6 +18,7 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.neoforged.fml.event.lifecycle.FMLLoadCompleteEvent;
 import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.client.gui.ConfigurationScreen;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
@@ -55,11 +56,27 @@ public final class Voltaic {
 	VoltaicBlockStates.init(); // MUST GO BEFORE BLOCKS!!!!
 	UnifiedVoltaicRegister.register(bus);
 
-	container.registerConfig(ModConfig.Type.COMMON, VoltaicConfig.INSTANCE.SPEC);
+	// 26.3: COMMON removed; LOCAL keeps both-sides loading without sync. Historical filename preserved on purpose.
+	container.registerConfig(ModConfig.Type.LOCAL, VoltaicConfig.INSTANCE.SPEC, "voltaic-local.toml");
 	// MC 1.21.9 turned the FMLEnvironment.dist field into a getter.
 	if (FMLEnvironment.getDist() == Dist.CLIENT) {
 	    container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
 	}
+    }
+
+    @SubscribeEvent
+    public static void onLoadComplete(FMLLoadCompleteEvent event) {
+	// 26.3: the server decodes recipes and other datapack contents BEFORE
+	// ReloadableServerResources binds the default data components, so any
+	// codec that builds an ItemStack/FluidStack while decoding (Volt fluid
+	// ingredients among them) fails with "Components not bound yet".
+	// Binding once here - registration events have completed, so every item
+	// initializer is known - keeps stack-constructing codecs alive. The later
+	// vanilla reload rebinds with datapack-resolved values (Holder.Reference#
+	// bindComponents is a plain field assignment), so this only supplies
+	// temporary defaults. Not run during datagen; that path binds separately
+	// in BaseRecipeProvider.
+	voltaic.datagen.utils.server.DataGenComponents.bindDefaultComponents();
     }
 
     @SubscribeEvent
