@@ -25,8 +25,8 @@ import voltaic.prefab.tile.GenericTile;
  * 
  * Storage remains in the holder's synced properties. Transactional mutations
  * are journalled: aborted transactions roll the tank back and change
- * notifications coalesce to a single call per committed root transaction,
- * where the legacy direct setters still notify immediately.
+ * notifications coalesce to a single call per committed root transaction, where
+ * the legacy direct setters still notify immediately.
  * 
  * @author skip999
  */
@@ -45,12 +45,12 @@ public class PropertyFluidTank implements ResourceHandler<FluidResource> {
 	}
 
 	@Override
-	protected void revertToSnapshot(FluidStack snapshot) {
+	protected void revertToSnapshot(@SuppressWarnings("null") FluidStack snapshot) {
 	    fluidStackProperty.setValue(snapshot);
 	}
 
 	@Override
-	protected void onRootCommit(FluidStack originalState) {
+	protected void onRootCommit(@SuppressWarnings("null") FluidStack originalState) {
 	    onContentsChanged();
 	}
 
@@ -82,8 +82,8 @@ public class PropertyFluidTank implements ResourceHandler<FluidResource> {
 
     @Override
     public String toString() {
-	return "Fluid: " + getFluid().getFluidType().getDescriptionId() + "\nAmount: " + getFluidAmount()
-		+ "\nCapacity: " + getCapacity();
+	return "Fluid: " + getFluid().getDescriptionId() + "\nAmount: " + getFluidAmount() + "\nCapacity: "
+		+ getCapacity();
     }
 
     public CompoundTag writeToNBT(HolderLookup.Provider lookupProvider, CompoundTag nbt) {
@@ -158,7 +158,7 @@ public class PropertyFluidTank implements ResourceHandler<FluidResource> {
     }
 
     @Override
-    public long getCapacityAsLong(int index, FluidResource resource) {
+    public long getCapacityAsLong(int index, @SuppressWarnings("null")     FluidResource resource) {
 	Objects.checkIndex(index, size());
 	if (!resource.isEmpty() && !isValid(index, resource))
 	    return 0;
@@ -166,13 +166,13 @@ public class PropertyFluidTank implements ResourceHandler<FluidResource> {
     }
 
     @Override
-    public boolean isValid(int index, FluidResource resource) {
+    public boolean isValid(int index, @SuppressWarnings("null")     FluidResource resource) {
 	Objects.checkIndex(index, size());
 	return !resource.isEmpty() && isFluidValid(resource.toStack(1));
     }
 
     @Override
-    public int insert(int index, FluidResource resource, int amount, TransactionContext transaction) {
+    public int insert(int index, @SuppressWarnings("null")     FluidResource resource, int amount, TransactionContext transaction) {
 	Objects.checkIndex(index, size());
 	TransferPreconditions.checkNonEmptyNonNegative(resource, amount);
 
@@ -189,7 +189,7 @@ public class PropertyFluidTank implements ResourceHandler<FluidResource> {
     }
 
     @Override
-    public int extract(int index, FluidResource resource, int amount, TransactionContext transaction) {
+    public int extract(int index, @SuppressWarnings("null")     FluidResource resource, int amount, TransactionContext transaction) {
 	Objects.checkIndex(index, size());
 	TransferPreconditions.checkNonEmptyNonNegative(resource, amount);
 
@@ -232,9 +232,9 @@ public class PropertyFluidTank implements ResourceHandler<FluidResource> {
     }
 
     /**
-     * Convenience wrapper over {@link #extract} for a specific fluid, mirroring
-     * the legacy typed drain. Returns the extracted fluid; components of the
-     * stored stack are preserved.
+     * Convenience wrapper over {@link #extract} for a specific fluid, mirroring the
+     * legacy typed drain. Returns the extracted fluid; components of the stored
+     * stack are preserved.
      */
     public FluidStack drain(FluidStack resource, boolean simulate) {
 	if (resource.isEmpty())
@@ -257,8 +257,8 @@ public class PropertyFluidTank implements ResourceHandler<FluidResource> {
     }
 
     /**
-     * Convenience wrapper over {@link #extract} for any stored fluid, mirroring
-     * the legacy untyped drain(int).
+     * Convenience wrapper over {@link #extract} for any stored fluid, mirroring the
+     * legacy untyped drain(int).
      */
     public FluidStack drain(int maxDrain, boolean simulate) {
 	FluidStack current = getFluid();

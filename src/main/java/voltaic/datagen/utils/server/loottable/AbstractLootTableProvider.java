@@ -118,9 +118,8 @@ public abstract class AbstractLootTableProvider extends VanillaBlockLoot {
 					//
 					.apply(SetItemCountFunction.setCount(ContextIntProviders.between(min, max)))
 					//
-					.apply(ApplyBonusCount.addUniformBonusCount(enchantments
-						.getOrThrow(Enchantments.FORTUNE),
-						1))
+					.apply(ApplyBonusCount
+						.addUniformBonusCount(enchantments.getOrThrow(Enchantments.FORTUNE), 1))
 					//
 					.apply(ApplyExplosionDecay.explosionDecay())
 			//
@@ -154,8 +153,9 @@ public abstract class AbstractLootTableProvider extends VanillaBlockLoot {
     @Override
     public Iterable<Block> getKnownBlocks() {
 
-	return BuiltInRegistries.BLOCK.entrySet().stream().filter(
-		e -> e.getKey().identifier().getNamespace().equals(modID) && !getExcludedBlocks().contains(e.getValue()))
+	return BuiltInRegistries.BLOCK.entrySet().stream()
+		.filter(e -> e.getKey().identifier().getNamespace().equals(modID)
+			&& !getExcludedBlocks().contains(e.getValue()))
 		.map(Map.Entry::getValue).collect(Collectors.toList());
     }
 
@@ -165,16 +165,14 @@ public abstract class AbstractLootTableProvider extends VanillaBlockLoot {
      * 1.21.11 removed the ContextNbtProvider.BLOCK_ENTITY constant; the block
      * entity NBT provider is now only reachable through its codecs, so build it
      * from JSON instead. INLINE_CODEC takes the bare serialized target name
-     * (BlockEntityTarget.BLOCK_ENTITY serializes as "block_entity"); the
-     * registry form MAP_CODEC would need the {"target": "..."} wrapper object.
+     * (BlockEntityTarget.BLOCK_ENTITY serializes as "block_entity"); the registry
+     * form MAP_CODEC would need the {"target": "..."} wrapper object.
      */
     private static NbtProvider blockEntityNbtProvider() {
-	return ContextNbtProvider.INLINE_CODEC
-		.parse(JsonOps.INSTANCE, JsonParser.parseString("\"block_entity\""))
+	return ContextNbtProvider.INLINE_CODEC.parse(JsonOps.INSTANCE, JsonParser.parseString("\"block_entity\""))
 		.resultOrPartial(error -> {
 		    throw new IllegalStateException(error);
-		})
-		.orElseThrow(() -> new IllegalStateException("No block entity NBT provider result"));
+		}).orElseThrow(() -> new IllegalStateException("No block entity NBT provider result"));
     }
 
 }

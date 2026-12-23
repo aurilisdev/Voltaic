@@ -12,12 +12,13 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.serialization.JsonOps;
 
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.IntegerArgument;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.commands.arguments.coordinates.Coordinates;
 import net.minecraft.commands.arguments.coordinates.Vec3Argument;
 import net.minecraft.core.BlockPos;
@@ -59,19 +60,22 @@ public class CommandScanMultiblock {
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
 
-	dispatcher.register(Commands.literal(Voltaic.ID).requires(Commands.hasPermission(Commands.LEVEL_ALL)).then(Commands
-		.literal(MULTIBLOCK).requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).then(Commands.literal(SCAN))
-		.then(Commands.argument(CONTROLLER_POS, Vec3Argument.vec3())
-			.then(Commands.argument(START_POS, Vec3Argument.vec3())
+	dispatcher.register(Commands.literal(Voltaic.ID)
+		.requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_ADMINS))
+		.then(Commands.literal(MULTIBLOCK)
+			.requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_ADMINS))
+			.then(Commands.literal(SCAN))
+			.then(Commands.argument(CONTROLLER_POS, Vec3Argument.vec3()).then(Commands
+				.argument(START_POS, Vec3Argument.vec3())
 				.then(Commands.argument(END_POS, Vec3Argument.vec3())
-					.then(Commands.argument(IGNORE_AIR, IntegerArgumentType.integer(0, 1))
-						.then(Commands.argument(NAME, StringArgumentType.string())
+					.then(Commands.argument(IGNORE_AIR, IntegerArgument.integer(0, 1))
+						.then(Commands.argument(NAME, StringArgument.string())
 							.executes(source -> parseCommand(source.getSource(),
 								Vec3Argument.getCoordinates(source, CONTROLLER_POS),
 								Vec3Argument.getCoordinates(source, START_POS),
 								Vec3Argument.getCoordinates(source, END_POS),
-								IntegerArgumentType.getInteger(source, IGNORE_AIR),
-								StringArgumentType.getString(source, NAME))))))))));
+								IntegerArgument.getInteger(source, IGNORE_AIR),
+								StringArgument.getString(source, NAME))))))))));
 
     }
 

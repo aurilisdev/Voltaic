@@ -1,7 +1,7 @@
 package voltaic.client.guidebook.utils.pagedata.graphics;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 import voltaic.client.guidebook.utils.components.Page;
 
@@ -38,9 +38,9 @@ public class ImageWrapperObject extends AbstractGraphicWrapper<ImageWrapperObjec
     }
 
     @Override
-    public void render(GuiGraphicsExtractor graphics, int wrapperX, int wrapperY, int xShift, int guiWidth, int guiHeight,
-	    Page page) {
-	graphics.blit(RenderPipelines.GUI_TEXTURED, location, guiWidth + wrapperX + xOffset + xShift,
+    public void render(GuiGraphicsExtractor graphics, int wrapperX, int wrapperY, int xShift, int guiWidth,
+	    int guiHeight, Page page) {
+	graphics.blit(GuiPipeline.TEXTURED, location, guiWidth + wrapperX + xOffset + xShift,
 		guiHeight + wrapperY + yOffset - descriptorTopOffset, uStart, vStart, width, height, imgheight,
 		imgwidth);
     }

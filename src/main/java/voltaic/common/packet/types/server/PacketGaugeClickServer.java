@@ -105,7 +105,7 @@ public record PacketGaugeClickServer(BlockPos pos, boolean gas, boolean input, i
 	if (!(tile instanceof GenericGasTile gasTile))
 	    return null;
 	ResourceHandler<FluidResource> fluidCapability = carried.isEmpty() ? null
-	    : ItemAccess.forStack(carried).getCapability(Capabilities.Fluid.ITEM);
+		: ItemAccess.forStack(carried).getCapability(Capabilities.Fluid.ITEM);
 	if (fluidCapability == null)
 	    return null;
 	FluidStack condensed = gasTile.condensedFluidFromGas.getValue();
@@ -139,7 +139,7 @@ public record PacketGaugeClickServer(BlockPos pos, boolean gas, boolean input, i
 	PropertyFluidTank tank = tanks[message.index];
 
 	ResourceHandler<FluidResource> fluidCapability = carried.isEmpty() ? null
-	    : ItemAccess.forStack(carried).getCapability(Capabilities.Fluid.ITEM);
+		: ItemAccess.forStack(carried).getCapability(Capabilities.Fluid.ITEM);
 	if (fluidCapability == null)
 	    return null;
 
@@ -149,17 +149,17 @@ public record PacketGaugeClickServer(BlockPos pos, boolean gas, boolean input, i
 	    FluidResource resource = FluidResource.of(tankFluid);
 	    int taken;
 	    try (Transaction transaction = Transaction.openRoot()) {
-	    taken = fluidCapability.insert(resource, tankFluid.getAmount(), transaction);
-	    transaction.commit();
+		taken = fluidCapability.insert(resource, tankFluid.getAmount(), transaction);
+		transaction.commit();
 	    }
 
 	    if (taken > 0) {
-	    try (Transaction transaction = Transaction.openRoot()) {
-	        tank.extract(0, resource, taken, transaction);
-	        transaction.commit();
-	    }
-	    // the committed item access mutated carried in place
-	    return carried;
+		try (Transaction transaction = Transaction.openRoot()) {
+		    tank.extract(0, resource, taken, transaction);
+		    transaction.commit();
+		}
+		// the committed item access mutated carried in place
+		return carried;
 	    }
 	}
 
@@ -170,13 +170,13 @@ public record PacketGaugeClickServer(BlockPos pos, boolean gas, boolean input, i
 		continue;
 
 	    try (Transaction transaction = Transaction.openRoot()) {
-	    int taken = tank.insert(0, fluid, fluidCapability.getAmountAsInt(i), transaction);
-	    if (taken <= 0)
-	        continue;
-	    fluidCapability.extract(i, fluid, taken, transaction);
-	    transaction.commit();
-	    // the committed item access mutated carried in place
-	    return carried;
+		int taken = tank.insert(0, fluid, fluidCapability.getAmountAsInt(i), transaction);
+		if (taken <= 0)
+		    continue;
+		fluidCapability.extract(i, fluid, taken, transaction);
+		transaction.commit();
+		// the committed item access mutated carried in place
+		return carried;
 	    }
 	}
 	return null;

@@ -67,8 +67,8 @@ public final class CapeRenderer {
     private static final float SPARK_HEIGHT = DRAW_SCALE * 0.05F * 40;
     /**
      * Since 1.21.9 the lines render pipeline vertex format carries a LineWidth
-     * element that every vertex must fill, or BufferBuilder throws on submit.
-     * 1.0 keeps the previous single-pixel appearance.
+     * element that every vertex must fill, or BufferBuilder throws on submit. 1.0
+     * keeps the previous single-pixel appearance.
      */
     private static final float SPARK_LINE_WIDTH = 1.0F;
 
@@ -171,7 +171,7 @@ public final class CapeRenderer {
 	Identifier texture = Voltaic.rl("textures/cape/" + cape + ".png");
 	int light = event.getRenderState().lightCoords;
 	renderCape(SIMULATIONS.getUnchecked(player), player, event.getPartialTick(), event.getPoseStack(),
-	    event.getSubmitNodeCollector(), light, texture);
+		event.getSubmitNodeCollector(), light, texture);
 	if (DEV_CAPE.equals(cape)) {
 	    renderSparks(player, event.getPoseStack(), event.getSubmitNodeCollector());
 	}
@@ -238,9 +238,8 @@ public final class CapeRenderer {
 	    for (int q = 0; q < quads.size(); q++) {
 		for (int i = 0; i < 4; i++) {
 		    out.addVertex(last, p[12 * q + 3 * i], p[12 * q + 3 * i + 1], p[12 * q + 3 * i + 2]).setColor(-1)
-			    .setUv(uvs[8 * q + 2 * i], uvs[8 * q + 2 * i + 1])
-			    .setOverlay(OverlayTexture.NO_OVERLAY).setLight(light)
-			    .setNormal(last, normals[3 * q], normals[3 * q + 1], normals[3 * q + 2]);
+			    .setUv(uvs[8 * q + 2 * i], uvs[8 * q + 2 * i + 1]).setOverlay(OverlayTexture.NO_OVERLAY)
+			    .setLight(light).setNormal(last, normals[3 * q], normals[3 * q + 1], normals[3 * q + 2]);
 		}
 	    }
 	});

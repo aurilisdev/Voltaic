@@ -373,7 +373,8 @@ public class ComponentProcessor implements IComponent {
 
     private <R extends VoltaicRecipe> boolean canProcessRecipe(int procNumber, RecipeType<?> typeIn,
 	    Class<R> recipeClass, MainOutput mainOutput, BiPredicate<R, Integer> outputCheck) {
-	@Nullable R recipe = prepareRecipe(procNumber, typeIn, recipeClass);
+	@Nullable
+	R recipe = prepareRecipe(procNumber, typeIn, recipeClass);
 	if (recipe == null)
 	    return false;
 	ComponentElectrodynamic electro = holder.requireComponent(IComponentType.Electrodynamic);
@@ -381,7 +382,8 @@ public class ComponentProcessor implements IComponent {
 		&& hasRoomForBiproducts(recipe, procNumber, mainOutput);
     }
 
-    public <R extends VoltaicRecipe> @Nullable R prepareRecipe(int procNumber, RecipeType<?> typeIn, Class<R> recipeClass) {
+    public <R extends VoltaicRecipe> @Nullable R prepareRecipe(int procNumber, RecipeType<?> typeIn,
+	    Class<R> recipeClass) {
 	VoltaicRecipe recipe;
 	if (checkExistingRecipe(procNumber)) {
 	    setShouldKeepProgress(true, procNumber);
@@ -627,7 +629,8 @@ public class ComponentProcessor implements IComponent {
 
     public <R extends AbstractMaterialRecipe> void processMaterialRecipe(int procNumber, Class<R> recipeClass,
 	    int fluidBiproductOffset, int gasBiproductOffset) {
-	@Nullable R recipe = getActiveRecipe(procNumber, recipeClass);
+	@Nullable
+	R recipe = getActiveRecipe(procNumber, recipeClass);
 	if (recipe == null)
 	    return;
 

@@ -59,14 +59,14 @@ public class ItemGuidebook extends ItemVoltaic {
     public InteractionResult use(Level world, Player player, InteractionHand handIn) {
 	if (world.isClientSide()) {
 	    if (player.isShiftKeyDown()) {
-		// MC 26.1 removed Player#displayClientMessage again; LocalPlayer#sendSystemMessage
+		// MC 26.1 removed Player#displayClientMessage again;
+		// LocalPlayer#sendSystemMessage
 		// is the client-side path for a plain system chat message (overlay = false).
-		((LocalPlayer) player).sendSystemMessage(
-			VoltaicTextUtils.chatMessage("guidebookclick")
-				.withStyle(ChatFormatting.BOLD, ChatFormatting.RED)
-				// MC 1.21.5 turned ClickEvent into an interface with record implementations;
-				// OPEN_URL became ClickEvent.OpenUrl and now takes a URI rather than a String.
-				.withStyle(style -> style.withClickEvent(new ClickEvent.OpenUrl(URI.create(LINK)))));
+		((LocalPlayer) player).sendSystemMessage(VoltaicTextUtils.chatMessage("guidebookclick")
+			.withStyle(ChatFormatting.BOLD, ChatFormatting.RED)
+			// MC 1.21.5 turned ClickEvent into an interface with record implementations;
+			// OPEN_URL became ClickEvent.OpenUrl and now takes a URI rather than a String.
+			.withStyle(style -> style.withClickEvent(new ClickEvent.OpenUrl(URI.create(LINK)))));
 		return InteractionResult.PASS;
 	    }
 	} else if (!player.isShiftKeyDown()) {

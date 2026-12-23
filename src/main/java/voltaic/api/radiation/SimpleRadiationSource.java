@@ -34,7 +34,7 @@ public class SimpleRadiationSource implements IRadiationSource {
     public static final StreamCodec<ByteBuf, SimpleRadiationSource> STREAM_CODEC = new StreamCodec<>() {
 
 	@Override
-	public void encode(ByteBuf buffer, SimpleRadiationSource value) {
+	public void encode(@SuppressWarnings("null") ByteBuf buffer, @SuppressWarnings("null") SimpleRadiationSource value) {
 	    ByteBufCodecs.DOUBLE.encode(buffer, value.amount);
 	    ByteBufCodecs.DOUBLE.encode(buffer, value.strength);
 	    ByteBufCodecs.INT.encode(buffer, value.distance);
@@ -46,7 +46,7 @@ public class SimpleRadiationSource implements IRadiationSource {
 	}
 
 	@Override
-	public SimpleRadiationSource decode(ByteBuf buffer) {
+	public SimpleRadiationSource decode(@SuppressWarnings("null") ByteBuf buffer) {
 	    return new SimpleRadiationSource(ByteBufCodecs.DOUBLE.decode(buffer), ByteBufCodecs.DOUBLE.decode(buffer),
 		    ByteBufCodecs.INT.decode(buffer), ByteBufCodecs.BOOL.decode(buffer),
 		    ByteBufCodecs.INT.decode(buffer), BlockPos.STREAM_CODEC.decode(buffer),

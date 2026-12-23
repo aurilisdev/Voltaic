@@ -50,8 +50,8 @@ public class ComponentForgeEnergy implements IComponent {
 
     /**
      * Exposes Voltaic's electrodynamics storage through the NeoForge energy
-     * capability. Insert and extract apply immediately (matching the legacy
-     * adapter behaviour), journalled through {@link SnapshotJournal} so aborted
+     * capability. Insert and extract apply immediately (matching the legacy adapter
+     * behaviour), journalled through {@link SnapshotJournal} so aborted
      * transactions roll the stored joules back exactly via the internal setter.
      */
     private static final class ElectrodynamicWrapper extends SnapshotJournal<Double> implements EnergyHandler {
@@ -74,13 +74,15 @@ public class ComponentForgeEnergy implements IComponent {
 
 	@Override
 	public int insert(int amount, TransactionContext transaction) {
-	    // The legacy contract puts the canReceive responsibility on the caller; enforce it here
-	    // so that resource-capability consumers, which may not check it, behave like legacy callers.
+	    // The legacy contract puts the canReceive responsibility on the caller; enforce
+	    // it here
+	    // so that resource-capability consumers, which may not check it, behave like
+	    // legacy callers.
 	    if (amount <= 0 || !electro.isEnergyReceiver())
 		return 0;
 	    updateSnapshots(transaction);
-	    return (int) Math.ceil(electro
-		    .receivePower(TransferPack.joulesVoltage(amount, electro.getVoltage()), false).getJoules());
+	    return (int) Math.ceil(
+		    electro.receivePower(TransferPack.joulesVoltage(amount, electro.getVoltage()), false).getJoules());
 	}
 
 	@Override
@@ -98,7 +100,7 @@ public class ComponentForgeEnergy implements IComponent {
 	}
 
 	@Override
-	protected void revertToSnapshot(Double snapshot) {
+	protected void revertToSnapshot(@SuppressWarnings("null") Double snapshot) {
 	    electro.setJoulesStored(snapshot);
 	}
     }

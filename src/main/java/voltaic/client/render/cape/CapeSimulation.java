@@ -321,12 +321,12 @@ final class CapeSimulation {
 		dy /= len;
 		dz /= len;
 		float rz = (point.posX - (float) player.getX()) * dx + (point.posZ - (float) player.getZ()) * dz;
-		float a = (Mth.clamp(-rz, -0.5F, -0.4F) + 0.5F) / 0.1F;
+		float a = (Math.clamp(-rz, -0.5F, -0.4F) + 0.5F) / 0.1F;
 		collideWithPlane(point, backX, py, backZ, dx, dy, dz, a);
 	    } else {
 		float rx = (point.posX - (float) player.getX()) * Mth.cos(yaw + (float) Math.PI / 2)
 			+ (point.posZ - (float) player.getZ()) * Mth.sin(yaw + (float) Math.PI / 2);
-		float a = 1 - (Mth.clamp(Math.abs(rx), 0.24F, 0.36F) - 0.24F) / (0.36F - 0.24F);
+		float a = 1 - (Math.clamp(Math.abs(rx), 0.24F, 0.36F) - 0.24F) / (0.36F - 0.24F);
 		float dist = back(player, 0.14F);
 		collideWithPlane(point, px + dx * dist, py, pz + dz * dist, dx, 0, dz, a);
 	    }

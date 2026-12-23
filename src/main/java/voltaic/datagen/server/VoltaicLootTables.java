@@ -11,8 +11,9 @@ import voltaic.Voltaic;
 import voltaic.registers.VoltaicItems;
 
 /**
- * Loot tables Voltaic contributes through the 26.3 datapack registry gatherer (see
- * DataGenerators#gatherDataRegistryEntries) instead of hand-written JSON resources.
+ * Loot tables Voltaic contributes through the 26.3 datapack registry gatherer
+ * (see DataGenerators#gatherDataRegistryEntries) instead of hand-written JSON
+ * resources.
  */
 public final class VoltaicLootTables {
 
@@ -22,8 +23,8 @@ public final class VoltaicLootTables {
      * namespace belongs to a generating mod, so the historical minecraft-namespace
      * resource (data/minecraft/loot_tables/... - also the removed plural folder)
      * can no longer be produced or consumed. The generated "type" field comes from
-     * the ADVANCEMENT_REWARD param set, matching the old JSON's
-     * {"type": "minecraft:advancement_reward"}.
+     * the ADVANCEMENT_REWARD param set, matching the old JSON's {"type":
+     * "minecraft:advancement_reward"}.
      */
     public static final ResourceKey<LootTable> ELECTRO_GUIDEBOOK = ResourceKey.create(Registries.LOOT_TABLE,
 	    Voltaic.rl("advancement_reward/electroguidebook"));
@@ -31,14 +32,12 @@ public final class VoltaicLootTables {
     /**
      * Registers the guidebook reward table: one roll of one voltaic:guidebook item.
      */
-    public static final LootTableSubProvider.Factory ELECTRO_GUIDEBOOK_FACTORY = context -> () -> context.accept(
-	    ELECTRO_GUIDEBOOK,
-	    LootTable.lootTable().withPool(
-		    LootPool.lootPool()
-			    //
-			    .setRolls(ContextIntProviders.exactly(1))
-			    //
-			    .add(LootItem.lootTableItem(VoltaicItems.GUIDEBOOK.get()))));
+    public static final LootTableSubProvider.Factory ELECTRO_GUIDEBOOK_FACTORY = context -> () -> context
+	    .accept(ELECTRO_GUIDEBOOK, LootTable.lootTable().withPool(LootPool.lootPool()
+		    //
+		    .setRolls(ContextIntProviders.exactly(1))
+		    //
+		    .add(LootItem.lootTableItem(VoltaicItems.GUIDEBOOK.get()))));
 
     private VoltaicLootTables() {
     }

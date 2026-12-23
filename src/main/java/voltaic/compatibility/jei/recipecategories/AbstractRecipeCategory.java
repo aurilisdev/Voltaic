@@ -98,7 +98,8 @@ public abstract class AbstractRecipeCategory<T> implements IRecipeCategory<T> {
     }
 
     @Override
-    public void draw(@NonNull T recipe, IRecipeSlotsView recipeSlotsView, GuiGraphicsExtractor graphics, double mouseX, double mouseY) {
+    public void draw(T recipe, IRecipeSlotsView recipeSlotsView, GuiGraphicsExtractor graphics, double mouseX,
+	    double mouseY) {
 
 	drawnBackground(recipe, recipeSlotsView, graphics);
 
@@ -116,12 +117,12 @@ public abstract class AbstractRecipeCategory<T> implements IRecipeCategory<T> {
 	postLabels(graphics, recipe);
     }
 
-    public void drawnBackground(@NonNull T recipe, IRecipeSlotsView recipeSlotsView, GuiGraphicsExtractor graphics) {
+    public void drawnBackground(T recipe, IRecipeSlotsView recipeSlotsView, GuiGraphicsExtractor graphics) {
 	background.draw(graphics);
     }
 
     @Override
-    public void setRecipe(IRecipeLayoutBuilder builder, @NonNull T recipe, IFocusGroup focuses) {
+    public void setRecipe(IRecipeLayoutBuilder builder, T recipe, IFocusGroup focuses) {
 	setItemInputs(getItemInputs(recipe), builder);
 	setFluidInputs(getFluidInputs(recipe), builder);
 	setItemOutputs(getItemOutputs(recipe), builder);
@@ -306,7 +307,9 @@ public abstract class AbstractRecipeCategory<T> implements IRecipeCategory<T> {
 	if (fluid.isEmpty()) {
 	    return ItemStack.EMPTY;
 	}
-	ItemStack container = new ItemStack(fluid.getFluid().getBucket());
+	// MC 26.4: Fluid#getBucket() yields a ResourceKey; Neo's extension builds the
+	// stack.
+	ItemStack container = fluid.getFluid().getBucket(fluid);
 	// Some fluids have no item form; their JEI gauge still shows the fluid.
 	if (container.isEmpty()) {
 	    return ItemStack.EMPTY;

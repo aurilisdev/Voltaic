@@ -6,9 +6,10 @@ import net.minecraft.world.item.crafting.Recipe;
 import voltaic.datagen.utils.server.recipe.BaseRecipeProvider;
 
 /**
- * MC 26.3: RecipeProvider.Runner is gone and providers are no longer DataProviders -
- * the gatherer builds this one via DatapackRegistryGatherer.recipe(...) with the
- * recipe and advancement bootstrap contexts, wired in DataGenerators.
+ * MC 26.3: RecipeProvider.Runner is gone and providers are no longer
+ * DataProviders - the gatherer builds this one via
+ * DatapackRegistryGatherer.recipe(...) with the recipe and advancement
+ * bootstrap contexts, wired in DataGenerators.
  */
 public class VoltaicRecipeProvider extends BaseRecipeProvider {
 

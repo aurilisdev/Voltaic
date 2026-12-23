@@ -28,20 +28,20 @@ public class ProbableGas extends AbstractProbable<GasStack> {
     public static final StreamCodec<RegistryFriendlyByteBuf, ProbableGas> STREAM_CODEC = new StreamCodec<>() {
 
 	@Override
-	public void encode(RegistryFriendlyByteBuf buf, ProbableGas gas) {
+	public void encode(@SuppressWarnings("null") RegistryFriendlyByteBuf buf, @SuppressWarnings("null") ProbableGas gas) {
 	    GasStack.STREAM_CODEC.encode(buf, gas.getFullStack());
 	    buf.writeDouble(gas.getChance());
 	}
 
 	@Override
-	public ProbableGas decode(RegistryFriendlyByteBuf buf) {
+	public ProbableGas decode(@SuppressWarnings("null") RegistryFriendlyByteBuf buf) {
 	    return new ProbableGas(GasStack.STREAM_CODEC.decode(buf), buf.readDouble());
 	}
     };
 
     public static final StreamCodec<RegistryFriendlyByteBuf, List<ProbableGas>> LIST_STREAM_CODEC = new StreamCodec<>() {
 	@Override
-	public List<ProbableGas> decode(RegistryFriendlyByteBuf buf) {
+	public List<ProbableGas> decode(@SuppressWarnings("null") RegistryFriendlyByteBuf buf) {
 	    int count = buf.readInt();
 	    List<ProbableGas> fluids = new ArrayList<>();
 	    for (int i = 0; i < count; i++) {
@@ -51,7 +51,7 @@ public class ProbableGas extends AbstractProbable<GasStack> {
 	}
 
 	@Override
-	public void encode(RegistryFriendlyByteBuf buf, List<ProbableGas> probable) {
+	public void encode(@SuppressWarnings("null") RegistryFriendlyByteBuf buf, @SuppressWarnings("null") List<ProbableGas> probable) {
 	    buf.writeInt(probable.size());
 	    for (ProbableGas gas : probable) {
 		STREAM_CODEC.encode(buf, gas);

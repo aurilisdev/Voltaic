@@ -14,7 +14,8 @@ import voltaic.prefab.tile.components.type.ComponentProcessor;
 
 public class ScreenO2OProcessorTriple extends GenericScreen<ContainerO2OProcessorTriple> {
     public ScreenO2OProcessorTriple(ContainerO2OProcessorTriple container, Inventory playerInventory, Component title) {
-	// MC 26.1: imageHeight is final; the former post-construction +20 becomes the ctor arg.
+	// MC 26.1: imageHeight is final; the former post-construction +20 becomes the
+	// ctor arg.
 	super(container, playerInventory, title, 176, 166 + 20);
 	addComponent(new ScreenComponentProgress(ScreenComponentProgress.ProgressBars.PROGRESS_ARROW_RIGHT,
 		() -> getProgress(container, 0), 84 - ContainerO2OProcessor.startXOffset, 24));

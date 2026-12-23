@@ -36,12 +36,12 @@ public class CodecUtils {
 
     public static final StreamCodec<ByteBuf, Vec3> VEC3_STREAM_CODEC = new StreamCodec<>() {
 	@Override
-	public Vec3 decode(ByteBuf buffer) {
+	public Vec3 decode(@SuppressWarnings("null") ByteBuf buffer) {
 	    return new Vec3(buffer.readDouble(), buffer.readDouble(), buffer.readDouble());
 	}
 
 	@Override
-	public void encode(ByteBuf buffer, Vec3 value) {
+	public void encode(@SuppressWarnings("null") ByteBuf buffer, @SuppressWarnings("null") Vec3 value) {
 	    buffer.writeDouble(value.x);
 	    buffer.writeDouble(value.y);
 	    buffer.writeDouble(value.z);
@@ -50,7 +50,7 @@ public class CodecUtils {
 
     public static final StreamCodec<RegistryFriendlyByteBuf, NonNullList<ItemStack>> INVENTORYITEMS_STREAM_CODEC = new StreamCodec<>() {
 	@Override
-	public NonNullList<ItemStack> decode(RegistryFriendlyByteBuf buffer) {
+	public NonNullList<ItemStack> decode(@SuppressWarnings("null") RegistryFriendlyByteBuf buffer) {
 	    int size = buffer.readInt();
 	    NonNullList<ItemStack> items = NonNullList.create();
 
@@ -62,7 +62,7 @@ public class CodecUtils {
 	}
 
 	@Override
-	public void encode(RegistryFriendlyByteBuf buffer, NonNullList<ItemStack> value) {
+	public void encode(@SuppressWarnings("null") RegistryFriendlyByteBuf buffer, @SuppressWarnings("null") NonNullList<ItemStack> value) {
 
 	    buffer.writeInt(value.size());
 
@@ -75,7 +75,7 @@ public class CodecUtils {
 
     public static final StreamCodec<ByteBuf, List<BlockPos>> BLOCKPOS_LIST_STREAMCODEC = new StreamCodec<>() {
 	@Override
-	public List<BlockPos> decode(ByteBuf buffer) {
+	public List<BlockPos> decode(@SuppressWarnings("null") ByteBuf buffer) {
 	    int size = buffer.readInt();
 	    List<BlockPos> poses = new ArrayList<>();
 
@@ -87,7 +87,7 @@ public class CodecUtils {
 	}
 
 	@Override
-	public void encode(ByteBuf buffer, List<BlockPos> value) {
+	public void encode(@SuppressWarnings("null") ByteBuf buffer, @SuppressWarnings("null") List<BlockPos> value) {
 	    buffer.writeInt(value.size());
 
 	    for (BlockPos pos : value) {

@@ -10,9 +10,9 @@ import net.minecraft.world.item.crafting.RecipeSerializer;
  * Base for Voltaic's machine-recipe serializers.
  * <p>
  * MC 26.1 turned {@link RecipeSerializer} into a record carrying a
- * {@link MapCodec} and a (deprecated, network-only) {@link StreamCodec}; there is
- * no serializer interface to implement any more. Concrete serializers still build
- * their codec pair in the constructor and hand it to the registry through
+ * {@link MapCodec} and a (deprecated, network-only) {@link StreamCodec}; there
+ * is no serializer interface to implement any more. Concrete serializers still
+ * build their codec pair in the constructor and hand it to the registry through
  * {@link #toSerializer()}.
  */
 public abstract class VoltaicRecipeSerializer<T extends VoltaicRecipe> {

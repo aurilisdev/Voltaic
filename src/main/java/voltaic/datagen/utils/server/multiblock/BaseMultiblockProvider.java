@@ -29,7 +29,7 @@ public abstract class BaseMultiblockProvider extends JsonCodecProvider<Multibloc
 	// implies it)
 	// or an ExistingFileHelper.
 	super(output, PackOutput.Target.DATA_PACK, Voltaic.ID + "/" + Multiblock.FOLDER, Multiblock.CODEC,
-		lookupProvider, modid);
+		lookupProvider);
     }
 
     public void addMultiblock(Identifier id, List<MultiblockSlaveNode> northFacingNodes) {

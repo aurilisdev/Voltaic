@@ -4,7 +4,7 @@ import java.util.List;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.data.AtlasIds;
 import net.minecraft.resources.Identifier;
@@ -39,13 +39,15 @@ public abstract class AbstractScreenComponentGauge extends ScreenComponentGeneri
 
 	if (scale > 0) {
 	    Identifier blocks = AtlasIds.BLOCKS;
-	    TextureAtlasSprite sprite = Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(blocks).getSprite(texture);
+	    TextureAtlasSprite sprite = Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(blocks)
+		    .getSprite(texture);
 	    // 1.21.5 removed the explicit texture binding this used to do: blitSprite
 	    // resolves the sprite's atlas location
-	    // through RenderPipelines.GUI_TEXTURED's TextureStateShard, so the render pass
+	    // through GuiPipeline.TEXTURED's TextureStateShard, so the render pass
 	    // binds
 	    // the sampler itself.
-	    // 1.21.8: RenderSystem.setShaderColor was removed and GuiGraphicsExtractor has no global
+	    // 1.21.8: RenderSystem.setShaderColor was removed and GuiGraphicsExtractor has
+	    // no global
 	    // tint, so the fluid's colour is passed per-blit as the final ARGB argument.
 	    int tint = applyColor().color();
 	    for (int i = 0; i < 16; i += 16) {
@@ -57,17 +59,16 @@ public abstract class AbstractScreenComponentGauge extends ScreenComponentGeneri
 		    int drawY = guiHeight + yLocation - 1 + super.texture.textureHeight()
 			    - Math.min(scale - j, super.texture.textureHeight());
 
-		    graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, drawX, drawY, drawWidth, drawHeight,
-			    tint);
+		    graphics.blitSprite(GuiPipeline.TEXTURED, sprite, drawX, drawY, drawWidth, drawHeight, tint);
 
 		}
 	    }
 	}
 
-	graphics.blit(RenderPipelines.GUI_TEXTURED, super.texture.getLocation(), guiWidth + xLocation,
-		guiHeight + yLocation, GaugeTextures.LEVEL_DEFAULT.textureU(), 0,
-		GaugeTextures.LEVEL_DEFAULT.textureWidth(), GaugeTextures.LEVEL_DEFAULT.textureHeight(),
-		GaugeTextures.LEVEL_DEFAULT.imageWidth(), GaugeTextures.LEVEL_DEFAULT.imageHeight());
+	graphics.blit(GuiPipeline.TEXTURED, super.texture.getLocation(), guiWidth + xLocation, guiHeight + yLocation,
+		GaugeTextures.LEVEL_DEFAULT.textureU(), 0, GaugeTextures.LEVEL_DEFAULT.textureWidth(),
+		GaugeTextures.LEVEL_DEFAULT.textureHeight(), GaugeTextures.LEVEL_DEFAULT.imageWidth(),
+		GaugeTextures.LEVEL_DEFAULT.imageHeight());
     }
 
     // 1.21.8: returns the fluid tint (ARGB) instead of applying it through the

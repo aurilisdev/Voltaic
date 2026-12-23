@@ -17,8 +17,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.BaseEntityBlock;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.Rotation;
@@ -26,6 +26,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.redstone.Orientation;
 import net.minecraft.world.level.storage.loot.LootParams.Builder;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.BlockHitResult;
@@ -145,12 +146,19 @@ public abstract class GenericEntityBlock extends BaseEntityBlock implements IWre
     /**
      * Fired when a neighboring tile changes
      */
+    // MC 26.4: onNeighborChange(state, LevelReader, pos, neighbourPos) is gone;
+    // this
+    // hook now carries the changed block and its orientation instead, and the
+    // notified
+    // block's own position arrives as pos - which is what the tile notification
+    // needs.
     @Override
-    public void onNeighborChange(BlockState state, LevelReader reader, BlockPos pos, BlockPos neighbor) {
-	super.onNeighborChange(state, reader, pos, neighbor);
+    protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block block,
+	    @Nullable Orientation orientation, boolean movedByPiston) {
+	super.neighborChanged(state, level, pos, block, orientation, movedByPiston);
 
-	if (reader.getBlockEntity(pos) instanceof GenericTile generic) {
-	    generic.onNeighbourChanged(reader, neighbor, false);
+	if (level.getBlockEntity(pos) instanceof GenericTile generic) {
+	    generic.onNeighbourChanged(level, pos, false);
 	}
     }
 
@@ -171,16 +179,9 @@ public abstract class GenericEntityBlock extends BaseEntityBlock implements IWre
     }
 
     /**
-     * Fired when a neighboring blockstate changes.
-     *
-     * <p>
-     * 1.21.4 changed this hook to receive an
-     * {@link net.minecraft.world.level.redstone.Orientation} instead of the
-     * neighbour {@code BlockPos}, so the neighbour position is no longer available
-     * here. {@link #onNeighborChange(BlockState, LevelReader, BlockPos, BlockPos)}
-     * above already forwards the neighbour position to
-     * {@code GenericTile#onNeighbourChanged}, so this override was removed.
-     * </p>
+     * MC 26.4 note: with {@code onNeighborChange} removed, the Orientation-based
+     * {@link #neighborChanged} hook above is now the single neighbour notification
+     * and forwards to {@code GenericTile#onNeighbourChanged} itself.
      */
 
     @Override

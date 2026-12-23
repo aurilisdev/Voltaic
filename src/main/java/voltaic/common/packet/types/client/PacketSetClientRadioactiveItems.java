@@ -21,7 +21,7 @@ public class PacketSetClientRadioactiveItems implements CustomPacketPayload {
 
     public static final StreamCodec<RegistryFriendlyByteBuf, PacketSetClientRadioactiveItems> CODEC = new StreamCodec<>() {
 	@Override
-	public PacketSetClientRadioactiveItems decode(RegistryFriendlyByteBuf buf) {
+	public PacketSetClientRadioactiveItems decode(@SuppressWarnings("null") RegistryFriendlyByteBuf buf) {
 	    int count = buf.readInt();
 	    HashMap<Item, RadioactiveObject> values = new HashMap<>();
 	    for (int i = 0; i < count; i++) {
@@ -31,7 +31,7 @@ public class PacketSetClientRadioactiveItems implements CustomPacketPayload {
 	}
 
 	@Override
-	public void encode(RegistryFriendlyByteBuf buf, PacketSetClientRadioactiveItems packet) {
+	public void encode(@SuppressWarnings("null") RegistryFriendlyByteBuf buf, @SuppressWarnings("null") PacketSetClientRadioactiveItems packet) {
 	    buf.writeInt(packet.items.size());
 	    packet.items.forEach((item, value) -> {
 		ItemStack.STREAM_CODEC.encode(buf, new ItemStack(item));

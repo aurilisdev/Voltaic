@@ -47,8 +47,8 @@ public abstract class BaseItemModelsProvider extends BaseModelProvider {
 	toggleableItem(name(item), toggle, parentOff, parentOn, offText, onText);
     }
 
-    public void toggleableItem(String name, String toggle, Parent parentOff, Parent parentOn,
-	    Identifier[] offText, Identifier[] onText) {
+    public void toggleableItem(String name, String toggle, Parent parentOff, Parent parentOn, Identifier[] offText,
+	    Identifier[] onText) {
 	ModelFile off = layeredBuilder(name, parentOff, offText);
 	ModelFile on = layeredBuilder(name + toggle, parentOn, onText);
 	off.override(VoltaicClientRegister.ON, 1.0F, on);
@@ -68,10 +68,10 @@ public abstract class BaseItemModelsProvider extends BaseModelProvider {
     }
 
     /**
-     * As {@link #layeredBuilder(String, Parent, Identifier...)}, but also
-     * registers the 1.21.4 ClientItem definition for {@code item}, so the item
-     * actually gets a baked model. Use this overload whenever the caller has the
-     * item at hand - the string overload cannot know the registry name.
+     * As {@link #layeredBuilder(String, Parent, Identifier...)}, but also registers
+     * the 1.21.4 ClientItem definition for {@code item}, so the item actually gets
+     * a baked model. Use this overload whenever the caller has the item at hand -
+     * the string overload cannot know the registry name.
      */
     public ModelFile layeredBuilder(Item item, Parent parent, Identifier... textures) {
 	String itemName = name(item);
@@ -92,8 +92,8 @@ public abstract class BaseItemModelsProvider extends BaseModelProvider {
      * {@code "type": "neoforge:fluid_container"} and needs no parent. At least one
      * of the {@code particle}, {@code base}, {@code fluid} or {@code cover}
      * textures is required; add them through
-     * {@link ModelFile#texture(String, net.minecraft.resources.Identifier)}.
-     * The required {@code fluid} is set with {@link #fluidContainer}.
+     * {@link ModelFile#texture(String, net.minecraft.resources.Identifier)}. The
+     * required {@code fluid} is set with {@link #fluidContainer}.
      *
      * <p>
      * NOTE: no Voltaic call site uses this. Electrodynamics does, and its port must

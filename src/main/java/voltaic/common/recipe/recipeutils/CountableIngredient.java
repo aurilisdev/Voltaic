@@ -47,7 +47,7 @@ public class CountableIngredient implements ICustomIngredient {
     public static final StreamCodec<RegistryFriendlyByteBuf, List<CountableIngredient>> LIST_STREAM_CODEC = new StreamCodec<>() {
 
 	@Override
-	public void encode(RegistryFriendlyByteBuf buf, List<CountableIngredient> ings) {
+	public void encode(@SuppressWarnings("null") RegistryFriendlyByteBuf buf, @SuppressWarnings("null") List<CountableIngredient> ings) {
 	    buf.writeInt(ings.size());
 	    for (CountableIngredient ing : ings) {
 		STREAM_CODEC.encode(buf, ing);
@@ -55,7 +55,7 @@ public class CountableIngredient implements ICustomIngredient {
 	}
 
 	@Override
-	public List<CountableIngredient> decode(RegistryFriendlyByteBuf buf) {
+	public List<CountableIngredient> decode(@SuppressWarnings("null") RegistryFriendlyByteBuf buf) {
 	    int length = buf.readInt();
 	    List<CountableIngredient> ings = new ArrayList<>();
 	    for (int i = 0; i < length; i++) {

@@ -1,7 +1,7 @@
 package voltaic.prefab.screen.component.button.type;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 import voltaic.Voltaic;
 import voltaic.api.screen.ITexture;
@@ -22,7 +22,7 @@ public class ButtonTankSlider extends ScreenComponentButton<ButtonTankSlider> {
 	    // 1.21.8: RenderSystem.setShaderColor removed; the colour is passed per-blit
 	    // as the final ARGB argument instead of through the global shader state.
 	    ITexture on = pair.on;
-	    graphics.blit(RenderPipelines.GUI_TEXTURED, on.getLocation(), guiWidth + xLocation, guiHeight + yLocation,
+	    graphics.blit(GuiPipeline.TEXTURED, on.getLocation(), guiWidth + xLocation, guiHeight + yLocation,
 		    on.textureU(), on.textureV(), on.textureWidth(), on.textureHeight(), on.imageWidth(),
 		    on.imageHeight(), color.color());
 	} else {

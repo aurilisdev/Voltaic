@@ -94,24 +94,24 @@ public class CapabilityUtils {
 	}
 
 	@Override
-	public long getCapacityAsLong(int index, FluidResource resource) {
+	public long getCapacityAsLong(int index, @SuppressWarnings("null") FluidResource resource) {
 	    Objects.checkIndex(index, 1);
 	    return 0;
 	}
 
 	@Override
-	public boolean isValid(int index, FluidResource resource) {
+	public boolean isValid(int index, @SuppressWarnings("null") FluidResource resource) {
 	    return false;
 	}
 
 	@Override
-	public int insert(int index, FluidResource resource, int amount, TransactionContext transaction) {
+	public int insert(int index, @SuppressWarnings("null") FluidResource resource, int amount, TransactionContext transaction) {
 	    Objects.checkIndex(index, 1);
 	    return 0;
 	}
 
 	@Override
-	public int extract(int index, FluidResource resource, int amount, TransactionContext transaction) {
+	public int extract(int index, @SuppressWarnings("null") FluidResource resource, int amount, TransactionContext transaction) {
 	    Objects.checkIndex(index, 1);
 	    return 0;
 	}

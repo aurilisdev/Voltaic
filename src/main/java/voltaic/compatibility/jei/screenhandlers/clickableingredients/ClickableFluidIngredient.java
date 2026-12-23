@@ -33,7 +33,8 @@ public class ClickableFluidIngredient extends AbstractClickableIngredient<FluidS
 	    return fluidStack;
 	}
 
-	// JEI 30.18 added ITypedIngredient#normalize; this wrapper carries an already-valid
+	// JEI 30.18 added ITypedIngredient#normalize; this wrapper carries an
+	// already-valid
 	// ingredient, so this instance is the documented no-op normalized result.
 	@Override
 	public ITypedIngredient<FluidStack> normalize(IIngredientHelper<FluidStack> ingredientHelper) {

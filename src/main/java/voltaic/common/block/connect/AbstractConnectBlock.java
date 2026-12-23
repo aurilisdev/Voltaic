@@ -184,9 +184,7 @@ public abstract class AbstractConnectBlock extends GenericEntityBlockWaterloggab
 			state = state.setValue(VoltaicBlockStates.HAS_SCAFFOLDING, true);
 			level.setBlockAndUpdate(pos, state);
 			connect.setScaffoldBlock(scaffold.getStateForPlacement(newCtx));
-			level.playSound(null, pos,
-				blockitem.getBlock().defaultBlockState().getSoundType().getPlaceSound(),
-				SoundSource.BLOCKS, 1.0F, 1.0F);
+			playPlacementSound(level, pos, blockitem.getBlock());
 		    }
 		    return InteractionResult.CONSUME;
 		}
@@ -200,9 +198,7 @@ public abstract class AbstractConnectBlock extends GenericEntityBlockWaterloggab
 			    stack.shrink(1);
 			    player.setItemInHand(hand, stack);
 			}
-			level.playSound(null, pos,
-				blockitem.getBlock().defaultBlockState().getSoundType().getPlaceSound(),
-				SoundSource.BLOCKS, 1.0F, 1.0F);
+			playPlacementSound(level, pos, blockitem.getBlock());
 			level.getChunkSource().getLightEngine().checkBlock(pos);
 		    }
 		    return InteractionResult.CONSUME;
@@ -219,9 +215,7 @@ public abstract class AbstractConnectBlock extends GenericEntityBlockWaterloggab
 			    player.setItemInHand(hand, stack);
 			}
 			connect.setCamoBlock(blockitem.getBlock().getStateForPlacement(newCtx));
-			level.playSound(null, pos,
-				blockitem.getBlock().defaultBlockState().getSoundType().getPlaceSound(),
-				SoundSource.BLOCKS, 1.0F, 1.0F);
+			playPlacementSound(level, pos, blockitem.getBlock());
 		    }
 		    return InteractionResult.CONSUME;
 
@@ -230,6 +224,17 @@ public abstract class AbstractConnectBlock extends GenericEntityBlockWaterloggab
 
 	}
 	return super.useItemOn(stack, state, level, pos, player, hand, hitResult);
+    }
+
+    /**
+     * Ported from the 26.3 SoundType#getPlaceSound() calls this replaced: plays the
+     * PLACE entry of the placed block's sound set when one is defined.
+     */
+    private static void playPlacementSound(Level level, BlockPos pos, Block block) {
+	var place = block.defaultBlockState().getSoundsAsHolder(level).flatMap(set -> set.value().placeSound());
+	if (place.isPresent()) {
+	    level.playSound(null, pos, place.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
+	}
     }
 
     @Override

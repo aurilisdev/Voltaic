@@ -10,8 +10,7 @@ import voltaic.common.packet.NetworkHandler;
 public class PacketResetGuidebookPages implements CustomPacketPayload {
 
     public static final PacketResetGuidebookPages PACKET = new PacketResetGuidebookPages();
-    public static final Identifier PACKET_RESETGUIDEBOOKPAGES_PACKETID = NetworkHandler
-	    .id("packetresetguidebookpages");
+    public static final Identifier PACKET_RESETGUIDEBOOKPAGES_PACKETID = NetworkHandler.id("packetresetguidebookpages");
     public static final Type<PacketResetGuidebookPages> TYPE = new Type<>(PACKET_RESETGUIDEBOOKPAGES_PACKETID);
     public static final StreamCodec<FriendlyByteBuf, PacketResetGuidebookPages> CODEC = StreamCodec.unit(PACKET);
 

@@ -1,7 +1,8 @@
 package voltaic.api.network.cable.type;
 
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 
 public interface IGasPipe {
@@ -12,7 +13,9 @@ public interface IGasPipe {
 
     BlockBehaviour.Properties getProperties();
 
-    SoundType getSoundType();
+    // 26.4: replaces the removed SoundType - feeds Properties#sound and sound-set
+    // lookups
+    ResourceKey<BlockSoundSet> getSoundsKey();
 
     IPipeMaterial getPipeMaterial();
 

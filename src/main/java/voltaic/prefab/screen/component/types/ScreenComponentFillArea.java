@@ -26,7 +26,6 @@ public class ScreenComponentFillArea extends ScreenComponentGeneric {
 	graphics.fill(xLocation + guiWidth, yLocation + guiHeight, xLocation + guiWidth + width,
 		yLocation + guiHeight + height, fill.color());
 	// MC 26.1: GuiGraphics#renderOutline renamed to outline.
-	graphics.outline(xLocation + guiWidth - 1, yLocation + guiHeight - 1, width + 1, height + 1,
-		outline.color());
+	graphics.outline(xLocation + guiWidth - 1, yLocation + guiHeight - 1, width + 1, height + 1, outline.color());
     }
 }

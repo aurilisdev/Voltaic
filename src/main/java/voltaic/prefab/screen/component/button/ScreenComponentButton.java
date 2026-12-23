@@ -4,16 +4,19 @@ import java.util.function.Supplier;
 
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
+
 import com.mojang.blaze3d.platform.InputConstants;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.sounds.SoundManager;
+import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -44,7 +47,9 @@ public class ScreenComponentButton<T extends ScreenComponentButton<?>> extends S
     @Nullable
     public Supplier<Component> label = null;
 
-    public SoundEvent pressSound = SoundEvents.UI_BUTTON_CLICK.value();
+    // 26.4: forUI now requires a Holder<SoundEvent>, so the field and setter carry
+    // holders too
+    public Holder<SoundEvent> pressSound = SoundEvents.UI_BUTTON_CLICK;
 
     public ScreenComponentButton(ITexture texture, int x, int y) {
 	super(texture, x, y);
@@ -78,7 +83,7 @@ public class ScreenComponentButton<T extends ScreenComponentButton<?>> extends S
 	return (T) this;
     }
 
-    public @NonNull T setPressSound(SoundEvent sound) {
+    public @NonNull T setPressSound(Holder<SoundEvent> sound) {
 	pressSound = sound;
 	return (T) this;
     }
@@ -90,14 +95,13 @@ public class ScreenComponentButton<T extends ScreenComponentButton<?>> extends S
 	    // 1.21.8: RenderSystem.setShaderColor removed; the button colour is passed
 	    // per-blit as the final ARGB argument instead of through global shader state.
 	    int tint = color.color();
-	    graphics.blitSprite(RenderPipelines.GUI_TEXTURED,
-		    VANILLA_BUTTON_SPRITES.get(isActive(), isHovered() || isPressed), xLocation + guiWidth,
-		    yLocation + guiHeight, width, height, tint);
+	    graphics.blitSprite(GuiPipeline.TEXTURED, VANILLA_BUTTON_SPRITES.get(isActive(), isHovered() || isPressed),
+		    xLocation + guiWidth, yLocation + guiHeight, width, height, tint);
 	    ITexture icon = this.icon;
 	    if (icon != null) {
 		int xOffset = (width - icon.imageWidth()) / 2;
 		int yOffset = (height - icon.imageHeight()) / 2;
-		graphics.blit(RenderPipelines.GUI_TEXTURED, icon.getLocation(), guiWidth + xLocation + xOffset,
+		graphics.blit(GuiPipeline.TEXTURED, icon.getLocation(), guiWidth + xLocation + xOffset,
 			guiHeight + yLocation + yOffset, icon.textureU(), icon.textureV(), icon.textureWidth(),
 			icon.textureHeight(), icon.imageWidth(), icon.imageHeight(), tint);
 	    }
@@ -156,8 +160,10 @@ public class ScreenComponentButton<T extends ScreenComponentButton<?>> extends S
 
     @Override
     public boolean keyPressed(KeyEvent event) {
-	// 26.3: SDL input domain - Enter/NumPadEnter via isConfirmation, Space via InputConstants.
-	// TODO(26.3-open-question): previous third activation key GLFW_KEY_KP_SUBTRACT (335) has no named counterpart; dropped pending user decision.
+	// 26.3: SDL input domain - Enter/NumPadEnter via isConfirmation, Space via
+	// InputConstants.
+	// TODO(26.3-open-question): previous third activation key GLFW_KEY_KP_SUBTRACT
+	// (335) has no named counterpart; dropped pending user decision.
 	if (!isActiveAndVisible() || !(event.isConfirmation() || event.input() == InputConstants.KEY_SPACE))
 	    return false;
 	this.playDownSound(Minecraft.getInstance().getSoundManager());
@@ -173,11 +179,12 @@ public class ScreenComponentButton<T extends ScreenComponentButton<?>> extends S
     }
 
     public boolean isValidMouseClick(int button) {
-	return button == 0;
+	// 26.4: left mouse button is 1 now, not 0 (MouseButtonInfo#isLeftMouse).
+	return button == 1;
     }
 
     public void playDownSound(SoundManager soundManager) {
-	soundManager.play(SimpleSoundInstance.forUI(pressSound, 1.0F));
+	soundManager.play(SimpleSoundInstance.forUI(pressSound));
     }
 
     public static interface OnPress {

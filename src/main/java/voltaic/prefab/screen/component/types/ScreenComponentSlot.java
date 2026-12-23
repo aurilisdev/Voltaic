@@ -8,7 +8,7 @@ import org.jspecify.annotations.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
@@ -72,7 +72,7 @@ public class ScreenComponentSlot extends ScreenComponentGeneric {
 
 	int slotXOffset = (slotType.imageWidth() - iconType.imageWidth()) / 2;
 	int slotYOffset = (slotType.imageHeight() - iconType.imageHeight()) / 2;
-	graphics.blit(RenderPipelines.GUI_TEXTURED, iconType.getLocation(), guiWidth + xLocation + slotXOffset,
+	graphics.blit(GuiPipeline.TEXTURED, iconType.getLocation(), guiWidth + xLocation + slotXOffset,
 		guiHeight + yLocation + slotYOffset, iconType.textureU(), iconType.textureV(), iconType.textureWidth(),
 		iconType.textureHeight(), iconType.imageWidth(), iconType.imageHeight());
     }

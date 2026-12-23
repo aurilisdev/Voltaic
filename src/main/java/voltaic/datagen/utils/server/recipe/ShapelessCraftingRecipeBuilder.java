@@ -3,11 +3,11 @@ package voltaic.datagen.utils.server.recipe;
 import org.jspecify.annotations.Nullable;
 
 import net.minecraft.advancements.triggers.Criterion;
-import net.minecraft.data.worldgen.BootstrapContextAccess;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.recipes.RecipeBuilder;
 import net.minecraft.data.recipes.RecipeOutput;
+import net.minecraft.data.worldgen.BootstrapContextAccess;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.TagKey;
@@ -70,8 +70,10 @@ public class ShapelessCraftingRecipeBuilder implements RecipeBuilder {
     }
 
     public ShapelessCraftingRecipeBuilder addIngredient(Item item) {
-	// MC 26.1: the ItemStack(Item) constructor reads the holder's default data components,
-	// which are not bound during datagen. Ingredient.of(ItemLike) stores only the holder.
+	// MC 26.1: the ItemStack(Item) constructor reads the holder's default data
+	// components,
+	// which are not bound during datagen. Ingredient.of(ItemLike) stores only the
+	// holder.
 	return addIngredient(Ingredient.of(item));
     }
 

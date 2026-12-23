@@ -6,13 +6,12 @@ import net.minecraft.core.HolderLookup.Provider;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.tags.DamageTypeTagsProvider;
 import net.minecraft.tags.DamageTypeTags;
-import voltaic.Voltaic;
 import voltaic.registers.VoltaicDamageTypes;
 
 public class VoltaicDamageTagsProvider extends DamageTypeTagsProvider {
 
     public VoltaicDamageTagsProvider(PackOutput output, CompletableFuture<Provider> lookupProvider) {
-	super(output, lookupProvider, Voltaic.ID);
+	super(output, lookupProvider);
     }
 
     @Override

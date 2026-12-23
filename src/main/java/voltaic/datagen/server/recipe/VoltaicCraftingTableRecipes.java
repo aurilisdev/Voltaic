@@ -2,8 +2,8 @@ package voltaic.datagen.server.recipe;
 
 import com.google.common.collect.Lists;
 
-import net.minecraft.data.worldgen.BootstrapContextAccess;
 import net.minecraft.data.recipes.RecipeOutput;
+import net.minecraft.data.worldgen.BootstrapContextAccess;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.neoforged.neoforge.common.Tags;
@@ -58,7 +58,8 @@ public class VoltaicCraftingTableRecipes extends AbstractRecipeGenerator {
 		.addPattern("CGC")
 		//
 		.addKey('P', Tags.Items.INGOTS_IRON)
-		// TODO(1.21.11-behaviour-change): plain chain no longer exists in 1.21.11 (verify recipe appearance in-game)
+		// TODO(1.21.11-behaviour-change): plain chain no longer exists in 1.21.11
+		// (verify recipe appearance in-game)
 		//
 		.addKey('G', Items.IRON_CHAIN)
 		//
@@ -103,7 +104,8 @@ public class VoltaicCraftingTableRecipes extends AbstractRecipeGenerator {
 		.addPattern("CGC")
 		//
 		.addKey('P', Tags.Items.INGOTS_IRON)
-		// TODO(1.21.11-behaviour-change): plain chain no longer exists in 1.21.11 (verify recipe appearance in-game)
+		// TODO(1.21.11-behaviour-change): plain chain no longer exists in 1.21.11
+		// (verify recipe appearance in-game)
 		//
 		.addKey('G', Items.IRON_CHAIN)
 		//
@@ -164,7 +166,7 @@ public class VoltaicCraftingTableRecipes extends AbstractRecipeGenerator {
 		//
 		.addPattern("BSB")
 		//
-		.addKey('P', Tags.Items.GLASS_PANES)
+		.addKey('P', Tags.BlockItems.GLASS_PANES.item())
 		//
 		.addKey('B', Tags.Items.DUSTS_REDSTONE)
 		//

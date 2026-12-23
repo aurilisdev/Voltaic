@@ -150,13 +150,14 @@ public final class SlaveNodeModelLoader {
 	 */
 	@Override
 	public Material.Baked particleMaterial() {
-	    return new Material.Baked(VoltaicClientRegister.getSprite(VoltaicClientRegister.TEXTURE_MULTISUBNODE), false);
+	    return new Material.Baked(VoltaicClientRegister.getSprite(VoltaicClientRegister.TEXTURE_MULTISUBNODE),
+		    false);
 	}
 
 	/**
-	 * The flags are position-dependent (they follow the referenced multiblock), so the
-	 * context-less overload has no meaningful value to report - matching what the EMPTY-level
-	 * view reports. Level-aware callers use the override below.
+	 * The flags are position-dependent (they follow the referenced multiblock), so
+	 * the context-less overload has no meaningful value to report - matching what
+	 * the EMPTY-level view reports. Level-aware callers use the override below.
 	 */
 	@Override
 	@Deprecated
@@ -166,11 +167,11 @@ public final class SlaveNodeModelLoader {
 	}
 
 	/**
-	 * MC 26.1 has no per-block render layer any more; the model reports the flags of
-	 * whatever geometry the referenced multiblock actually contributes, so level-side
-	 * checks such as {@code hasMaterialFlag} match the baked quads. The wiring is
-	 * read exactly like in {@link #collectParts}; an unresolvable reference reports
-	 * no flags, because it also contributes no quads.
+	 * MC 26.1 has no per-block render layer any more; the model reports the flags
+	 * of whatever geometry the referenced multiblock actually contributes, so
+	 * level-side checks such as {@code hasMaterialFlag} match the baked quads. The
+	 * wiring is read exactly like in {@link #collectParts}; an unresolvable
+	 * reference reports no flags, because it also contributes no quads.
 	 */
 	@Override
 	public @BakedQuad.MaterialFlags int materialFlags(BlockAndTintGetter level, BlockPos pos, BlockState state) {
@@ -189,7 +190,8 @@ public final class SlaveNodeModelLoader {
 	 */
 	private static final List<Object> NO_GEOMETRY = List.of();
 
-	private record Part(boolean useAmbientOcclusion, @Nullable BlockStateModelPart geometry) implements BlockStateModelPart {
+	private record Part(boolean useAmbientOcclusion, @Nullable BlockStateModelPart geometry)
+		implements BlockStateModelPart {
 
 	    private static final List<BakedQuad> NO_QUADS = new ArrayList<>(0);
 
@@ -200,14 +202,16 @@ public final class SlaveNodeModelLoader {
 
 	    @Override
 	    public Material.Baked particleMaterial() {
-		return geometry == null ? new Material.Baked(VoltaicClientRegister.getSprite(VoltaicClientRegister.TEXTURE_MULTISUBNODE), false)
-		    : geometry.particleMaterial();
+		return geometry == null
+			? new Material.Baked(
+				VoltaicClientRegister.getSprite(VoltaicClientRegister.TEXTURE_MULTISUBNODE), false)
+			: geometry.particleMaterial();
 	    }
 
 	    /**
 	     * Forwards the referenced multiblock variant's flags: MC 26.1 derives each
-	     * quad's layer from its sprite's transparency, and the part only has to
-	     * report which of those flags its quads carry.
+	     * quad's layer from its sprite's transparency, and the part only has to report
+	     * which of those flags its quads carry.
 	     */
 	    @Override
 	    public @BakedQuad.MaterialFlags int materialFlags() {

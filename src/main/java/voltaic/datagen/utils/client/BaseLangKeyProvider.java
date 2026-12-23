@@ -21,7 +21,7 @@ public abstract class BaseLangKeyProvider extends LanguageProvider {
     public final String modID;
 
     public BaseLangKeyProvider(PackOutput output, Locale locale, String modID) {
-	super(output, modID, locale.toString());
+	super(output, locale.toString());
 	this.locale = locale;
 	this.modID = modID;
     }

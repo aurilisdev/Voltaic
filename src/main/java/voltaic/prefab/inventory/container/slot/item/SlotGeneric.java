@@ -25,7 +25,9 @@ public class SlotGeneric extends Slot implements SlotTextureProvider {
 				 // to a face!
 
     public SlotGeneric(ISlotTexture slotType, ITexture iconType, Container inventory, int index, int x, int y) {
-	super(inventory, index, x, y);
+	// MC 26.4: Slot gained a Section parameter; generic machine slots are plain
+	// containers.
+	super(inventory, index, x, y, Slot.Section.CONTAINER);
 	this.slotType = slotType;
 	this.iconType = iconType;
     }

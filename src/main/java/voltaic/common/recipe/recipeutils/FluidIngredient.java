@@ -82,7 +82,7 @@ public class FluidIngredient implements Predicate<FluidStack>, ICustomIngredient
     public static final StreamCodec<RegistryFriendlyByteBuf, FluidIngredient> STREAM_CODEC = new StreamCodec<>() {
 
 	@Override
-	public void encode(RegistryFriendlyByteBuf buf, FluidIngredient ing) {
+	public void encode(@SuppressWarnings("null") RegistryFriendlyByteBuf buf, @SuppressWarnings("null") FluidIngredient ing) {
 	    TagKey<Fluid> tag = ing.tag;
 	    if (tag != null) {
 		buf.writeByte(TYPE_TAG);
@@ -102,11 +102,10 @@ public class FluidIngredient implements Predicate<FluidStack>, ICustomIngredient
 	}
 
 	@Override
-	public FluidIngredient decode(RegistryFriendlyByteBuf buf) {
+	public FluidIngredient decode(@SuppressWarnings("null") RegistryFriendlyByteBuf buf) {
 
 	    return switch (buf.readByte()) {
-	    case TYPE_TAG ->
-		new FluidIngredient(TagKey.create(Registries.FLUID, buf.readIdentifier()), buf.readInt());
+	    case TYPE_TAG -> new FluidIngredient(TagKey.create(Registries.FLUID, buf.readIdentifier()), buf.readInt());
 
 	    case TYPE_FLUID -> new FluidIngredient(FluidStack.STREAM_CODEC.decode(buf));
 
@@ -118,7 +117,7 @@ public class FluidIngredient implements Predicate<FluidStack>, ICustomIngredient
     public static final StreamCodec<RegistryFriendlyByteBuf, List<FluidIngredient>> LIST_STREAM_CODEC = new StreamCodec<>() {
 
 	@Override
-	public void encode(RegistryFriendlyByteBuf buf, List<FluidIngredient> ings) {
+	public void encode(@SuppressWarnings("null") RegistryFriendlyByteBuf buf, @SuppressWarnings("null") List<FluidIngredient> ings) {
 	    buf.writeInt(ings.size());
 	    for (FluidIngredient ing : ings) {
 		STREAM_CODEC.encode(buf, ing);
@@ -126,7 +125,7 @@ public class FluidIngredient implements Predicate<FluidStack>, ICustomIngredient
 	}
 
 	@Override
-	public List<FluidIngredient> decode(RegistryFriendlyByteBuf buf) {
+	public List<FluidIngredient> decode(@SuppressWarnings("null") RegistryFriendlyByteBuf buf) {
 	    int length = buf.readInt();
 	    List<FluidIngredient> ings = new ArrayList<>();
 	    for (int i = 0; i < length; i++) {
@@ -189,7 +188,7 @@ public class FluidIngredient implements Predicate<FluidStack>, ICustomIngredient
 	    return stack.is(tag);
 	Fluid fluid = this.fluid;
 	if (fluid != null)
-	    return stack.getFluid().isSame(fluid);
+	    return stack.getFluid() == fluid;
 	return false;
     }
 

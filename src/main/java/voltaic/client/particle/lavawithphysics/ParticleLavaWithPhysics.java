@@ -38,8 +38,10 @@ public class ParticleLavaWithPhysics extends SingleQuadParticle {
 	return Layer.OPAQUE;
     }
 
-    // MC 26.1: particles report packed light coordinates instead of an ARGB light color.
-    // The old override forced the particle to near-max brightness regardless of world
+    // MC 26.1: particles report packed light coordinates instead of an ARGB light
+    // color.
+    // The old override forced the particle to near-max brightness regardless of
+    // world
     // light; lava is emissive, so the full-bright constant does the same now.
     @Override
     protected int getLightCoords(float partialTick) {
@@ -81,7 +83,7 @@ public class ParticleLavaWithPhysics extends SingleQuadParticle {
 	}
 
 	@Override
-	public Particle createParticle(ParticleOptionLavaWithPhysics type, ClientLevel level, double x, double y,
+	public Particle createParticle(@SuppressWarnings("null") ParticleOptionLavaWithPhysics type, ClientLevel level, double x, double y,
 		double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random) {
 	    return new ParticleLavaWithPhysics(level, x, y, z, xSpeed, ySpeed, zSpeed, type, sprites);
 	}

@@ -5,8 +5,8 @@ import java.util.function.Consumer;
 import org.jspecify.annotations.Nullable;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 import voltaic.Voltaic;
 import voltaic.api.screen.ITexture;
@@ -79,22 +79,21 @@ public class ScreenComponentHorizontalSlider extends ScreenComponentGeneric {
 	// 1.21.4: blit takes (x, y, u, v, width, height, regionWidth, regionHeight,
 	// textureWidth, textureHeight) - u/v before the sizes.
 	ITexture bg = ScreenComponentHorizontalSlider.HorizontalSliderTextures.SLIDER_BACKGROUND;
-	graphics.blit(RenderPipelines.GUI_TEXTURED, bg.getLocation(), guiWidth + xLocation - 1, guiHeight + yLocation,
+	graphics.blit(GuiPipeline.TEXTURED, bg.getLocation(), guiWidth + xLocation - 1, guiHeight + yLocation,
 		bg.textureU(), bg.textureV(), 1, height, 1, bg.textureHeight(), bg.imageWidth(), bg.imageHeight());
 
 	int permutations = (int) ((width - 2) / 28.0D);
 	int remainder = width - permutations * 28 - 2;
 	for (int i = 0; i < permutations; i++) {
-	    graphics.blit(RenderPipelines.GUI_TEXTURED, bg.getLocation(), guiWidth + xLocation + i * 28,
-		    guiHeight + yLocation, bg.textureU() + 1, bg.textureV(), 28, height, 28, bg.textureHeight(),
-		    bg.imageWidth(), bg.imageHeight());
+	    graphics.blit(GuiPipeline.TEXTURED, bg.getLocation(), guiWidth + xLocation + i * 28, guiHeight + yLocation,
+		    bg.textureU() + 1, bg.textureV(), 28, height, 28, bg.textureHeight(), bg.imageWidth(),
+		    bg.imageHeight());
 	}
-	graphics.blit(RenderPipelines.GUI_TEXTURED, bg.getLocation(), guiWidth + xLocation + 28 * permutations,
+	graphics.blit(GuiPipeline.TEXTURED, bg.getLocation(), guiWidth + xLocation + 28 * permutations,
 		guiHeight + yLocation, bg.textureU() + 1, bg.textureV(), remainder, height, remainder,
 		bg.textureHeight(), bg.imageWidth(), bg.imageHeight());
-	graphics.blit(RenderPipelines.GUI_TEXTURED, bg.getLocation(), guiWidth + xLocation + width - 2,
-		guiHeight + yLocation, bg.textureU() + 29, bg.textureV(), 1, height, 1, bg.textureHeight(),
-		bg.imageWidth(), bg.imageHeight());
+	graphics.blit(GuiPipeline.TEXTURED, bg.getLocation(), guiWidth + xLocation + width - 2, guiHeight + yLocation,
+		bg.textureU() + 29, bg.textureV(), 1, height, 1, bg.textureHeight(), bg.imageWidth(), bg.imageHeight());
 
 	ITexture slider;
 	if (active) {
@@ -102,7 +101,7 @@ public class ScreenComponentHorizontalSlider extends ScreenComponentGeneric {
 	} else {
 	    slider = ScreenComponentHorizontalSlider.HorizontalSliderTextures.SLIDER_INACTIVE;
 	}
-	graphics.blit(RenderPipelines.GUI_TEXTURED, slider.getLocation(), guiWidth + xLocation + sliderXOffset,
+	graphics.blit(GuiPipeline.TEXTURED, slider.getLocation(), guiWidth + xLocation + sliderXOffset,
 		guiHeight + yLocation + 1, slider.textureU(), slider.textureV(), slider.textureWidth(),
 		slider.textureHeight(), slider.textureWidth(), slider.textureHeight(), slider.imageWidth(),
 		slider.imageHeight());

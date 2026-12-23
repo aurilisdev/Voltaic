@@ -49,7 +49,7 @@ public class GasStack {
 		.holderRegistry(VoltaicGases.GAS_REGISTRY_KEY);
 
 	@Override
-	public GasStack decode(RegistryFriendlyByteBuf buffer) {
+	public GasStack decode(@SuppressWarnings("null") RegistryFriendlyByteBuf buffer) {
 	    int amt = buffer.readInt();
 	    if (amt <= 0)
 		return GasStack.EMPTY;
@@ -57,7 +57,7 @@ public class GasStack {
 	}
 
 	@Override
-	public void encode(RegistryFriendlyByteBuf buffer, GasStack value) {
+	public void encode(@SuppressWarnings("null") RegistryFriendlyByteBuf buffer, @SuppressWarnings("null") GasStack value) {
 	    if (value.isEmpty()) {
 		buffer.writeInt(0);
 	    } else {

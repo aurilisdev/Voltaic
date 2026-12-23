@@ -20,7 +20,7 @@ public class PacketSendUpdatePropertiesServer implements CustomPacketPayload {
     public static final StreamCodec<FriendlyByteBuf, PacketSendUpdatePropertiesServer> CODEC = new StreamCodec<>() {
 
 	@Override
-	public void encode(FriendlyByteBuf buf, PacketSendUpdatePropertiesServer packet) {
+	public void encode(@SuppressWarnings("null") FriendlyByteBuf buf, @SuppressWarnings("null") PacketSendUpdatePropertiesServer packet) {
 	    buf.writeNbt(packet.data);
 	    buf.writeInt(packet.index);
 	    buf.writeBlockPos(packet.tilePos);
@@ -28,7 +28,7 @@ public class PacketSendUpdatePropertiesServer implements CustomPacketPayload {
 	}
 
 	@Override
-	public PacketSendUpdatePropertiesServer decode(FriendlyByteBuf buf) {
+	public PacketSendUpdatePropertiesServer decode(@SuppressWarnings("null") FriendlyByteBuf buf) {
 	    return new PacketSendUpdatePropertiesServer(
 		    buf.readNbt() instanceof CompoundTag tag ? tag : new CompoundTag(), buf.readInt(),
 		    buf.readBlockPos());

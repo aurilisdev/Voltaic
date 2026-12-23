@@ -1,7 +1,7 @@
 package voltaic.datagen.utils.server.recipe;
 
-import net.minecraft.data.worldgen.BootstrapContextAccess;
 import net.minecraft.data.recipes.RecipeOutput;
+import net.minecraft.data.worldgen.BootstrapContextAccess;
 
 public abstract class AbstractRecipeGenerator {
 

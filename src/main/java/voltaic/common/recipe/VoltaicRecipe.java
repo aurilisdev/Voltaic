@@ -67,7 +67,7 @@ public abstract class VoltaicRecipe implements Recipe<VoltaicRecipe>, RecipeInpu
      * NEVER USE THIS METHOD!
      */
     @Override
-    public boolean matches(VoltaicRecipe recipe, Level world) {
+    public boolean matches(@SuppressWarnings("null")     VoltaicRecipe recipe, Level world) {
 	return false;
     }
 
@@ -102,8 +102,8 @@ public abstract class VoltaicRecipe implements Recipe<VoltaicRecipe>, RecipeInpu
     }
 
     /**
-     * MC 26.1 made {@code Recipe#group()} an abstract member. The constructor argument
-     * is exactly the recipe group, so it is returned unchanged.
+     * MC 26.1 made {@code Recipe#group()} an abstract member. The constructor
+     * argument is exactly the recipe group, so it is returned unchanged.
      */
     @Override
     public String group() {

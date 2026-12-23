@@ -58,7 +58,7 @@ public class CapabilityForgeEnergyItem extends SnapshotJournal<Double> implement
     }
 
     @Override
-    protected void revertToSnapshot(Double snapshot) {
+    protected void revertToSnapshot(@SuppressWarnings("null")     Double snapshot) {
 	IItemElectric.setEnergyStored(stack, snapshot);
     }
 }

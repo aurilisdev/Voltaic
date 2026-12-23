@@ -7,6 +7,7 @@ import org.jspecify.annotations.Nullable;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -178,7 +179,7 @@ public abstract class GenericTile extends BlockEntity implements Nameable, IProp
 
     // called either from initial client sync
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+    public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
 	CompoundTag tag = super.getUpdateTag(registries);
 	CompoundTag propertyData = new CompoundTag();
 	propertyManager.saveAllPropsForClientSync(propertyData, registries);
@@ -448,8 +449,8 @@ public abstract class GenericTile extends BlockEntity implements Nameable, IProp
 	//
 	x < i.getOutputStartIndex() ||
 	//
-		x >= i.getInputBucketStartIndex() && x < i.getInputGasStartIndex()
-			&& !y.isEmpty() && ItemAccess.forStack(y).getCapability(Capabilities.Fluid.ITEM) != null
+		x >= i.getInputBucketStartIndex() && x < i.getInputGasStartIndex() && !y.isEmpty()
+			&& ItemAccess.forStack(y).getCapability(Capabilities.Fluid.ITEM) != null
 		||
 		//
 		x >= i.getInputGasStartIndex() && x < i.getUpgradeSlotStartIndex()

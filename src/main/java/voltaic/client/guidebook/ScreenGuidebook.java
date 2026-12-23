@@ -12,16 +12,15 @@ import com.mojang.blaze3d.platform.InputConstants;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
 import voltaic.Voltaic;
 import voltaic.client.guidebook.utils.components.Chapter;
@@ -85,10 +84,10 @@ public class ScreenGuidebook extends GenericScreen<ContainerGuidebook> {
      *
      * <p>
      * MC 1.21.4's {@code blit} builds its UVs as {@code (u + width) / textureWidth}
-     * (see {@code GuiGraphicsExtractor#innerBlit}), so these two arguments must be the
-     * texture's ACTUAL dimensions. Passing the sub-region size instead makes the UV
-     * span the entire 256x256 image and squash it into the 171x224 quad, which
-     * leaves a transparent gap down the middle of the open book.
+     * (see {@code GuiGraphicsExtractor#innerBlit}), so these two arguments must be
+     * the texture's ACTUAL dimensions. Passing the sub-region size instead makes
+     * the UV span the entire 256x256 image and squash it into the 171x224 quad,
+     * which leaves a transparent gap down the middle of the open book.
      */
     public static final int PAGE_TEXTURE_WIDTH = 256;
     public static final int PAGE_TEXTURE_HEIGHT = 256;
@@ -172,7 +171,8 @@ public class ScreenGuidebook extends GenericScreen<ContainerGuidebook> {
     private static final List<ScreenComponentButton<?>> BUTTONS = new ArrayList<>();
 
     public ScreenGuidebook(ContainerGuidebook screenContainer, Inventory inv, Component titleIn) {
-	// MC 26.1: imageHeight is final; the former post-construction +58 becomes the ctor arg.
+	// MC 26.1: imageHeight is final; the former post-construction +58 becomes the
+	// ctor arg.
 	super(screenContainer, inv, titleIn, 176, 166 + 58);
 	inventoryLabelY += 58;
     }
@@ -607,17 +607,18 @@ public class ScreenGuidebook extends GenericScreen<ContainerGuidebook> {
 
     }
 
-    // MC 26.1: renderBg hook replaced by the overridable GenericScreen#renderScreenBackground.
+    // MC 26.1: renderBg hook replaced by the overridable
+    // GenericScreen#renderScreenBackground.
     @Override
     protected void renderScreenBackground(GuiGraphicsExtractor graphics) {
 
 	int guiWidth = (width - imageWidth) / 2;
 	int guiHeight = (height - imageHeight) / 2;
 
-	graphics.blit(RenderPipelines.GUI_TEXTURED, PAGE_TEXTURE_LEFT, guiWidth + LEFT_X_SHIFT, guiHeight, 0, 0,
+	graphics.blit(GuiPipeline.TEXTURED, PAGE_TEXTURE_LEFT, guiWidth + LEFT_X_SHIFT, guiHeight, 0, 0,
 		LEFT_TEXTURE_WIDTH, LEFT_TEXTURE_HEIGHT, PAGE_TEXTURE_WIDTH, PAGE_TEXTURE_HEIGHT);
 
-	graphics.blit(RenderPipelines.GUI_TEXTURED, PAGE_TEXTURE_RIGHT, guiWidth + RIGHT_X_SHIFT, guiHeight, 0, 0,
+	graphics.blit(GuiPipeline.TEXTURED, PAGE_TEXTURE_RIGHT, guiWidth + RIGHT_X_SHIFT, guiHeight, 0, 0,
 		RIGHT_TEXTURE_WIDTH, RIGHT_TEXTURE_HEIGHT, PAGE_TEXTURE_WIDTH, PAGE_TEXTURE_HEIGHT);
 
 	updatePageArrowVis();
@@ -627,15 +628,20 @@ public class ScreenGuidebook extends GenericScreen<ContainerGuidebook> {
 
     }
 
-    private static void renderPageBackground(GuiGraphicsExtractor graphics, int xShift, int guiWidth, int guiHeight, Page page) {
+    private static void renderPageBackground(GuiGraphicsExtractor graphics, int xShift, int guiWidth, int guiHeight,
+	    Page page) {
 	for (GraphicWrapper graphic : page.graphics) {
 	    graphic.graphic().render(graphics, graphic.x(), graphic.y(), xShift, guiWidth, guiHeight, page);
 	}
     }
 
     // MC 26.1: AbstractContainerScreen#renderLabels renamed to extractLabels.
+    // MC 26.4: the mouse parameters were dropped; the cursor travels on the
+    // extractor.
     @Override
-    protected void extractLabels(GuiGraphicsExtractor graphics, int x, int y) {
+    protected void extractLabels(GuiGraphicsExtractor graphics) {
+	int x = graphics.mouseX();
+	int y = graphics.mouseY();
 
 	int refX = getXRef();
 	int refY = getYRef();
@@ -687,8 +693,8 @@ public class ScreenGuidebook extends GenericScreen<ContainerGuidebook> {
 
     }
 
-    private void renderPageTooltips(GuiGraphicsExtractor graphics, int xPageShift, int mouseX, int mouseY, int refX, int refY,
-	    int xAxis, int yAxis, int guiWidth, int guiHeight, Page page) {
+    private void renderPageTooltips(GuiGraphicsExtractor graphics, int xPageShift, int mouseX, int mouseY, int refX,
+	    int refY, int xAxis, int yAxis, int guiWidth, int guiHeight, Page page) {
 
 	int textWidth = 0;
 	int xShift = 0;
@@ -792,7 +798,7 @@ public class ScreenGuidebook extends GenericScreen<ContainerGuidebook> {
 
     private static void movePage(int number) {
 	currPageNumber += number;
-	currPageNumber = Mth.clamp(currPageNumber, 0, PAGES.size() - 4);
+	currPageNumber = Math.clamp(currPageNumber, 0, PAGES.size() - 4);
     }
 
     private static void setPageNumber(int number) {
@@ -972,7 +978,8 @@ public class ScreenGuidebook extends GenericScreen<ContainerGuidebook> {
 		if (associatedChapter == null || !associatedChapter.module.isCat(module.getTitle()))
 		    continue;
 		for (TextWrapper wrapper : page.text) {
-		    if (matchesSearch(wrapper.characters().getString(), searchText, searchCaseSensitive)) {
+		    if (matchesSearch(wrapper.characters().getString(Integer.MAX_VALUE), searchText,
+			    searchCaseSensitive)) {
 			SEARCHES.add(new SearchHit(wrapper.characters(), page.getPage(), associatedChapter));
 		    }
 		}
@@ -1008,7 +1015,7 @@ public class ScreenGuidebook extends GenericScreen<ContainerGuidebook> {
 
 	    int scrollDelta = deltaY > 0 ? -1 : 1;
 
-	    scrollIndex = Mth.clamp(scrollIndex + scrollDelta, minScroll, maxScroll);
+	    scrollIndex = Math.clamp(scrollIndex + scrollDelta, minScroll, maxScroll);
 
 	    updateSearchButtons();
 
@@ -1058,10 +1065,8 @@ public class ScreenGuidebook extends GenericScreen<ContainerGuidebook> {
 
     @Override
     public boolean keyPressed(KeyEvent event) {
-	double mouseX = minecraft.mouseHandler.xpos() * minecraft.getWindow().getGuiScaledWidth()
-		/ minecraft.getWindow().getScreenWidth();
-	double mouseY = minecraft.mouseHandler.ypos() * minecraft.getWindow().getGuiScaledHeight()
-		/ minecraft.getWindow().getScreenHeight();
+	double mouseX = minecraft.mouseHandler.getScaledXPos(minecraft.getWindow());
+	double mouseY = minecraft.mouseHandler.getScaledYPos(minecraft.getWindow());
 
 	int refX = getXRef();
 	int refY = getYRef();
@@ -1072,7 +1077,8 @@ public class ScreenGuidebook extends GenericScreen<ContainerGuidebook> {
 	int xAxis = (int) (mouseX - guiWidth);
 	int yAxis = (int) (mouseY - guiHeight);
 
-	// 26.3 SDL input: key() is the InputConstants-domain key used by MC key dispatch; keycode() carries the logical char-domain value.
+	// 26.3 SDL input: key() is the InputConstants-domain key used by MC key
+	// dispatch; keycode() carries the logical char-domain value.
 	handlePageKeyPress(LEFT_X_SHIFT, (int) mouseX, (int) mouseY, refX, refY, xAxis, yAxis, guiWidth, guiHeight,
 		event.key(), event.keycode(), event.modifiers(), getCurrentPage());
 	handlePageKeyPress(RIGHT_X_SHIFT - 8, (int) mouseX, (int) mouseY, refX, refY, xAxis, yAxis, guiWidth, guiHeight,
@@ -1155,8 +1161,8 @@ public class ScreenGuidebook extends GenericScreen<ContainerGuidebook> {
 
 	handlePageClick(LEFT_X_SHIFT, (int) event.x(), (int) event.y(), refX, refY, xAxis, yAxis, guiWidth, guiHeight,
 		getCurrentPage());
-	handlePageClick(RIGHT_X_SHIFT - 8, (int) event.x(), (int) event.y(), refX, refY, xAxis, yAxis, guiWidth, guiHeight,
-		getNextPage());
+	handlePageClick(RIGHT_X_SHIFT - 8, (int) event.x(), (int) event.y(), refX, refY, xAxis, yAxis, guiWidth,
+		guiHeight, getNextPage());
 
 	return super.mouseClicked(event, doubleClick);
     }

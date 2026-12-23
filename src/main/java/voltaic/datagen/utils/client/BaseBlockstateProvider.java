@@ -84,8 +84,8 @@ public abstract class BaseBlockstateProvider extends BaseModelProvider {
 	return simpleBlockCustomRenderType(block, texture, Voltaic.vanillarl("cutout"), registerItem);
     }
 
-    public @Nullable ModelFile simpleBlockCustomRenderType(Block block, Identifier texture,
-	    Identifier renderType, boolean registerItem) {
+    public @Nullable ModelFile simpleBlockCustomRenderType(Block block, Identifier texture, Identifier renderType,
+	    boolean registerItem) {
 	ModelFile builder = models.cubeAll(name(block), texture).renderType(renderType);
 	simpleBlock(block, builder);
 	if (registerItem)
@@ -117,8 +117,8 @@ public abstract class BaseBlockstateProvider extends BaseModelProvider {
 	return bottomSlabBlock(block.get(), side, bottom, top, registerItem);
     }
 
-    public @Nullable ModelFile bottomSlabBlock(Block block, Identifier side, Identifier bottom,
-	    Identifier top, boolean registerItem) {
+    public @Nullable ModelFile bottomSlabBlock(Block block, Identifier side, Identifier bottom, Identifier top,
+	    boolean registerItem) {
 	ModelFile builder = models.slab(name(block), side, bottom, top);
 	simpleBlock(block, builder);
 	if (registerItem)
@@ -268,8 +268,7 @@ public abstract class BaseBlockstateProvider extends BaseModelProvider {
 	return null;
     }
 
-    public @Nullable ModelFile simpleColumnBlock(Block block, Identifier side, Identifier top,
-	    boolean registerItem) {
+    public @Nullable ModelFile simpleColumnBlock(Block block, Identifier side, Identifier top, boolean registerItem) {
 	ModelFile builder = models.cubeColumn(name(block), side, top);
 	simpleBlock(block, builder);
 	if (registerItem)
@@ -311,8 +310,7 @@ public abstract class BaseBlockstateProvider extends BaseModelProvider {
     public ModelFile blockTopBottom(DeferredHolder<Block, ? extends Block> block, String top, String bottom,
 	    String side) {
 	return models.cubeBottomTop(BuiltInRegistries.BLOCK.getKey(block.get()).getPath(),
-		Identifier.fromNamespaceAndPath(modID, side),
-		Identifier.fromNamespaceAndPath(modID, bottom),
+		Identifier.fromNamespaceAndPath(modID, side), Identifier.fromNamespaceAndPath(modID, bottom),
 		Identifier.fromNamespaceAndPath(modID, top));
     }
 

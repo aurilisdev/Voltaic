@@ -29,7 +29,7 @@ public class VoltaicAttachmentTypes {
     private static final String ENTRIES = "entries";
 
     public static final DeferredRegister<AttachmentType<?>> ATTACHMENT_TYPES = DeferredRegister
-	    .create(NeoForgeRegistries.ATTACHMENT_TYPES, Voltaic.ID);
+	    .create(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, Voltaic.ID);
 
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<HashMap<BlockPos, SimpleRadiationSource>>> PERMANENT_RADIATION_SOURCES = ATTACHMENT_TYPES
 	    .register("permanentradiationsources",
@@ -125,7 +125,7 @@ public class VoltaicAttachmentTypes {
 	}
 
 	@Override
-	public boolean write(HashMap<K, V> attachment, ValueOutput output) {
+	public boolean write(@SuppressWarnings("null") HashMap<K, V> attachment, ValueOutput output) {
 	    ValueOutput.ValueOutputList list = output.childrenList(ENTRIES);
 	    for (Map.Entry<K, V> entry : attachment.entrySet()) {
 		ValueOutput child = list.addChild();

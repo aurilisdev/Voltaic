@@ -56,11 +56,18 @@ public final class Voltaic {
 	VoltaicBlockStates.init(); // MUST GO BEFORE BLOCKS!!!!
 	UnifiedVoltaicRegister.register(bus);
 
-	// 26.3: COMMON removed; LOCAL keeps both-sides loading without sync. Historical filename preserved on purpose.
+	// 26.3: COMMON removed; LOCAL keeps both-sides loading without sync. Historical
+	// filename preserved on purpose.
 	container.registerConfig(ModConfig.Type.LOCAL, VoltaicConfig.INSTANCE.SPEC, "voltaic-local.toml");
 	// MC 1.21.9 turned the FMLEnvironment.dist field into a getter.
 	if (FMLEnvironment.getDist() == Dist.CLIENT) {
 	    container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
+	    // MC 26.4: menu screens, particle providers and the client model registries
+	    // replaced their
+	    // @SubscribeEvent registration events; these deferred registers must bind to
+	    // the mod bus
+	    // while mod construction is still running (before the registry events fire).
+	    VoltaicClientRegister.registerClientRegistries(bus);
 	}
     }
 

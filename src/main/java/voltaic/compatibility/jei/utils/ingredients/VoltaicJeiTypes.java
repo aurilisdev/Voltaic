@@ -19,7 +19,7 @@ public class VoltaicJeiTypes {
 	}
 
 	@Override
-	public Gas getBase(GasStack ingredient) {
+	public Gas getBase(@SuppressWarnings("null") GasStack ingredient) {
 	    return ingredient.getGas();
 	}
     };

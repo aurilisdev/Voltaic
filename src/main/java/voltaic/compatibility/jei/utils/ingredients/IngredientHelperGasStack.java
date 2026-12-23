@@ -17,7 +17,7 @@ public class IngredientHelperGasStack implements IIngredientHelper<GasStack> {
     }
 
     @Override
-    public String getDisplayName(GasStack ingredient) {
+    public String getDisplayName(@SuppressWarnings("null")     GasStack ingredient) {
 	return ingredient.getGas().getDescription().getString();
     }
 
@@ -27,17 +27,17 @@ public class IngredientHelperGasStack implements IIngredientHelper<GasStack> {
     }
 
     @Override
-    public Object getUid(GasStack ingredient, UidContext context) {
+    public Object getUid(@SuppressWarnings("null")     GasStack ingredient, UidContext context) {
 	return getGasId(ingredient);
     }
 
     @Override
-    public Identifier getIdentifier(GasStack ingredient) {
+    public Identifier getIdentifier(@SuppressWarnings("null")     GasStack ingredient) {
 	return getGasId(ingredient);
     }
 
     @Override
-    public GasStack copyIngredient(GasStack ingredient) {
+    public GasStack copyIngredient(@SuppressWarnings("null")     GasStack ingredient) {
 	return ingredient.copy();
     }
 

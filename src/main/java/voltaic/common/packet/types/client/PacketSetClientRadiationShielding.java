@@ -3,6 +3,7 @@ package voltaic.common.packet.types.client;
 import java.util.HashMap;
 
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -22,21 +23,22 @@ public class PacketSetClientRadiationShielding implements CustomPacketPayload {
 
     public static final StreamCodec<RegistryFriendlyByteBuf, PacketSetClientRadiationShielding> CODEC = new StreamCodec<>() {
 	@Override
-	public PacketSetClientRadiationShielding decode(RegistryFriendlyByteBuf buf) {
+	public PacketSetClientRadiationShielding decode(@SuppressWarnings("null") RegistryFriendlyByteBuf buf) {
 	    int count = buf.readInt();
 	    HashMap<Block, RadiationShielding> values = new HashMap<>();
 	    for (int i = 0; i < count; i++) {
-		values.put(ByteBufCodecs.fromCodec(BuiltInRegistries.BLOCK.byNameCodec()).decode(buf),
-			RadiationShielding.STREAM_CODEC.decode(buf));
+		values.put(ByteBufCodecs.fromCodec(BuiltInRegistries.BLOCK.byNameCodec(), NbtAccounter::defaultQuota)
+			.decode(buf), RadiationShielding.STREAM_CODEC.decode(buf));
 	    }
 	    return new PacketSetClientRadiationShielding(values);
 	}
 
 	@Override
-	public void encode(RegistryFriendlyByteBuf buf, PacketSetClientRadiationShielding packet) {
+	public void encode(@SuppressWarnings("null") RegistryFriendlyByteBuf buf, @SuppressWarnings("null") PacketSetClientRadiationShielding packet) {
 	    buf.writeInt(packet.shielding.size());
 	    packet.shielding.forEach((block, value) -> {
-		ByteBufCodecs.fromCodec(BuiltInRegistries.BLOCK.byNameCodec()).encode(buf, block);
+		ByteBufCodecs.fromCodec(BuiltInRegistries.BLOCK.byNameCodec(), NbtAccounter::defaultQuota).encode(buf,
+			block);
 		RadiationShielding.STREAM_CODEC.encode(buf, value);
 	    });
 

@@ -13,7 +13,7 @@ import voltaic.common.recipe.recipeutils.GasIngredient;
 public class VoltaicIngredients {
 
     public static final DeferredRegister<IngredientType<?>> INGREDIENT_TYPES = DeferredRegister
-	    .create(NeoForgeRegistries.INGREDIENT_TYPES, Voltaic.ID);
+	    .create(NeoForgeRegistries.Keys.INGREDIENT_TYPES, Voltaic.ID);
 
     /* INGREDIENT TYPES */
 

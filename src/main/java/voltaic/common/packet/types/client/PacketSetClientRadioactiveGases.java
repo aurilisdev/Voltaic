@@ -21,7 +21,7 @@ public class PacketSetClientRadioactiveGases implements CustomPacketPayload {
 
     public static final StreamCodec<RegistryFriendlyByteBuf, PacketSetClientRadioactiveGases> CODEC = new StreamCodec<>() {
 	@Override
-	public PacketSetClientRadioactiveGases decode(RegistryFriendlyByteBuf buf) {
+	public PacketSetClientRadioactiveGases decode(@SuppressWarnings("null") RegistryFriendlyByteBuf buf) {
 	    int count = buf.readInt();
 	    HashMap<Gas, RadioactiveObject> values = new HashMap<>();
 	    for (int i = 0; i < count; i++) {
@@ -31,7 +31,7 @@ public class PacketSetClientRadioactiveGases implements CustomPacketPayload {
 	}
 
 	@Override
-	public void encode(RegistryFriendlyByteBuf buf, PacketSetClientRadioactiveGases packet) {
+	public void encode(@SuppressWarnings("null") RegistryFriendlyByteBuf buf, @SuppressWarnings("null") PacketSetClientRadioactiveGases packet) {
 	    buf.writeInt(packet.gases.size());
 	    packet.gases.forEach((gas, value) -> {
 		GasStack.STREAM_CODEC.encode(buf,

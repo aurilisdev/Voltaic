@@ -13,7 +13,7 @@ public abstract class BaseSoundProvider extends SoundDefinitionsProvider {
     private final String modID;
 
     public BaseSoundProvider(PackOutput output, String modID) {
-	super(output, modID);
+	super(output);
 	this.modID = modID;
     }
 

@@ -91,7 +91,7 @@ public class GasIngredient implements Predicate<GasStack>, ICustomIngredient {
     public static final StreamCodec<RegistryFriendlyByteBuf, GasIngredient> STREAM_CODEC = new StreamCodec<>() {
 
 	@Override
-	public void encode(RegistryFriendlyByteBuf buf, GasIngredient ing) {
+	public void encode(@SuppressWarnings("null") RegistryFriendlyByteBuf buf, @SuppressWarnings("null") GasIngredient ing) {
 	    List<GasStack> gasStacks = ing.getMatchingGases();
 	    buf.writeInt(gasStacks.size());
 	    for (GasStack stack : gasStacks) {
@@ -100,7 +100,7 @@ public class GasIngredient implements Predicate<GasStack>, ICustomIngredient {
 	}
 
 	@Override
-	public GasIngredient decode(RegistryFriendlyByteBuf buf) {
+	public GasIngredient decode(@SuppressWarnings("null") RegistryFriendlyByteBuf buf) {
 	    List<GasStack> stacks = new ArrayList<>();
 	    int count = buf.readInt();
 	    for (int i = 0; i < count; i++) {
@@ -113,7 +113,7 @@ public class GasIngredient implements Predicate<GasStack>, ICustomIngredient {
     public static final StreamCodec<RegistryFriendlyByteBuf, List<GasIngredient>> LIST_STREAM_CODEC = new StreamCodec<>() {
 
 	@Override
-	public void encode(RegistryFriendlyByteBuf buf, List<GasIngredient> ings) {
+	public void encode(@SuppressWarnings("null") RegistryFriendlyByteBuf buf, @SuppressWarnings("null") List<GasIngredient> ings) {
 	    buf.writeInt(ings.size());
 	    for (GasIngredient ing : ings) {
 		STREAM_CODEC.encode(buf, ing);
@@ -121,7 +121,7 @@ public class GasIngredient implements Predicate<GasStack>, ICustomIngredient {
 	}
 
 	@Override
-	public List<GasIngredient> decode(RegistryFriendlyByteBuf buf) {
+	public List<GasIngredient> decode(@SuppressWarnings("null") RegistryFriendlyByteBuf buf) {
 	    int length = buf.readInt();
 	    List<GasIngredient> ings = new ArrayList<>();
 	    for (int i = 0; i < length; i++) {

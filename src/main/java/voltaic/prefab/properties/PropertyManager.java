@@ -3,7 +3,7 @@ package voltaic.prefab.properties;
 import java.util.ArrayList;
 import java.util.HashSet;
 
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import voltaic.Voltaic;
@@ -38,14 +38,14 @@ public class PropertyManager {
 	return properties;
     }
 
-    public void flushDirtyPropsToTag(CompoundTag tag, HolderLookup.Provider registries) {
+    public void flushDirtyPropsToTag(CompoundTag tag, HolderGetter.Provider registries) {
 	for (AbstractProperty prop : dirtyPropertiesDirect) {
 	    prop.saveToTag(tag, registries);
 	}
 	clean();
     }
 
-    public void saveAllPropsForClientSync(CompoundTag tag, HolderLookup.Provider registries) {
+    public void saveAllPropsForClientSync(CompoundTag tag, HolderGetter.Provider registries) {
 	for (AbstractProperty prop : properties) {
 	    if (prop.shouldUpdateClient()) {
 		prop.saveToTag(tag, registries);
@@ -86,7 +86,7 @@ public class PropertyManager {
 	return owner;
     }
 
-    public void saveToTag(CompoundTag tag, HolderLookup.Provider registries) {
+    public void saveToTag(CompoundTag tag, HolderGetter.Provider registries) {
 	for (AbstractProperty prop : getProperties()) {
 	    if (prop.shouldSave()) {
 		prop.saveToTag(tag, registries);
@@ -94,7 +94,7 @@ public class PropertyManager {
 	}
     }
 
-    public void loadFromTag(CompoundTag tag, HolderLookup.Provider registries) {
+    public void loadFromTag(CompoundTag tag, HolderGetter.Provider registries) {
 	for (AbstractProperty prop : getProperties()) {
 	    if (prop.shouldSave() && tag.contains(prop.getName())) {
 		prop.loadFromTag(tag, registries);

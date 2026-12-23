@@ -105,15 +105,16 @@ public class RenderingUtils {
      * MC 1.21.5 deleted {@code BakedModel} and the {@code ItemRenderer.renderItem}
      * overload that took one, so the geometry is handed to vanilla's own block
      * tesselator instead: {@code ModelBlockRenderer#tesselateBlock} consumes
-     * {@link BlockStateModelPart}s, which is exactly what a baked standalone model is
-     * now. Passing the part as-is keeps its quads, ambient occlusion flag and
+     * {@link BlockStateModelPart}s, which is exactly what a baked standalone model
+     * is now. Passing the part as-is keeps its quads, ambient occlusion flag and
      * render type, so the result matches the 1.21.4 output.
      * <p>
      * The caller's pose is still the pivot at the model's center: the geometry is
      * centred on the block origin here, as {@code ItemRenderer} did before.
      *
      * @param part            the baked geometry to draw; {@code null} draws nothing
-     * @param combinedLightIn packed light at the machine, not the model's local origin
+     * @param combinedLightIn packed light at the machine, not the model's local
+     *                        origin
      */
     public static void renderModel(@Nullable BlockStateModelPart part, ChunkSectionLayer type, PoseStack stack,
 	    GeometryBufferSource buffer, int combinedLightIn, int combinedOverlayIn) {
@@ -135,9 +136,11 @@ public class RenderingUtils {
 	    return;
 
 	// MC 26.1: ModelBlockRenderer#tesselateBlock is driven by a BlockStateModel and
-	// reports each quad through a BlockQuadOutput. The standalone part is wrapped as
+	// reports each quad through a BlockQuadOutput. The standalone part is wrapped
+	// as
 	// a single-part model, exactly like vanilla's BlockFeatureRenderer does for its
-	// block-model submits, and every quad lands in the buffer matching its own baked
+	// block-model submits, and every quad lands in the buffer matching its own
+	// baked
 	// layer - which also settles the old TODO about transparent faces sharing one
 	// render type. The `type` argument only documented the intended layer before;
 	// per-quad layers now decide, so it is unused but kept for binary compatibility
@@ -146,7 +149,8 @@ public class RenderingUtils {
 	if (level == null)
 	    return;
 
-	// The synthetic air block at the origin has no meaningful neighbours for ambient occlusion.
+	// The synthetic air block at the origin has no meaningful neighbours for
+	// ambient occlusion.
 	ModelBlockRenderer tesselator = new ModelBlockRenderer(false, false, Minecraft.getInstance().getBlockColors());
 	stack.pushPose();
 	try {
@@ -155,9 +159,9 @@ public class RenderingUtils {
 	    }
 	    tesselator.tesselateBlock((x, y, z, quad, instance) -> {
 		VertexConsumer consumer = buffer.getBuffer(switch (quad.materialInfo().layer()) {
-		    case SOLID -> RenderTypes.solidMovingBlock();
-		    case CUTOUT -> RenderTypes.cutoutMovingBlock();
-		    case TRANSLUCENT -> RenderTypes.translucentMovingBlock();
+		case SOLID -> RenderTypes.solidMovingBlock();
+		case CUTOUT -> RenderTypes.cutoutMovingBlock();
+		case TRANSLUCENT -> RenderTypes.translucentMovingBlock();
 		});
 		instance.setLightCoords(combinedLightIn);
 		instance.setOverlayCoords(combinedOverlayIn);
@@ -168,7 +172,10 @@ public class RenderingUtils {
 	}
     }
 
-    /** Exposes a single baked geometry part as the model contract {@code ModelBlockRenderer} expects. */
+    /**
+     * Exposes a single baked geometry part as the model contract
+     * {@code ModelBlockRenderer} expects.
+     */
     private record SinglePartModel(BlockStateModelPart part) implements BlockStateModel {
 
 	@Override
@@ -410,9 +417,12 @@ public class RenderingUtils {
     public static void renderItemScaled(GuiGraphicsExtractor graphics, Item item, int x, int y, float scale) {
 	ItemStack stack = new ItemStack(item);
 
-	// MC 1.21.11 removed ItemRenderer#renderStatic; GuiGraphicsExtractor.renderItem captures
-	// the current GUI pose transform, so the legacy centre-based scaling is restored
-	// properly here: translate to the 16px icon centre, scale about it, draw at -8,-8.
+	// MC 1.21.11 removed ItemRenderer#renderStatic; GuiGraphicsExtractor.renderItem
+	// captures
+	// the current GUI pose transform, so the legacy centre-based scaling is
+	// restored
+	// properly here: translate to the 16px icon centre, scale about it, draw at
+	// -8,-8.
 	// This also resolves the 1.21.8 TODO that flagged placement as unverified.
 	graphics.pose().pushMatrix();
 	graphics.pose().translate(x + 8.0F, y + 8.0F);
@@ -426,7 +436,8 @@ public class RenderingUtils {
     // longer takes a
     // CompiledShaderProgram or a Identifier (only a GpuTexture), and every
     // GUI blit in Volt now
-    // goes through GuiGraphicsExtractor, which binds the texture and configures the pipeline
+    // goes through GuiGraphicsExtractor, which binds the texture and configures the
+    // pipeline
     // itself. Neither had
     // a caller left, so both were dropped rather than reimplemented against an API
     // they cannot use.
@@ -434,7 +445,8 @@ public class RenderingUtils {
     public static void setShaderColor(Color color) {
 	// TODO(1.21.8-open-question):
 	// RenderSystem.setShaderColor(float,float,float,float) was removed in MC 1.21.8
-	// and GuiGraphicsExtractor exposes no global shader-colour state either. GUI tinting now
+	// and GuiGraphicsExtractor exposes no global shader-colour state either. GUI
+	// tinting now
 	// requires a per-blit colour passed via the colour-taking blitSprite/blit
 	// overloads at each call site. Left as a no-op so the seven
 	// setShaderColor/resetShaderColor caller pairs still compile; visual tinting is

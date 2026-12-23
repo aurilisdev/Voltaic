@@ -17,7 +17,7 @@ public abstract class AbstractMaterialRecipe extends VoltaicRecipe {
     }
 
     @Override
-    public ItemStack assemble(VoltaicRecipe input) {
+    public ItemStack assemble(@SuppressWarnings("null")     VoltaicRecipe input) {
 	return getItemRecipeOutput();
     }
 

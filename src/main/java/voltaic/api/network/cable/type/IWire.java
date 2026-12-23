@@ -4,9 +4,10 @@ import javax.annotation.Nonnegative;
 
 import org.jspecify.annotations.Nullable;
 
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import voltaic.prefab.utilities.math.Color;
 
@@ -54,7 +55,9 @@ public interface IWire {
 
 	BlockBehaviour.Properties getProperties();
 
-	SoundType getSoundType();
+	// 26.4: replaces the removed SoundType - feeds Properties#sound and sound-set
+	// lookups
+	ResourceKey<BlockSoundSet> getSoundsKey();
 
     }
 

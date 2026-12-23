@@ -64,7 +64,7 @@ public class ArrayPropertyType<TYPE, BUFFERTYPE extends ByteBuf> implements IPro
 	    }
 
 	    @Override
-	    public void encode(BUFFERTYPE buffer, TYPE[] value) {
+	    public void encode(BUFFERTYPE buffer, @SuppressWarnings("null")     TYPE[] value) {
 
 		buffer.writeInt(value.length);
 

@@ -1,6 +1,5 @@
 package voltaic.common.block;
 
-
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;

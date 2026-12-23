@@ -7,6 +7,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
@@ -166,7 +167,8 @@ public class ScreenComponentFluidGauge extends AbstractScreenComponentGauge {
 		    tank.extract(0, resource, taken, transaction);
 		    transaction.commit();
 		}
-		minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.BUCKET_FILL, 1.0F));
+		minecraft.getSoundManager().play(
+			SimpleSoundInstance.forUI(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(SoundEvents.BUCKET_FILL)));
 
 		menu.setCarried(stack);
 
@@ -193,7 +195,8 @@ public class ScreenComponentFluidGauge extends AbstractScreenComponentGauge {
 		transaction.commit();
 	    }
 
-	    minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.BUCKET_EMPTY, 1.0F));
+	    minecraft.getSoundManager().play(
+		    SimpleSoundInstance.forUI(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(SoundEvents.BUCKET_EMPTY)));
 
 	    menu.setCarried(stack);
 

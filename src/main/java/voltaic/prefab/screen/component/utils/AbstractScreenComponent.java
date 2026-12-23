@@ -8,6 +8,7 @@ import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
+import net.minecraft.client.gui.narration.NarrationTrigger;
 import net.minecraft.client.gui.navigation.FocusNavigationEvent;
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.network.chat.Component;
@@ -67,10 +68,13 @@ public abstract class AbstractScreenComponent implements GuiEventListener, Rende
 	return this;
     }
 
-    // MC 26.1: Renderable#render renamed to extractRenderState.
+    // MC 26.4: Renderable#extractRenderState shed its mouse/partialTick parameters;
+    // the cursor position now travels on the GuiGraphicsExtractor itself.
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
 	if (isVisible()) {
+	    int mouseX = graphics.mouseX();
+	    int mouseY = graphics.mouseY();
 	    setHovered(isMouseOver(mouseX, mouseY));
 	    int guiWidth = (int) requireScreen().getGuiWidth();
 	    int guiHeight = (int) requireScreen().getGuiHeight();
@@ -87,7 +91,8 @@ public abstract class AbstractScreenComponent implements GuiEventListener, Rende
 
     }
 
-    public void renderBoundedText(GuiGraphicsExtractor graphics, Component text, int x, int y, int color, int maxLength) {
+    public void renderBoundedText(GuiGraphicsExtractor graphics, Component text, int x, int y, int color,
+	    int maxLength) {
 	int length = requireScreen().getFontRenderer().width(text);
 
 	if (length <= maxLength) {
@@ -101,8 +106,8 @@ public abstract class AbstractScreenComponent implements GuiEventListener, Rende
 
 	    graphics.pose().scale(scale, scale);
 
-	    graphics.text(requireScreen().getFontRenderer(), text, (int) (x * reverse),
-		    (int) (y * reverse + yAdd), color);
+	    graphics.text(requireScreen().getFontRenderer(), text, (int) (x * reverse), (int) (y * reverse + yAdd),
+		    color);
 
 	    graphics.pose().popMatrix();
 	}
@@ -183,7 +188,10 @@ public abstract class AbstractScreenComponent implements GuiEventListener, Rende
     }
 
     public boolean isValidClick(int button) {
-	return button == 0;
+	// 26.4 renumbered mouse buttons away from the GLFW constants: left is now 1
+	// (see MouseButtonInfo#isLeftMouse), middle 2, right 3. The old left == 0
+	// comparison made every component ignore real clicks.
+	return button == 1;
     }
 
     public void setVisible(boolean isVisible) {
@@ -234,11 +242,12 @@ public abstract class AbstractScreenComponent implements GuiEventListener, Rende
 	return isActive() && isVisible();
     }
 
+    // MC 26.4: narration priority is trigger-aware now; delegate to the vanilla
+    // helper
+    // (a MOUSE trigger without hover resolves to NONE).
     @Override
-    public NarrationPriority narrationPriority() {
-	if (isFocused())
-	    return NarratableEntry.NarrationPriority.FOCUSED;
-	return isHovered() ? NarratableEntry.NarrationPriority.HOVERED : NarratableEntry.NarrationPriority.NONE;
+    public NarrationPriority narrationPriority(NarrationTrigger narrationTrigger) {
+	return NarratableEntry.NarrationPriority.of(isFocused(), isHovered(), narrationTrigger);
     }
 
     @Override

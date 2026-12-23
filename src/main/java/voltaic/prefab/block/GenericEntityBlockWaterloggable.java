@@ -38,8 +38,10 @@ public abstract class GenericEntityBlockWaterloggable extends GenericEntityBlock
 	    return null;
 
 	FluidState fluidstate = context.getLevel().getFluidState(context.getClickedPos());
+	// MC 26.4: Fluid lost is(TagKey); the state itself answers tag membership via
+	// TypedInstance.
 	return superState.setValue(VoltaicBlockStates.WATERLOGGED,
-		fluidstate.getType().is(FluidTags.WATER) && fluidstate.isSource());
+		fluidstate.is(FluidTags.WATER) && fluidstate.isSource());
     }
 
     @Override
@@ -53,8 +55,7 @@ public abstract class GenericEntityBlockWaterloggable extends GenericEntityBlock
 
     @Override
     public FluidState getFluidState(BlockState state) {
-	return state.getValue(VoltaicBlockStates.WATERLOGGED) ? Fluids.WATER.getSource(false)
-		: super.getFluidState(state);
+	return state.getValue(VoltaicBlockStates.WATERLOGGED) ? Fluids.WATER.getSource() : super.getFluidState(state);
     }
 
 }

@@ -6,7 +6,7 @@ import java.util.function.Consumer;
 
 import org.apache.commons.lang3.function.TriConsumer;
 
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -302,7 +302,7 @@ public class ListProperty<T> extends AbstractProperty<List<T>, ListPropertyType<
     }
 
     @Override
-    public void loadFromTag(CompoundTag tag, HolderLookup.Provider registries) {
+    public void loadFromTag(CompoundTag tag, HolderGetter.Provider registries) {
 	try {
 	    List<T> data = value = getType().readFromTag(new TagReader<>(this, tag, registries));
 	    onLoadedFromTag(this, data);

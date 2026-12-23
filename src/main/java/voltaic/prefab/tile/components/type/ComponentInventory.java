@@ -47,7 +47,8 @@ public class ComponentInventory implements IComponent, WorldlyContainer {
     protected int inventorySize;
     @Nullable
     protected Function<Direction, Collection<Integer>> getSlotsFunction;
-    private final ResourceHandler<ItemResource>[] sidedOptionals = IndexedSidedInvWrapper.create(this, Direction.values());
+    private final ResourceHandler<ItemResource>[] sidedOptionals = IndexedSidedInvWrapper.create(this,
+	    Direction.values());
 
     private static int[][] createArr() {
 	int[][] arr = new int[6][];

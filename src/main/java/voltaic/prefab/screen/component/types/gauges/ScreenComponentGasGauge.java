@@ -7,8 +7,8 @@ import java.util.function.Supplier;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -66,9 +66,9 @@ public class ScreenComponentGasGauge extends ScreenComponentGeneric {
 
 	GasGaugeTextures texture = GasGaugeTextures.LEVEL_DEFAULT;
 
-	graphics.blit(RenderPipelines.GUI_TEXTURED, texture.getLocation(), guiWidth + xLocation,
-		guiHeight + yLocation + 1, texture.textureU(), texture.textureV(), texture.textureWidth(),
-		texture.textureHeight(), texture.imageWidth(), texture.imageHeight());
+	graphics.blit(GuiPipeline.TEXTURED, texture.getLocation(), guiWidth + xLocation, guiHeight + yLocation + 1,
+		texture.textureU(), texture.textureV(), texture.textureWidth(), texture.textureHeight(),
+		texture.imageWidth(), texture.imageHeight());
 
     }
 
@@ -116,7 +116,8 @@ public class ScreenComponentGasGauge extends ScreenComponentGeneric {
     }
 
     /**
-     * Crop the animated GUI sprite from the bottom so partial fills stay within the frame.
+     * Crop the animated GUI sprite from the bottom so partial fills stay within the
+     * frame.
      */
     public static void renderMercuryTexture(GuiGraphicsExtractor graphics, int x, int y, float progress) {
 
@@ -126,8 +127,8 @@ public class ScreenComponentGasGauge extends ScreenComponentGeneric {
 	    return;
 
 	int offset = MERCURY_HEIGHT - height;
-	graphics.blitSprite(RenderPipelines.GUI_TEXTURED, VoltaicClientRegister.TEXTURE_MERCURY, MERCURY_WIDTH,
-		MERCURY_HEIGHT, 0, offset, x, y + offset, MERCURY_WIDTH, height);
+	graphics.blitSprite(GuiPipeline.TEXTURED, VoltaicClientRegister.TEXTURE_MERCURY, MERCURY_WIDTH, MERCURY_HEIGHT,
+		0, offset, x, y + offset, MERCURY_WIDTH, height);
 
     }
 
@@ -215,8 +216,7 @@ public class ScreenComponentGasGauge extends ScreenComponentGeneric {
     }
 
     private static void playSound() {
-	Minecraft.getInstance().getSoundManager()
-		.play(SimpleSoundInstance.forUI(VoltaicSounds.SOUND_PRESSURERELEASE.get(), 1.0F));
+	Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(VoltaicSounds.SOUND_PRESSURERELEASE));
     }
 
     public enum GasGaugeTextures implements ITexture {

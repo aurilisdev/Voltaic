@@ -8,6 +8,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.core.Vec3i;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.Identifier;
@@ -104,7 +105,8 @@ public record MultiblockSlaveNode(BlockState placeState, BlockState replaceState
     public static final MultiblockSlaveNode EMPTY = new MultiblockSlaveNode(Blocks.AIR.defaultBlockState(),
 	    Blocks.AIR.defaultBlockState(), NOTAG, Vec3i.ZERO, Shapes.empty(), NOMODEL);
 
-    public static final StreamCodec<ByteBuf, MultiblockSlaveNode> STREAM_CODEC = ByteBufCodecs.fromCodec(CODEC);
+    public static final StreamCodec<ByteBuf, MultiblockSlaveNode> STREAM_CODEC = ByteBufCodecs.fromCodec(CODEC,
+	    NbtAccounter::defaultQuota);
 
     public boolean hasBlockTag() {
 	return !taggedBlocks().toString().equals(NOTAG.toString());

@@ -86,7 +86,8 @@ public class SingleItemRecipeBuilder implements RecipeBuilder {
     @Override
     public void save(RecipeOutput output, ResourceKey<Recipe<?>> key) {
 	RecipeOutput target = conditions.length > 0 ? output.withConditions(conditions) : output;
-	target.accept(key, factory.create(new Recipe.CommonInfo(true), ingredient, new ItemStackTemplate(result, count)), null);
+	target.accept(key,
+		factory.create(new Recipe.CommonInfo(true), ingredient, new ItemStackTemplate(result, count)), null);
 
     }
 

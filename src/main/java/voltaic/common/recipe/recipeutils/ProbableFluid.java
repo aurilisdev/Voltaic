@@ -24,12 +24,12 @@ public class ProbableFluid extends AbstractProbable<FluidStack> {
 
     public static final StreamCodec<RegistryFriendlyByteBuf, ProbableFluid> STREAM_CODEC = new StreamCodec<>() {
 	@Override
-	public ProbableFluid decode(RegistryFriendlyByteBuf buf) {
+	public ProbableFluid decode(@SuppressWarnings("null") RegistryFriendlyByteBuf buf) {
 	    return new ProbableFluid(FluidStack.STREAM_CODEC.decode(buf), buf.readDouble());
 	}
 
 	@Override
-	public void encode(RegistryFriendlyByteBuf buf, ProbableFluid fluid) {
+	public void encode(@SuppressWarnings("null") RegistryFriendlyByteBuf buf, @SuppressWarnings("null") ProbableFluid fluid) {
 	    FluidStack.STREAM_CODEC.encode(buf, fluid.getFullStack());
 	    buf.writeDouble(fluid.getChance());
 	}
@@ -38,7 +38,7 @@ public class ProbableFluid extends AbstractProbable<FluidStack> {
     public static final StreamCodec<RegistryFriendlyByteBuf, List<ProbableFluid>> LIST_STREAM_CODEC = new StreamCodec<>() {
 
 	@Override
-	public void encode(RegistryFriendlyByteBuf buf, List<ProbableFluid> probable) {
+	public void encode(@SuppressWarnings("null") RegistryFriendlyByteBuf buf, @SuppressWarnings("null") List<ProbableFluid> probable) {
 	    buf.writeInt(probable.size());
 	    for (ProbableFluid fluid : probable) {
 		STREAM_CODEC.encode(buf, fluid);
@@ -46,7 +46,7 @@ public class ProbableFluid extends AbstractProbable<FluidStack> {
 	}
 
 	@Override
-	public List<ProbableFluid> decode(RegistryFriendlyByteBuf buf) {
+	public List<ProbableFluid> decode(@SuppressWarnings("null") RegistryFriendlyByteBuf buf) {
 	    int count = buf.readInt();
 	    List<ProbableFluid> fluids = new ArrayList<>();
 	    for (int i = 0; i < count; i++) {

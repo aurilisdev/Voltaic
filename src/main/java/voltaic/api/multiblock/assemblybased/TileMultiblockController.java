@@ -135,7 +135,7 @@ public abstract class TileMultiblockController extends TileReplaceable {
 	    }
 	}
 
-	world.playSound(null, getBlockPos(), SoundEvents.ANVIL_PLACE, SoundSource.BLOCKS, 1.0F, 1.0F);
+	world.playSound(null, getBlockPos(), SoundEvents.ANVIL_LAND, SoundSource.BLOCKS, 1.0F, 1.0F);
     }
 
     public void destroyMultiblock(Level level) {
@@ -152,7 +152,7 @@ public abstract class TileMultiblockController extends TileReplaceable {
 	slaveList.clear();
 	isDestroyed = false;
 
-	level.playSound(null, getBlockPos(), SoundEvents.ANVIL_BREAK, SoundSource.BLOCKS, 1.0F, 1.0F);
+	level.playSound(null, getBlockPos(), SoundEvents.ANVIL_DESTROY, SoundSource.BLOCKS, 1.0F, 1.0F);
     }
 
     public @Nullable ICapabilityElectrodynamic getSlaveCapabilityElectrodynamic(TileMultiblockSlave slave,

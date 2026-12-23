@@ -152,7 +152,7 @@ public class ComponentFluidHandlerMulti implements IComponentFluidHandler {
     public PropertyFluidTank getTankFromFluid(Fluid fluid, boolean isInput) {
 	if (isInput) {
 	    for (PropertyFluidTank tank : inputTanks) {
-		if (tank.getFluid().getFluid().isSame(fluid))
+		if (tank.getFluid().getFluid() == fluid)
 		    return tank;
 	    }
 	    for (PropertyFluidTank tank : inputTanks) {
@@ -161,7 +161,7 @@ public class ComponentFluidHandlerMulti implements IComponentFluidHandler {
 	    }
 	}
 	for (PropertyFluidTank tank : outputTanks) {
-	    if (tank.getFluid().getFluid().isSame(fluid))
+	    if (tank.getFluid().getFluid() == fluid)
 		return tank;
 	}
 	for (PropertyFluidTank tank : outputTanks) {
@@ -360,7 +360,7 @@ public class ComponentFluidHandlerMulti implements IComponentFluidHandler {
 	}
 
 	@Override
-	public long getCapacityAsLong(int index, FluidResource resource) {
+	public long getCapacityAsLong(int index, @SuppressWarnings("null") FluidResource resource) {
 	    if (index >= size())
 		return 0;
 	    if (!resource.isEmpty() && !isValid(index, resource))
@@ -377,22 +377,23 @@ public class ComponentFluidHandlerMulti implements IComponentFluidHandler {
 	}
 
 	@Override
-	public boolean isValid(int index, FluidResource resource) {
+	public boolean isValid(int index, @SuppressWarnings("null") FluidResource resource) {
 	    if (index >= size())
 		return false;
 	    return tanks[index].isFluidValid(resource.toStack(1));
 	}
 
 	@Override
-	public int insert(int index, FluidResource resource, int amount, TransactionContext transaction) {
+	public int insert(int index, @SuppressWarnings("null") FluidResource resource, int amount, TransactionContext transaction) {
 	    if (index < 0 || index >= size())
 		return 0;
 	    return tanks[index].insert(0, resource, amount, transaction);
 	}
 
 	@Override
-	public int insert(FluidResource resource, int amount, TransactionContext transaction) {
-	    // Route the whole insert to a single tank: matching fluid first, then an empty one
+	public int insert(@SuppressWarnings("null") FluidResource resource, int amount, TransactionContext transaction) {
+	    // Route the whole insert to a single tank: matching fluid first, then an empty
+	    // one
 	    for (PropertyFluidTank tank : tanks) {
 		if (tank.getFluid().is(resource.getFluid()))
 		    return tank.insert(0, resource, amount, transaction);
@@ -405,7 +406,7 @@ public class ComponentFluidHandlerMulti implements IComponentFluidHandler {
 	}
 
 	@Override
-	public int extract(int index, FluidResource resource, int amount, TransactionContext transaction) {
+	public int extract(int index, @SuppressWarnings("null") FluidResource resource, int amount, TransactionContext transaction) {
 	    return 0;
 	}
 
@@ -418,24 +419,24 @@ public class ComponentFluidHandlerMulti implements IComponentFluidHandler {
 	}
 
 	@Override
-	public boolean isValid(int index, FluidResource resource) {
+	public boolean isValid(int index, @SuppressWarnings("null") FluidResource resource) {
 	    return false;
 	}
 
 	@Override
-	public int insert(int index, FluidResource resource, int amount, TransactionContext transaction) {
+	public int insert(int index, @SuppressWarnings("null") FluidResource resource, int amount, TransactionContext transaction) {
 	    return 0;
 	}
 
 	@Override
-	public int extract(int index, FluidResource resource, int amount, TransactionContext transaction) {
+	public int extract(int index, @SuppressWarnings("null") FluidResource resource, int amount, TransactionContext transaction) {
 	    if (index < 0 || index >= size())
 		return 0;
 	    return tanks[index].extract(0, resource, amount, transaction);
 	}
 
 	@Override
-	public int extract(FluidResource resource, int amount, TransactionContext transaction) {
+	public int extract(@SuppressWarnings("null") FluidResource resource, int amount, TransactionContext transaction) {
 	    // Route the whole extract to the first tank holding a matching fluid
 	    for (PropertyFluidTank tank : tanks) {
 		if (tank.getFluid().is(resource.getFluid()))

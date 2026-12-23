@@ -25,10 +25,14 @@ public class SlotItemHandlerGeneric extends StackCopySlot implements SlotTexture
 
     public SlotItemHandlerGeneric(ISlotTexture slotType, ITexture iconType, CapabilityItemStackHandler itemHandler,
 	    int index, int xPosition, int yPosition) {
-	// MC 26.2: StackCopySlot's constructor now takes the underlying-container slot index.
-	// This slot proxies a capability handler rather than a real Container, so keep the
+	// MC 26.2: StackCopySlot's constructor now takes the underlying-container slot
+	// index.
+	// This slot proxies a capability handler rather than a real Container, so keep
+	// the
 	// previous behaviour: index 0 against the empty backing container.
-	super(0, xPosition, yPosition);
+	// MC 26.4: a Section parameter was added; CONTAINER matches a plain container
+	// slot.
+	super(0, xPosition, yPosition, Slot.Section.CONTAINER);
 	this.slotType = slotType;
 	this.iconType = iconType;
 	this.itemHandler = itemHandler;

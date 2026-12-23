@@ -111,8 +111,7 @@ public class ModelWriter {
 	Identifier location = path.contains(":") ? Identifier.parse(path)
 		: Identifier.fromNamespaceAndPath(modId, path);
 	if (!location.getPath().contains("/"))
-	    location = Identifier.fromNamespaceAndPath(location.getNamespace(),
-		    folder + "/" + location.getPath());
+	    location = Identifier.fromNamespaceAndPath(location.getNamespace(), folder + "/" + location.getPath());
 	return register(location, true);
     }
 
@@ -132,8 +131,8 @@ public class ModelWriter {
     }
 
     /**
-     * As {@link #getExistingFile(Identifier)}, but prefixes {@code folder}
-     * when the path carries none.
+     * As {@link #getExistingFile(Identifier)}, but prefixes {@code folder} when the
+     * path carries none.
      *
      * <p>
      * This reproduces 1.21.1's {@code getExistingFile}, which ran its argument
@@ -246,8 +245,7 @@ public class ModelWriter {
     }
 
     /**
-     * Item-model equivalent of
-     * {@link #withExistingParent(String, Identifier)}.
+     * Item-model equivalent of {@link #withExistingParent(String, Identifier)}.
      */
     public ModelFile itemWithExistingParent(String name, Identifier parent) {
 	return withExistingParent(ITEM_FOLDER, name, parent);
@@ -265,8 +263,7 @@ public class ModelWriter {
 	return withExistingParent(name, mcLoc(parent)).texture(textureKey, texture);
     }
 
-    private ModelFile sideBottomTop(String name, String parent, Identifier side, Identifier bottom,
-	    Identifier top) {
+    private ModelFile sideBottomTop(String name, String parent, Identifier side, Identifier bottom, Identifier top) {
 	return withExistingParent(name, mcLoc(parent)).texture("side", side).texture("bottom", bottom).texture("top",
 		top);
     }

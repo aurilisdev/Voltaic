@@ -38,11 +38,16 @@ public class GenericMaterialTile extends GenericTile {
     @Override
     public InteractionResult useWithItem(Level level, ItemStack used, Player player, InteractionHand hand,
 	    BlockHitResult hit) {
-	// forPlayerInteraction is required here, not forStack: draining a vanilla bucket swaps its
-	// underlying Item (WATER_BUCKET -> BUCKET), which a forStack/StackItemAccess cannot do (its insert
-	// rejects a different Item and it mutates only a copy). forPlayerInteraction returns a hand-bound
-	// access that writes the swap back to the player's hand, and in creative mode uses infinite-materials
-	// semantics so the container keeps its contents - matching the intended behaviour below.
+	// forPlayerInteraction is required here, not forStack: draining a vanilla
+	// bucket swaps its
+	// underlying Item (WATER_BUCKET -> BUCKET), which a forStack/StackItemAccess
+	// cannot do (its insert
+	// rejects a different Item and it mutates only a copy). forPlayerInteraction
+	// returns a hand-bound
+	// access that writes the swap back to the player's hand, and in creative mode
+	// uses infinite-materials
+	// semantics so the container keeps its contents - matching the intended
+	// behaviour below.
 	ResourceHandler<FluidResource> fluidCapability = used.isEmpty() ? null
 		: ItemAccess.forPlayerInteraction(player, hand).getCapability(Capabilities.Fluid.ITEM);
 
@@ -89,8 +94,10 @@ public class GenericMaterialTile extends GenericTile {
 		    }
 
 		    level.playSound(null, player.blockPosition(), SoundEvents.BUCKET_EMPTY, SoundSource.PLAYERS, 1, 1);
-		    // The committed forPlayerInteraction access already swapped the container in hand
-		    // (e.g. water bucket -> empty bucket), so no manual setItemInHand is required here.
+		    // The committed forPlayerInteraction access already swapped the container in
+		    // hand
+		    // (e.g. water bucket -> empty bucket), so no manual setItemInHand is required
+		    // here.
 		}
 
 		return InteractionResult.CONSUME;
@@ -103,8 +110,10 @@ public class GenericMaterialTile extends GenericTile {
 		}
 		FluidResource resource = FluidResource.of(tankFluid);
 
-		// Simulated fill: the transaction closes without a commit, so both client and server agree on
-		// whether/how much the container accepts before any side effects are gated to the server below.
+		// Simulated fill: the transaction closes without a commit, so both client and
+		// server agree on
+		// whether/how much the container accepts before any side effects are gated to
+		// the server below.
 		int taken;
 		try (Transaction transaction = Transaction.openRoot()) {
 		    taken = fluidCapability.insert(resource, tankFluid.getAmount(), transaction);
@@ -115,9 +124,12 @@ public class GenericMaterialTile extends GenericTile {
 		}
 
 		if (!level.isClientSide()) {
-		    // Actually fill the container and drain exactly that much from the tank in one transaction,
-		    // so a refusal by the container rolls back the tank drain too. The forPlayerInteraction
-		    // access writes the container swap (empty bucket -> filled bucket) back to the hand, so no
+		    // Actually fill the container and drain exactly that much from the tank in one
+		    // transaction,
+		    // so a refusal by the container rolls back the tank drain too. The
+		    // forPlayerInteraction
+		    // access writes the container swap (empty bucket -> filled bucket) back to the
+		    // hand, so no
 		    // manual setItemInHand is required.
 		    try (Transaction transaction = Transaction.openRoot()) {
 			fluidCapability.insert(resource, taken, transaction);

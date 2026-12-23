@@ -24,7 +24,8 @@ import net.neoforged.neoforge.transfer.transaction.TransactionContext;
  * {@code ComponentItemHandler} base was flat slot limit 99 with merge inserts;
  * those semantics are preserved here.
  */
-public class CapabilityItemStackHandler extends SnapshotJournal<NonNullList<ItemStack>> implements ResourceHandler<ItemResource> {
+public class CapabilityItemStackHandler extends SnapshotJournal<NonNullList<ItemStack>>
+	implements ResourceHandler<ItemResource> {
 
     private final ItemStack owner;
     private final int size;
@@ -76,20 +77,20 @@ public class CapabilityItemStackHandler extends SnapshotJournal<NonNullList<Item
     }
 
     @Override
-    public long getCapacityAsLong(int index, ItemResource resource) {
+    public long getCapacityAsLong(int index, @SuppressWarnings("null")     ItemResource resource) {
 	Objects.checkIndex(index, size);
 	return resource.isEmpty() ? Item.ABSOLUTE_MAX_STACK_SIZE
 		: Math.min(resource.getMaxStackSize(), Item.ABSOLUTE_MAX_STACK_SIZE);
     }
 
     @Override
-    public boolean isValid(int index, ItemResource resource) {
+    public boolean isValid(int index, @SuppressWarnings("null")     ItemResource resource) {
 	Objects.checkIndex(index, size);
 	return !resource.isEmpty() && validator.test(index, resource.toStack(1));
     }
 
     @Override
-    public int insert(int index, ItemResource resource, int amount, TransactionContext transaction) {
+    public int insert(int index, @SuppressWarnings("null")     ItemResource resource, int amount, TransactionContext transaction) {
 	if (resource.isEmpty() || amount <= 0)
 	    return 0;
 	Objects.checkIndex(index, size);
@@ -118,7 +119,7 @@ public class CapabilityItemStackHandler extends SnapshotJournal<NonNullList<Item
     }
 
     @Override
-    public int extract(int index, ItemResource resource, int amount, TransactionContext transaction) {
+    public int extract(int index, @SuppressWarnings("null")     ItemResource resource, int amount, TransactionContext transaction) {
 	if (resource.isEmpty() || amount <= 0)
 	    return 0;
 	Objects.checkIndex(index, size);
@@ -138,7 +139,10 @@ public class CapabilityItemStackHandler extends SnapshotJournal<NonNullList<Item
 	return taken;
     }
 
-    /** Live access to a slot's stack, mirroring the legacy {@code IItemHandler} getter. */
+    /**
+     * Live access to a slot's stack, mirroring the legacy {@code IItemHandler}
+     * getter.
+     */
     public ItemStack getStackInSlot(int index) {
 	Objects.checkIndex(index, size);
 	return stacks.get(index);
@@ -155,7 +159,10 @@ public class CapabilityItemStackHandler extends SnapshotJournal<NonNullList<Item
 	notifyChange(index);
     }
 
-    /** Direct overwrite with resource/amount semantics ({@code IndexModifier} shape). */
+    /**
+     * Direct overwrite with resource/amount semantics ({@code IndexModifier}
+     * shape).
+     */
     public void set(int index, ItemResource resource, int amount) {
 	if (resource.isEmpty() || amount <= 0) {
 	    setStackInSlot(index, ItemStack.EMPTY);
@@ -176,7 +183,7 @@ public class CapabilityItemStackHandler extends SnapshotJournal<NonNullList<Item
     }
 
     @Override
-    protected void revertToSnapshot(NonNullList<ItemStack> snapshot) {
+    protected void revertToSnapshot(@SuppressWarnings("null")     NonNullList<ItemStack> snapshot) {
 	for (int i = 0; i < size; i++) {
 	    stacks.set(i, snapshot.get(i).copy());
 	}

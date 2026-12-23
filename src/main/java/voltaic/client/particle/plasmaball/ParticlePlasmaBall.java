@@ -61,7 +61,7 @@ public class ParticlePlasmaBall extends SingleQuadParticle {
 	}
 
 	@Override
-	public Particle createParticle(ParticleOptionPlasmaBall type, ClientLevel level, double x, double y, double z,
+	public Particle createParticle(@SuppressWarnings("null") ParticleOptionPlasmaBall type, ClientLevel level, double x, double y, double z,
 		double xSpeed, double ySpeed, double zSpeed, RandomSource random) {
 	    return new ParticlePlasmaBall(level, x, y, z, xSpeed, ySpeed, zSpeed, type, sprites);
 	}

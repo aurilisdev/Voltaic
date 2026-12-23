@@ -19,7 +19,7 @@ public class ScreenHandlerMaterialScreen implements IGuiContainerHandler<Generic
 
     @Override
     public Optional<IClickableIngredient<?>> getClickableIngredientUnderMouse(IClickableIngredientFactory factory,
-	    GenericMaterialScreen<?> screen, double mouseX, double mouseY) {
+	    @SuppressWarnings("null")     GenericMaterialScreen<?> screen, double mouseX, double mouseY) {
 
 	double xAxis = mouseX - screen.getGuiWidth();
 	double yAxis = mouseY - screen.getGuiHeight();

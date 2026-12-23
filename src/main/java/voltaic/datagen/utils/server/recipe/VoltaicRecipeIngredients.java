@@ -1,7 +1,7 @@
 package voltaic.datagen.utils.server.recipe;
 
-import net.minecraft.data.worldgen.BootstrapContextAccess;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.data.worldgen.BootstrapContextAccess;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -41,11 +41,11 @@ public final class VoltaicRecipeIngredients {
      * HolderSet.Named has a package-private constructor, so the HolderSet has to
      * come from a registry lookup that actually knows the tag.
      *
-     * MC 26.3: callers pass a bootstrap context (the recipe BootstrapContext doubles
-     * as a BootstrapContextAccess) whose lookup covers the datagen registry chain -
-     * vanilla bootstrap entries plus everything the mods gather for this run. If tag
-     * data were missing from that chain this would throw "Missing tag ..." during
-     * datagen; the runData acceptance pass is what proves it does not.
+     * MC 26.3: callers pass a bootstrap context (the recipe BootstrapContext
+     * doubles as a BootstrapContextAccess) whose lookup covers the datagen registry
+     * chain - vanilla bootstrap entries plus everything the mods gather for this
+     * run. If tag data were missing from that chain this would throw "Missing tag
+     * ..." during datagen; the runData acceptance pass is what proves it does not.
      */
     public static Ingredient ofTag(TagKey<Item> tag, BootstrapContextAccess registries) {
 	return Ingredient.of(registries.lookup(Registries.ITEM).getOrThrow(tag));

@@ -13,9 +13,9 @@ import voltaic.registers.VoltaicDataComponentTypes;
 
 /**
  * Single-slot fluid container over a data component, exposed through the
- * NeoForge resource transfer API. Aborted transactions restore the exact
- * prior contents, including the Consumable shrink and SwapEmpty container
- * swap side effects.
+ * NeoForge resource transfer API. Aborted transactions restore the exact prior
+ * contents, including the Consumable shrink and SwapEmpty container swap side
+ * effects.
  * 
  * @author skip999
  */
@@ -24,7 +24,10 @@ public class RestrictedFluidHandlerItemStack extends SnapshotJournal<RestrictedF
 
     public static final String FLUID_NBT_KEY = "Fluid";
 
-    /** Prior container state: a copy of the contents plus the active container reference. */
+    /**
+     * Prior container state: a copy of the contents plus the active container
+     * reference.
+     */
     protected record State(ItemStack contents, ItemStack activeContainer) {
     }
 
@@ -62,22 +65,20 @@ public class RestrictedFluidHandlerItemStack extends SnapshotJournal<RestrictedF
     }
 
     @Override
-    public long getCapacityAsLong(int index, FluidResource resource) {
+    public long getCapacityAsLong(int index, @SuppressWarnings("null")     FluidResource resource) {
 	Objects.checkIndex(index, 1);
 	return capacity;
     }
 
     @Override
-    public boolean isValid(int index, FluidResource resource) {
-	return index == 0 && container.getCount() == 1 && !resource.isEmpty()
-		&& isFluidValid.test(resource.toStack(1));
+    public boolean isValid(int index, @SuppressWarnings("null")     FluidResource resource) {
+	return index == 0 && container.getCount() == 1 && !resource.isEmpty() && isFluidValid.test(resource.toStack(1));
     }
 
     @Override
-    public int insert(int index, FluidResource resource, int amount, TransactionContext transaction) {
+    public int insert(int index, @SuppressWarnings("null")     FluidResource resource, int amount, TransactionContext transaction) {
 	Objects.checkIndex(index, 1);
-	if (container.getCount() != 1 || resource.isEmpty() || amount <= 0
-		|| !isFluidValid.test(resource.toStack(1)))
+	if (container.getCount() != 1 || resource.isEmpty() || amount <= 0 || !isFluidValid.test(resource.toStack(1)))
 	    return 0;
 
 	FluidStack contained = getFluid();
@@ -105,7 +106,7 @@ public class RestrictedFluidHandlerItemStack extends SnapshotJournal<RestrictedF
     }
 
     @Override
-    public int extract(int index, FluidResource resource, int amount, TransactionContext transaction) {
+    public int extract(int index, @SuppressWarnings("null")     FluidResource resource, int amount, TransactionContext transaction) {
 	Objects.checkIndex(index, 1);
 	if (container.getCount() != 1 || resource.isEmpty() || amount <= 0)
 	    return 0;
@@ -133,7 +134,7 @@ public class RestrictedFluidHandlerItemStack extends SnapshotJournal<RestrictedF
     }
 
     @Override
-    protected void revertToSnapshot(State snapshot) {
+    protected void revertToSnapshot(@SuppressWarnings("null")     State snapshot) {
 	container = snapshot.activeContainer();
 	container.setCount(snapshot.contents().getCount());
 	FluidStack snapFluid = snapshot.contents().getOrDefault(VoltaicDataComponentTypes.FLUID_STACK,

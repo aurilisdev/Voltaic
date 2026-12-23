@@ -33,12 +33,12 @@ public class GenericGasTile extends GenericMaterialTile {
 		return;
 
 	    Fluid condensedFluid = tankGas.getGas().getCondensedFluid();
-	    if (condensedFluid.isSame(Fluids.EMPTY))
+	    if (condensedFluid == Fluids.EMPTY)
 		return;
 
 	    tankGas.bringPressureTo(GasStack.VACUUM);
 	    FluidStack currentCondensate = condensedFluidFromGas.getValue();
-	    if (currentCondensate.getFluid().isSame(condensedFluid)) {
+	    if (currentCondensate.getFluid() == condensedFluid) {
 		int room = Math.max(0, MAX_CONDENSED_AMOUNT - currentCondensate.getAmount());
 		int taken = Math.min(room, tankGas.getAmount());
 		currentCondensate.setAmount(currentCondensate.getAmount() + taken);

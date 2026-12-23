@@ -9,10 +9,10 @@ import org.jspecify.annotations.Nullable;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
@@ -101,27 +101,35 @@ public class GenericScreen<T extends GenericContainer> extends AbstractContainer
 	for (AbstractScreenComponent component : components) {
 	    if (component instanceof ScreenComponentSlot) {
 		// Slot decorations still render and show tooltips; the menu slot owns the
-		// click.
-		addRenderableOnly(component);
+		// click. MC 26.4 removed addRenderableOnly; the renderables list is public,
+		// so decorating without becoming a focus/mouse child is a direct add.
+		renderables.add(component);
 	    } else {
 		addRenderableWidget(component);
 	    }
 	}
     }
 
-    // MC 26.1: Screen#render split into the final extractRenderStateWithTooltipAndSubtitles
-    // wrapper (background + deferred tooltips) and AbstractContainerScreen#extractRenderState
-    // (contents + carried items + slot tooltip), so the old render/renderBackground/
+    // MC 26.1: Screen#render split into the final
+    // extractRenderStateWithTooltipAndSubtitles
+    // wrapper (background + deferred tooltips) and
+    // AbstractContainerScreen#extractRenderState
+    // (contents + carried items + slot tooltip), so the old
+    // render/renderBackground/
     // renderTooltip re-chaining is handled by the base classes now.
 
     /**
      * MC 26.1 removed the renderBg hook; the decorative panel blit moves into
-     * extractContents, drawn before the vanilla label/slot pass that super provides.
+     * extractContents, drawn before the vanilla label/slot pass that super
+     * provides.
      */
+    // MC 26.4: extractContents/extractLabels lost their mouse parameters; the
+    // cursor
+    // travels on the GuiGraphicsExtractor.
     @Override
-    public void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+    public void extractContents(GuiGraphicsExtractor graphics) {
 	renderScreenBackground(graphics);
-	super.extractContents(graphics, mouseX, mouseY, a);
+	super.extractContents(graphics);
     }
 
     /** Ported from the old renderBg hook; override to replace the panel art. */
@@ -131,7 +139,7 @@ public class GenericScreen<T extends GenericContainer> extends AbstractContainer
 
 	int y = guiHeight;
 
-	graphics.blit(RenderPipelines.GUI_TEXTURED, defaultResource, guiWidth, y, 0, 0, 176, 4, 176, 18);
+	graphics.blit(GuiPipeline.TEXTURED, defaultResource, guiWidth, y, 0, 0, 176, 4, 176, 18);
 
 	y += 4;
 
@@ -139,23 +147,23 @@ public class GenericScreen<T extends GenericContainer> extends AbstractContainer
 	int remainder = (imageHeight - 8) % 10;
 
 	for (int i = 0; i < wholeHeight; i++) {
-	    graphics.blit(RenderPipelines.GUI_TEXTURED, defaultResource, guiWidth, y, 0, 4, 176, 10, 176, 18);
+	    graphics.blit(GuiPipeline.TEXTURED, defaultResource, guiWidth, y, 0, 4, 176, 10, 176, 18);
 	    y += 10;
 	}
 
-	graphics.blit(RenderPipelines.GUI_TEXTURED, defaultResource, guiWidth, y, 0, 4, 176, remainder, 176, 18);
+	graphics.blit(GuiPipeline.TEXTURED, defaultResource, guiWidth, y, 0, 4, 176, remainder, 176, 18);
 	y += remainder;
 
-	graphics.blit(RenderPipelines.GUI_TEXTURED, defaultResource, guiWidth, y, 0, 14, 176, 4, 176, 18);
+	graphics.blit(GuiPipeline.TEXTURED, defaultResource, guiWidth, y, 0, 14, 176, 4, 176, 18);
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-	// super.renderLabels(graphics, mouseX, mouseY);
+    protected void extractLabels(GuiGraphicsExtractor graphics) {
+	// super.extractLabels(graphics);
 	int guiWidth = (int) getGuiWidth();
 	int guiHeight = (int) getGuiHeight();
-	int xAxis = mouseX - guiWidth;
-	int yAxis = mouseY - guiHeight;
+	int xAxis = graphics.mouseX() - guiWidth;
+	int yAxis = graphics.mouseY() - guiHeight;
 	for (AbstractScreenComponent component : components) {
 	    component.renderForeground(graphics, xAxis, yAxis, guiWidth, guiHeight);
 	}

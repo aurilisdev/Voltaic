@@ -11,7 +11,9 @@ public abstract class GenericCustomScreenUpgradeable<T extends AbstractContainer
 	super(screenContainer, inv, titleIn, 212, DEFAULT_CONTAINER_IMAGE_HEIGHT);
     }
 
-    // AbstractContainerScreen's default 3-arg constructor uses 176x166; the old code
-    // overwrote only the width after construction, so the height stays at the default.
+    // AbstractContainerScreen's default 3-arg constructor uses 176x166; the old
+    // code
+    // overwrote only the width after construction, so the height stays at the
+    // default.
     private static final int DEFAULT_CONTAINER_IMAGE_HEIGHT = 166;
 }

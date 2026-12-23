@@ -53,7 +53,7 @@ public class SetPropertyType<TYPE, BUFFERTYPE extends ByteBuf> implements IPrope
 	    }
 
 	    @Override
-	    public void encode(BUFFERTYPE buffer, HashSet<TYPE> value) {
+	    public void encode(BUFFERTYPE buffer, @SuppressWarnings("null")     HashSet<TYPE> value) {
 
 		buffer.writeInt(value.size());
 

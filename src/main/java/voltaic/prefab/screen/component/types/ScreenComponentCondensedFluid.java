@@ -6,9 +6,10 @@ import org.jspecify.annotations.Nullable;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -31,7 +32,8 @@ public class ScreenComponentCondensedFluid extends ScreenComponentGeneric {
 
     private final Supplier<@Nullable SingleProperty<FluidStack>> fluidPropertySupplier;
 
-    public ScreenComponentCondensedFluid(Supplier<@Nullable SingleProperty<FluidStack>> fluidStackSupplier, int x, int y) {
+    public ScreenComponentCondensedFluid(Supplier<@Nullable SingleProperty<FluidStack>> fluidStackSupplier, int x,
+	    int y) {
 	super(IconType.FLUID_DARK, x, y);
 	fluidPropertySupplier = fluidStackSupplier;
     }
@@ -45,7 +47,7 @@ public class ScreenComponentCondensedFluid extends ScreenComponentGeneric {
 	    return;
 
 	IconType fluidFull = IconType.FLUID_BLUE;
-	graphics.blit(RenderPipelines.GUI_TEXTURED, fluidFull.getLocation(), guiWidth + xLocation + 1,
+	graphics.blit(GuiPipeline.TEXTURED, fluidFull.getLocation(), guiWidth + xLocation + 1,
 		guiHeight + yLocation + 1, fluidFull.textureU(), fluidFull.textureV(), fluidFull.textureWidth(),
 		fluidFull.textureHeight(), fluidFull.imageWidth(), fluidFull.imageHeight());
     }
@@ -107,7 +109,8 @@ public class ScreenComponentCondensedFluid extends ScreenComponentGeneric {
 	    return;
 
 	fluid.shrink(taken);
-	minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.BUCKET_FILL, 1.0F));
+	minecraft.getSoundManager()
+		.play(SimpleSoundInstance.forUI(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(SoundEvents.BUCKET_FILL)));
 
 	menu.setCarried(stack);
 

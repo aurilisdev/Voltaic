@@ -10,8 +10,7 @@ import voltaic.common.packet.NetworkHandler;
 
 public class PacketSpawnSmokeParticle implements CustomPacketPayload {
 
-    public static final Identifier PACKET_SPAWNSMOKEPARTICLE_PACKETID = NetworkHandler
-	    .id("packetspawnsmokeparticle");
+    public static final Identifier PACKET_SPAWNSMOKEPARTICLE_PACKETID = NetworkHandler.id("packetspawnsmokeparticle");
     public static final Type<PacketSpawnSmokeParticle> TYPE = new Type<>(PACKET_SPAWNSMOKEPARTICLE_PACKETID);
     public static final StreamCodec<ByteBuf, PacketSpawnSmokeParticle> CODEC = StreamCodec
 	    .composite(BlockPos.STREAM_CODEC, instance0 -> instance0.pos, PacketSpawnSmokeParticle::new);

@@ -26,8 +26,8 @@ public class ItemWrapperObject extends AbstractGraphicWrapper<ItemWrapperObject>
     }
 
     @Override
-    public void render(GuiGraphicsExtractor graphics, int wrapperX, int wrapperY, int xShift, int guiWidth, int guiHeight,
-	    Page page) {
+    public void render(GuiGraphicsExtractor graphics, int wrapperX, int wrapperY, int xShift, int guiWidth,
+	    int guiHeight, Page page) {
 	RenderingUtils.renderItemScaled(graphics, item, guiWidth + xOffset + wrapperX + xShift,
 		guiHeight + yOffset + wrapperY, scale);
     }

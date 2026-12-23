@@ -42,8 +42,8 @@ public class Page {
 	return pageNumber;
     }
 
-    public void renderAdditionalText(GuiGraphicsExtractor graphics, int refX, int refY, int xPageShift, Font font, int textWidth,
-	    int textStartX) {
+    public void renderAdditionalText(GuiGraphicsExtractor graphics, int refX, int refY, int xPageShift, Font font,
+	    int textWidth, int textStartX) {
 	Chapter associatedChapter = this.associatedChapter;
 	if (associatedChapter == null)
 	    return;
@@ -51,18 +51,18 @@ public class Page {
 	Module currMod = associatedChapter.module;
 	Component moduleTitle = currMod.getTitle().withStyle(ChatFormatting.BOLD);
 	int xShift = (textWidth - font.width(moduleTitle)) / 2;
-	graphics.text(font, moduleTitle, refX + textStartX + xShift + xPageShift, refY + 16,
-		Color.TEXT_GRAY.color(), false);
+	graphics.text(font, moduleTitle, refX + textStartX + xShift + xPageShift, refY + 16, Color.TEXT_GRAY.color(),
+		false);
 
 	Component chapTitle = associatedChapter.getTitle().withStyle(ChatFormatting.UNDERLINE);
 	xShift = (textWidth - font.width(chapTitle)) / 2;
-	graphics.text(font, chapTitle, refX + textStartX + xShift + xPageShift, refY + 26,
-		Color.TEXT_GRAY.color(), false);
+	graphics.text(font, chapTitle, refX + textStartX + xShift + xPageShift, refY + 26, Color.TEXT_GRAY.color(),
+		false);
 
 	Component pageNumber = Component.literal(getPage() + 1 + "");
 	xShift = (textWidth - font.width(pageNumber)) / 2;
-	graphics.text(font, pageNumber, refX + textStartX + xShift + xPageShift, refY + 200,
-		Color.TEXT_GRAY.color(), false);
+	graphics.text(font, pageNumber, refX + textStartX + xShift + xPageShift, refY + 200, Color.TEXT_GRAY.color(),
+		false);
 
     }
 
@@ -97,8 +97,8 @@ public class Page {
 
 	    Component chapTitle = VoltaicTextUtils.guidebook("chapters").withStyle(ChatFormatting.UNDERLINE);
 	    xShift = (textWidth - font.width(chapTitle)) / 2;
-	    graphics.text(font, chapTitle, refX + textStartX + xShift + xPageShift, refY + 31,
-		    Color.TEXT_GRAY.color(), false);
+	    graphics.text(font, chapTitle, refX + textStartX + xShift + xPageShift, refY + 31, Color.TEXT_GRAY.color(),
+		    false);
 	}
 
     }
@@ -114,8 +114,8 @@ public class Page {
 		int textWidth, int textStartX) {
 	    Component modTitle = VoltaicTextUtils.guidebook("availablemodules").withStyle(ChatFormatting.BOLD);
 	    int xShift = (textWidth - font.width(modTitle)) / 2;
-	    graphics.text(font, modTitle, refX + textStartX + xShift + xPageShift, refY + 16,
-		    Color.TEXT_GRAY.color(), false);
+	    graphics.text(font, modTitle, refX + textStartX + xShift + xPageShift, refY + 16, Color.TEXT_GRAY.color(),
+		    false);
 	}
 
     }

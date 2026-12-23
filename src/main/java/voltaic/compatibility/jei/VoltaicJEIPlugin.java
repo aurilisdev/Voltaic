@@ -49,7 +49,8 @@ public class VoltaicJEIPlugin implements IModPlugin {
 	return ID;
     }
 
-    // Snapshot creative variants, not mutable stacks or continuously changing fill levels.
+    // Snapshot creative variants, not mutable stacks or continuously changing fill
+    // levels.
     private record ItemVariant(boolean charged, Gas gas, Fluid fluid, int plates) {
     }
 

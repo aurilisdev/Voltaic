@@ -31,8 +31,7 @@ public class ScreenComponentSimpleLabel extends AbstractScreenComponent {
     @Override
     public void renderForeground(GuiGraphicsExtractor graphics, int xAxis, int yAxis, int guiWidth, int guiHeight) {
 	if (isVisible()) {
-	    graphics.text(requireScreen().getFontRenderer(), text.get(), xLocation, yLocation, color.color(),
-		    false);
+	    graphics.text(requireScreen().getFontRenderer(), text.get(), xLocation, yLocation, color.color(), false);
 	}
     }
 

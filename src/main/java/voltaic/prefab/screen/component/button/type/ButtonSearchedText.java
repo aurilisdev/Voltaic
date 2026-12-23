@@ -54,8 +54,8 @@ public class ButtonSearchedText extends ButtonSpecificPage {
 	return super.isVisible() && shouldShow;
     }
 
-    public static void drawCenteredStringNoShadow(GuiGraphicsExtractor graphics, Font font, FormattedCharSequence text, int pX,
-	    int pY, int pColor) {
+    public static void drawCenteredStringNoShadow(GuiGraphicsExtractor graphics, Font font, FormattedCharSequence text,
+	    int pX, int pY, int pColor) {
 	graphics.text(font, text, pX - font.width(text) / 2, pY, pColor, false);
     }
 

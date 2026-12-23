@@ -21,12 +21,12 @@ public class ProbableItem extends AbstractProbable<ItemStack> {
 
     public static final StreamCodec<RegistryFriendlyByteBuf, ProbableItem> STREAM_CODEC = new StreamCodec<>() {
 	@Override
-	public ProbableItem decode(RegistryFriendlyByteBuf buf) {
+	public ProbableItem decode(@SuppressWarnings("null") RegistryFriendlyByteBuf buf) {
 	    return new ProbableItem(ItemStack.STREAM_CODEC.decode(buf), buf.readDouble());
 	}
 
 	@Override
-	public void encode(RegistryFriendlyByteBuf buf, ProbableItem item) {
+	public void encode(@SuppressWarnings("null") RegistryFriendlyByteBuf buf, @SuppressWarnings("null") ProbableItem item) {
 	    ItemStack.STREAM_CODEC.encode(buf, item.getFullStack());
 	    buf.writeDouble(item.getChance());
 	}
@@ -34,7 +34,7 @@ public class ProbableItem extends AbstractProbable<ItemStack> {
 
     public static final StreamCodec<RegistryFriendlyByteBuf, List<ProbableItem>> LIST_STREAM_CODEC = new StreamCodec<>() {
 	@Override
-	public List<ProbableItem> decode(RegistryFriendlyByteBuf buf) {
+	public List<ProbableItem> decode(@SuppressWarnings("null") RegistryFriendlyByteBuf buf) {
 	    int count = buf.readInt();
 	    List<ProbableItem> items = new ArrayList<>();
 	    for (int i = 0; i < count; i++) {
@@ -44,7 +44,7 @@ public class ProbableItem extends AbstractProbable<ItemStack> {
 	}
 
 	@Override
-	public void encode(RegistryFriendlyByteBuf buf, List<ProbableItem> probable) {
+	public void encode(@SuppressWarnings("null") RegistryFriendlyByteBuf buf, @SuppressWarnings("null") List<ProbableItem> probable) {
 	    buf.writeInt(probable.size());
 	    for (ProbableItem item : probable) {
 		STREAM_CODEC.encode(buf, item);

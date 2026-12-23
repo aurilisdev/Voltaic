@@ -2,7 +2,7 @@ package voltaic.prefab.properties.variant;
 
 import org.jspecify.annotations.NonNull;
 
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
@@ -98,7 +98,7 @@ public abstract class AbstractProperty<T, PROPERTYTYPE extends IPropertyType> {
 	this.manager = manager;
     }
 
-    public void saveToTag(CompoundTag tag, HolderLookup.Provider registries) {
+    public void saveToTag(CompoundTag tag, HolderGetter.Provider registries) {
 	try {
 	    getType().writeToTag(new IPropertyType.TagWriter<>(this, tag, registries));
 	} catch (Exception e) {
@@ -107,7 +107,7 @@ public abstract class AbstractProperty<T, PROPERTYTYPE extends IPropertyType> {
 	}
     }
 
-    public void loadFromTag(CompoundTag tag, HolderLookup.Provider registries) {
+    public void loadFromTag(CompoundTag tag, HolderGetter.Provider registries) {
 	try {
 	    T data = (T) getType().readFromTag(new IPropertyType.TagReader(this, tag, registries));
 	    if (data != null) {

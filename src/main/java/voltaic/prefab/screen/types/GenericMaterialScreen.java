@@ -32,7 +32,8 @@ public class GenericMaterialScreen<T extends GenericContainer> extends GenericSc
     }
 
     // MC 26.1: imageWidth/imageHeight are final constructor parameters of
-    // AbstractContainerScreen; screens with an enlarged panel pass the size through.
+    // AbstractContainerScreen; screens with an enlarged panel pass the size
+    // through.
     protected GenericMaterialScreen(T container, Inventory inv, Component titleIn, int imageWidth, int imageHeight) {
 	super(container, inv, titleIn, imageWidth, imageHeight);
     }

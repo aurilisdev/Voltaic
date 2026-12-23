@@ -98,7 +98,8 @@ public class VoltaicTextUtils {
     }
 
     public static boolean translationExists(String base, String key) {
-	// MC 26.2: I18n.exists is removed; Language.has is the direct key-presence check.
+	// MC 26.2: I18n.exists is removed; Language.has is the direct key-presence
+	// check.
 	return Language.getInstance().has(base + "." + Voltaic.ID + "." + key);
     }
 

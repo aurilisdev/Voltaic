@@ -5,6 +5,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import io.netty.buffer.ByteBuf;
 import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.level.BlockGetter;
@@ -18,7 +19,8 @@ public record RadiationShielding(double transmission, double level) {
 		    Codec.DOUBLE.fieldOf("level").forGetter(RadiationShielding::level))
 	    .apply(instance, RadiationShielding::new));
 
-    public static final StreamCodec<ByteBuf, RadiationShielding> STREAM_CODEC = ByteBufCodecs.fromCodec(CODEC);
+    public static final StreamCodec<ByteBuf, RadiationShielding> STREAM_CODEC = ByteBufCodecs.fromCodec(CODEC,
+	    NbtAccounter::defaultQuota);
 
     public static RadiationShielding getDefault(BlockGetter world, BlockPos pos, BlockState state) {
 	if (state.isAir() || state.getCollisionShape(world, pos).isEmpty())

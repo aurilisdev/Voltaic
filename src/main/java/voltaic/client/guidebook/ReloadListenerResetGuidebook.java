@@ -19,7 +19,7 @@ public class ReloadListenerResetGuidebook extends SimplePreparableReloadListener
     }
 
     @Override
-    protected void apply(Integer number, ResourceManager resourceManager, ProfilerFiller profiler) {
+    protected void apply(@SuppressWarnings("null")     Integer number, ResourceManager resourceManager, ProfilerFiller profiler) {
 	Voltaic.LOGGER.info("Resetting from client");
 	ScreenGuidebook.setInitNotHappened();
     }

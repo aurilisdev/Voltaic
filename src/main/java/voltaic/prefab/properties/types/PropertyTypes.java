@@ -11,6 +11,7 @@ import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -197,7 +198,7 @@ public class PropertyTypes {
 	    (thisStack, otherStack) -> {
 		if (thisStack.getAmount() != otherStack.getAmount())
 		    return false;
-		return thisStack.getFluid().isSame(otherStack.getFluid());
+		return thisStack.getFluid() == otherStack.getFluid();
 	    },
 	    //
 	    FluidStack.OPTIONAL_STREAM_CODEC,
@@ -262,7 +263,7 @@ public class PropertyTypes {
 	    //
 	    Objects::equals,
 	    //
-	    ByteBufCodecs.fromCodec(BlockState.CODEC),
+	    ByteBufCodecs.fromCodec(BlockState.CODEC, NbtAccounter::defaultQuota),
 	    //
 	    BlockState.CODEC
     //

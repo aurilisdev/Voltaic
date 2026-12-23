@@ -3,7 +3,7 @@ package voltaic.prefab.screen.component;
 import org.jspecify.annotations.Nullable;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import voltaic.api.screen.ITexture;
 import voltaic.api.screen.ITexture.Textures;
 import voltaic.prefab.screen.component.utils.AbstractScreenComponent;
@@ -57,19 +57,20 @@ public class ScreenComponentGeneric extends AbstractScreenComponent {
     public void renderBackground(GuiGraphicsExtractor graphics, int xAxis, int yAxis, int guiWidth, int guiHeight) {
 	if (!isVisible())
 	    return;
-	// 1.21.8: RenderSystem.setShaderColor was removed and GuiGraphicsExtractor has no global
+	// 1.21.8: RenderSystem.setShaderColor was removed and GuiGraphicsExtractor has
+	// no global
 	// tint,
 	// so the component colour is passed per-blit as the final ARGB argument
 	// instead.
 	int tint = color.color();
-	graphics.blit(RenderPipelines.GUI_TEXTURED, texture.getLocation(), guiWidth + xLocation, guiHeight + yLocation,
+	graphics.blit(GuiPipeline.TEXTURED, texture.getLocation(), guiWidth + xLocation, guiHeight + yLocation,
 		texture.textureU(), texture.textureV(), texture.textureWidth(), texture.textureHeight(),
 		texture.imageWidth(), texture.imageHeight(), tint);
 	ITexture icon = this.icon;
 	if (icon != null) {
 	    int xOffset = (texture.imageWidth() - icon.imageWidth()) / 2;
 	    int yOffset = (texture.imageHeight() - icon.imageHeight()) / 2;
-	    graphics.blit(RenderPipelines.GUI_TEXTURED, icon.getLocation(), guiWidth + xLocation + xOffset,
+	    graphics.blit(GuiPipeline.TEXTURED, icon.getLocation(), guiWidth + xLocation + xOffset,
 		    guiHeight + yLocation + yOffset, icon.textureU(), icon.textureV(), icon.textureWidth(),
 		    icon.textureHeight(), icon.imageWidth(), icon.imageHeight(), tint);
 	}

@@ -94,18 +94,18 @@ public class IndexedSidedInvWrapper extends SnapshotJournal<ItemStack[]> impleme
     }
 
     @Override
-    public long getCapacityAsLong(int index, ItemResource resource) {
+    public long getCapacityAsLong(int index, @SuppressWarnings("null")     ItemResource resource) {
 	return slotLimit.applyAsInt(index);
     }
 
     @Override
-    public boolean isValid(int index, ItemResource resource) {
+    public boolean isValid(int index, @SuppressWarnings("null")     ItemResource resource) {
 	int slot1 = getSlot(inv, index, side);
 	return slot1 != -1 && !resource.isEmpty() && inv.canPlaceItem(slot1, resource.toStack());
     }
 
     @Override
-    public int insert(int index, ItemResource resource, int amount, TransactionContext transaction) {
+    public int insert(int index, @SuppressWarnings("null")     ItemResource resource, int amount, TransactionContext transaction) {
 	if (resource.isEmpty() || amount <= 0)
 	    return 0;
 	if (getSlot(inv, index, side) == -1)
@@ -117,14 +117,15 @@ public class IndexedSidedInvWrapper extends SnapshotJournal<ItemStack[]> impleme
     }
 
     @Override
-    public int extract(int index, ItemResource resource, int amount, TransactionContext transaction) {
+    public int extract(int index, @SuppressWarnings("null")     ItemResource resource, int amount, TransactionContext transaction) {
 	if (resource.isEmpty() || amount <= 0)
 	    return 0;
 	int slot1 = getSlot(inv, index, side);
 	if (slot1 == -1)
 	    return 0;
 	ItemStack existing = inv.getItem(slot1);
-	// The underlying extraction ignores the requested resource type, so check it here to
+	// The underlying extraction ignores the requested resource type, so check it
+	// here to
 	// honour the ResourceHandler contract.
 	if (existing.isEmpty() || !ItemStack.isSameItemSameComponents(existing, resource.toStack()))
 	    return 0;
@@ -145,7 +146,7 @@ public class IndexedSidedInvWrapper extends SnapshotJournal<ItemStack[]> impleme
     }
 
     @Override
-    protected void revertToSnapshot(ItemStack[] snapshot) {
+    protected void revertToSnapshot(@SuppressWarnings("null")     ItemStack[] snapshot) {
 	int[] faceSlots = inv.getSlotsForFace(side);
 	for (int i = 0; i < snapshot.length && i < faceSlots.length; i++) {
 	    ItemStack stack = snapshot[i];

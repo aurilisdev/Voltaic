@@ -28,7 +28,7 @@ public class ScreenHandlerGuidebook implements IGuiContainerHandler<ScreenGuideb
 
     @Override
     public Optional<IClickableIngredient<?>> getClickableIngredientUnderMouse(IClickableIngredientFactory factory,
-	    ScreenGuidebook screen, double mouseX, double mouseY) {
+	    @SuppressWarnings("null")     ScreenGuidebook screen, double mouseX, double mouseY) {
 
 	int refX = screen.getXRef();
 	int refY = screen.getYRef();
@@ -112,7 +112,7 @@ public class ScreenHandlerGuidebook implements IGuiContainerHandler<ScreenGuideb
     }
 
     @Override
-    public List<Rect2i> getGuiExtraAreas(ScreenGuidebook screen) {
+    public List<Rect2i> getGuiExtraAreas(@SuppressWarnings("null")     ScreenGuidebook screen) {
 
 	Rect2i area = new Rect2i(screen.getLeftPos() + ScreenGuidebook.LEFT_X_SHIFT, screen.getTopPos(),
 		ScreenGuidebook.OLD_TEXTURE_WIDTH + ScreenGuidebook.RIGHT_TEXTURE_WIDTH,

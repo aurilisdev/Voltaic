@@ -6,12 +6,12 @@ import org.jspecify.annotations.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.redstone.Orientation;
 import voltaic.api.network.cable.IRefreshableCable;
 import voltaic.prefab.tile.types.GenericConnectTile;
-import voltaic.prefab.utilities.WorldUtils;
 
 public abstract class AbstractRefreshingConnectBlock<CONDUCTOR extends GenericConnectTile & IRefreshableCable>
 	extends AbstractConnectBlock {
@@ -29,7 +29,8 @@ public abstract class AbstractRefreshingConnectBlock<CONDUCTOR extends GenericCo
 	BlockEntity tile = worldIn.getBlockEntity(pos);
 	if (tile == null)
 	    return;
-	@Nullable CONDUCTOR conductor = getCableIfValid(tile);
+	@Nullable
+	CONDUCTOR conductor = getCableIfValid(tile);
 	if (conductor == null || conductor.isRemoved())
 	    return;
 
@@ -47,33 +48,40 @@ public abstract class AbstractRefreshingConnectBlock<CONDUCTOR extends GenericCo
 
     }
 
+    // MC 26.4: the neighbour BlockPos is no longer passed to the hook, so the
+    // single
+    // direction refresh becomes a full six-direction pass - every direction keeps
+    // its
+    // old write-then-updateNetwork semantics and connections are read from live
+    // world
+    // state either way.
     @Override
-    public void onNeighborChange(BlockState state, LevelReader world, BlockPos pos, BlockPos neighbor) {
-	super.onNeighborChange(state, world, pos, neighbor);
+    protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block block,
+	    @Nullable Orientation orientation, boolean movedByPiston) {
+	super.neighborChanged(state, level, pos, block, orientation, movedByPiston);
 
-	if (world.isClientSide())
+	if (level.isClientSide())
 	    return;
 
-	BlockEntity tile = world.getBlockEntity(pos);
+	BlockEntity tile = level.getBlockEntity(pos);
 	if (tile == null)
 	    return;
-	@Nullable CONDUCTOR conductor = getCableIfValid(tile);
+	@Nullable
+	CONDUCTOR conductor = getCableIfValid(tile);
 	if (conductor == null || conductor.isRemoved())
 	    return;
 
-	Direction facing = WorldUtils.getDirectionFromPosDelta(pos, neighbor);
-	if (facing == null)
-	    return;
+	EnumConnectType[] currentConnections = conductor.readConnections();
+	for (Direction facing : Direction.values()) {
+	    BlockPos neighbour = pos.relative(facing);
+	    EnumConnectType connection = getConnection(level.getBlockState(neighbour), level.getBlockEntity(neighbour),
+		    conductor, facing);
 
-	EnumConnectType currConnection = conductor.readConnections()[facing.ordinal()];
+	    if (currentConnections[facing.ordinal()] != connection && !conductor.writeConnection(facing, connection))
+		return;
 
-	EnumConnectType connection = getConnection(world.getBlockState(neighbor), world.getBlockEntity(neighbor),
-		conductor, facing);
-
-	if (currConnection != connection && !conductor.writeConnection(facing, connection))
-	    return;
-
-	conductor.updateNetwork(facing);
+	    conductor.updateNetwork(facing);
+	}
 
     }
 

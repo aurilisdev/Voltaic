@@ -112,7 +112,7 @@ public class RadioactiveGasRegister extends SimplePreparableReloadListener<JsonO
     }
 
     @Override
-    protected void apply(JsonObject json, ResourceManager manager, ProfilerFiller profiler) {
+    protected void apply(@SuppressWarnings("null")     JsonObject json, ResourceManager manager, ProfilerFiller profiler) {
 	tags.clear();
 
 	json.entrySet().forEach(set -> {

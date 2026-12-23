@@ -44,7 +44,8 @@ public abstract class GenericArmorModel<T extends HumanoidRenderState> extends H
 	this(root, RenderTypes::entityCutout);
     }
 
-    // MC 26.2: getCustomConsumer is removed - MultiBufferSource and the render buffer
+    // MC 26.2: getCustomConsumer is removed - MultiBufferSource and the render
+    // buffer
     // access are gone, so a consumer for an extra render type can no longer be
     // requested on demand. Draw additional layers through the submit nodes instead
     // (OrderedSubmitNodeCollector#submitModelPart / #submitCustomGeometry).

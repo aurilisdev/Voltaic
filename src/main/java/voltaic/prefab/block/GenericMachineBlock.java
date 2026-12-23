@@ -4,7 +4,6 @@ import java.util.HashMap;
 
 import org.jspecify.annotations.Nullable;
 
-
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
@@ -15,12 +14,11 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType.BlockEntitySupplier;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.phys.shapes.CollisionContext;
@@ -45,15 +43,14 @@ public class GenericMachineBlock extends GenericEntityBlockWaterloggable {
      */
     public GenericMachineBlock(BlockEntitySupplier<BlockEntity> blockEntitySupplier, VoxelShapeProvider provider,
 	    Identifier id) {
-	super(Properties.ofFullCopy(Blocks.IRON_BLOCK).strength(3.5F).sound(SoundType.METAL).noOcclusion()
+	super(Properties.ofFullCopy(Blocks.IRON_BLOCK).strength(3.5F).sound(BlockSoundSets.METAL).noOcclusion()
 		.requiresCorrectToolForDrops().setId(ResourceKey.create(Registries.BLOCK, id)));
-	registerDefaultState(stateDefinition.any().setValue(VoltaicBlockStates.FACING, Direction.NORTH));
+	registerDefaultState(defaultBlockState().setValue(VoltaicBlockStates.FACING, Direction.NORTH));
 	this.blockEntitySupplier = blockEntitySupplier;
 	shapeProvider = provider;
     }
 
-    public GenericMachineBlock(BlockEntitySupplier<BlockEntity> blockEntitySupplier, boolean temp,
-	    Identifier id) {
+    public GenericMachineBlock(BlockEntitySupplier<BlockEntity> blockEntitySupplier, boolean temp, Identifier id) {
 	this(blockEntitySupplier, VoxelShapeProvider.DEFAULT, id);
     }
 
@@ -107,7 +104,8 @@ public class GenericMachineBlock extends GenericEntityBlockWaterloggable {
 	return false;
     }
 
-    // 26.3: canConnectRedstone was absorbed into shouldRedstoneWireConnectTo; keep the previous always-connect behaviour.
+    // 26.3: canConnectRedstone was absorbed into shouldRedstoneWireConnectTo; keep
+    // the previous always-connect behaviour.
     @Override
     protected boolean shouldRedstoneWireConnectTo(BlockState state, BlockGetter level, BlockPos pos,
 	    @Nullable Direction direction) {

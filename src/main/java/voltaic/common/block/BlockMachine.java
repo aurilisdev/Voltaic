@@ -2,7 +2,6 @@ package voltaic.common.block;
 
 import org.jspecify.annotations.Nullable;
 
-
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
@@ -31,7 +30,7 @@ public class BlockMachine extends GenericMachineBlock implements IMultiblockPare
 	super(machine.getBlockEntitySupplier(), machine.getVoxelShapeProvider(), id);
 	this.machine = machine;
 	if (machine.usesLit()) {
-	    registerDefaultState(stateDefinition.any().setValue(VoltaicBlockStates.LIT, false));
+	    registerDefaultState(defaultBlockState().setValue(VoltaicBlockStates.LIT, false));
 	}
 
     }

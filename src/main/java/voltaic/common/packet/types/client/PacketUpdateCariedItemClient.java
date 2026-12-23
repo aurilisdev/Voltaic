@@ -21,14 +21,14 @@ public class PacketUpdateCariedItemClient implements CustomPacketPayload {
     public static final StreamCodec<RegistryFriendlyByteBuf, PacketUpdateCariedItemClient> CODEC = new StreamCodec<>() {
 
 	@Override
-	public void encode(RegistryFriendlyByteBuf buffer, PacketUpdateCariedItemClient value) {
+	public void encode(@SuppressWarnings("null") RegistryFriendlyByteBuf buffer, @SuppressWarnings("null") PacketUpdateCariedItemClient value) {
 	    ItemStack.OPTIONAL_STREAM_CODEC.encode(buffer, value.carriedItem);
 	    BlockPos.STREAM_CODEC.encode(buffer, value.tilePos);
 	    UUIDUtil.STREAM_CODEC.encode(buffer, value.playerId);
 	}
 
 	@Override
-	public PacketUpdateCariedItemClient decode(RegistryFriendlyByteBuf buffer) {
+	public PacketUpdateCariedItemClient decode(@SuppressWarnings("null") RegistryFriendlyByteBuf buffer) {
 	    return new PacketUpdateCariedItemClient(ItemStack.OPTIONAL_STREAM_CODEC.decode(buffer),
 		    BlockPos.STREAM_CODEC.decode(buffer), UUIDUtil.STREAM_CODEC.decode(buffer));
 	}

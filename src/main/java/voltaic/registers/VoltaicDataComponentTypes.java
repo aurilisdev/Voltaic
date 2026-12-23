@@ -8,6 +8,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Block;
@@ -23,7 +25,7 @@ import voltaic.prefab.utilities.object.Location;
 public class VoltaicDataComponentTypes {
 
     public static final DeferredRegister<DataComponentType<?>> DATA_COMPONENT_TYPES = DeferredRegister
-	    .create(BuiltInRegistries.DATA_COMPONENT_TYPE, Voltaic.ID);
+	    .create(Registries.DATA_COMPONENT_TYPE, Voltaic.ID);
 
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<GasStack>> GAS_STACK = DATA_COMPONENT_TYPES
 	    .register("gasstack", () -> DataComponentType.<GasStack>builder().persistent(GasStack.CODEC)
@@ -124,23 +126,24 @@ public class VoltaicDataComponentTypes {
 		    () -> DataComponentType.<FluidStackComponent>builder().persistent(FluidStackComponent.CODEC)
 			    .networkSynchronized(FluidStackComponent.STREAM_CODEC).cacheEncoding().build());
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Block>> BLOCK = DATA_COMPONENT_TYPES
-	    .register("block",
-		    () -> DataComponentType.<Block>builder().persistent(BuiltInRegistries.BLOCK.byNameCodec())
-			    .networkSynchronized(ByteBufCodecs.fromCodec(BuiltInRegistries.BLOCK.byNameCodec()))
-			    .cacheEncoding().build());
+	    .register("block", () -> DataComponentType.<Block>builder()
+		    .persistent(BuiltInRegistries.BLOCK.byNameCodec())
+		    .networkSynchronized(
+			    ByteBufCodecs.fromCodec(BuiltInRegistries.BLOCK.byNameCodec(), NbtAccounter::defaultQuota))
+		    .cacheEncoding().build());
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<BlockPos>> BLOCK_POS = DATA_COMPONENT_TYPES
 	    .register("blockpos", () -> DataComponentType.<BlockPos>builder().persistent(BlockPos.CODEC)
 		    .networkSynchronized(BlockPos.STREAM_CODEC).cacheEncoding().build());
 
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Identifier>> RESOURCE_LOCATION = DATA_COMPONENT_TYPES
-	    .register("resourcelocation",
-		    () -> DataComponentType.<Identifier>builder().persistent(Identifier.CODEC)
-			    .networkSynchronized(Identifier.STREAM_CODEC).cacheEncoding().build());
+	    .register("resourcelocation", () -> DataComponentType.<Identifier>builder().persistent(Identifier.CODEC)
+		    .networkSynchronized(Identifier.STREAM_CODEC).cacheEncoding().build());
 
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<List<Direction>>> DIRECTIONS = DATA_COMPONENT_TYPES
 	    .register("direction_list",
 		    () -> DataComponentType.<List<Direction>>builder().persistent(Direction.CODEC.listOf())
-			    .networkSynchronized(ByteBufCodecs.fromCodec(Direction.CODEC.listOf())).cacheEncoding()
-			    .build());
+			    .networkSynchronized(
+				    ByteBufCodecs.fromCodec(Direction.CODEC.listOf(), NbtAccounter::defaultQuota))
+			    .cacheEncoding().build());
 
 }

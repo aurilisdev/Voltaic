@@ -90,8 +90,10 @@ public class Gas {
 
     @Override
     public String toString() {
+	// MC 26.4: FluidType is gone; the fluid's own description comes from
+	// IFluidExtension.
 	return description.getString() + ",\tcondensation temp : " + condensationTemp + " K,\tcondensed fluid: "
-		+ getCondensedFluid().getFluidType().getDescription().getString();
+		+ getCondensedFluid().getDescription().getString();
     }
 
     public boolean doesCondense() {

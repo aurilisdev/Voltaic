@@ -5,7 +5,7 @@ import java.util.Set;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -164,7 +164,7 @@ public class SetProperty<T> extends AbstractProperty<HashSet<T>, SetPropertyType
     }
 
     @Override
-    public void loadFromTag(CompoundTag tag, HolderLookup.Provider registries) {
+    public void loadFromTag(CompoundTag tag, HolderGetter.Provider registries) {
 	try {
 	    HashSet<T> data = value = getType().readFromTag(new TagReader<>(this, tag, registries));
 	    onLoadedFromTag(this, data);

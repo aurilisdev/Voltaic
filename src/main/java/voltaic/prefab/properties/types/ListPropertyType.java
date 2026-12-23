@@ -61,7 +61,7 @@ public class ListPropertyType<TYPE, BUFFERTYPE extends ByteBuf> implements IProp
 	    }
 
 	    @Override
-	    public void encode(BUFFERTYPE buffer, List<TYPE> value) {
+	    public void encode(BUFFERTYPE buffer, @SuppressWarnings("null")     List<TYPE> value) {
 
 		buffer.writeInt(value.size());
 

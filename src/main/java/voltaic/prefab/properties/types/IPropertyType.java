@@ -3,7 +3,7 @@ package voltaic.prefab.properties.types;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.codec.StreamCodec;
 import voltaic.prefab.properties.variant.AbstractProperty;
@@ -22,12 +22,12 @@ public interface IPropertyType<TYPE, BUFFERTYPE> {
     public TYPE readFromTag(TagReader<TYPE> reader);
 
     public static final record TagWriter<TYPE>(AbstractProperty<TYPE, ? extends IPropertyType> prop, CompoundTag tag,
-	    HolderLookup.Provider registries) {
+	    HolderGetter.Provider registries) {
 
     }
 
     public static final record TagReader<TYPE>(AbstractProperty<TYPE, ? extends IPropertyType> prop, CompoundTag tag,
-	    HolderLookup.Provider registries) {
+	    HolderGetter.Provider registries) {
 
     }
 

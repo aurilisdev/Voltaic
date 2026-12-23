@@ -667,7 +667,7 @@ public class RadiationManager implements IRadiationManager {
 	    transmission = 1.0 - (1.0 - transmission) * 0.20;
 	}
 
-	return Mth.clamp(transmission, 0.0, 1.0);
+	return Math.clamp(transmission, 0.0, 1.0);
     }
 
     public static double getAppliedRadiation(Level world, Vec3 source, Vec3 entity, double amount, double strength) {

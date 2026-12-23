@@ -33,7 +33,8 @@ public class ClickableGasIngredient extends AbstractClickableIngredient<GasStack
 	    return gasStack;
 	}
 
-	// JEI 30.18 added ITypedIngredient#normalize; this wrapper carries an already-valid
+	// JEI 30.18 added ITypedIngredient#normalize; this wrapper carries an
+	// already-valid
 	// ingredient, so this instance is the documented no-op normalized result.
 	@Override
 	public ITypedIngredient<GasStack> normalize(IIngredientHelper<GasStack> ingredientHelper) {

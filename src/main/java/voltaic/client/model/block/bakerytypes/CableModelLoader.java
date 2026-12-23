@@ -61,11 +61,11 @@ import voltaic.common.block.connect.EnumConnectType;
  * unchanged.
  * <p>
  * Render types need no longer be chosen here: MC 26.1 removed
- * {@code ItemBlockRenderTypes} and the per-part render-type question entirely. Each
- * baked quad now carries its own layer, derived from its sprite's transparency
- * (alpha-0 pixels give CUTOUT, partial alpha TRANSLUCENT, otherwise SOLID), so a
- * cable inherits whatever its wire/inventory textures already say and nothing has
- * to be registered per block.
+ * {@code ItemBlockRenderTypes} and the per-part render-type question entirely.
+ * Each baked quad now carries its own layer, derived from its sprite's
+ * transparency (alpha-0 pixels give CUTOUT, partial alpha TRANSLUCENT,
+ * otherwise SOLID), so a cable inherits whatever its wire/inventory textures
+ * already say and nothing has to be registered per block.
  */
 public final class CableModelLoader {
 
@@ -84,8 +84,8 @@ public final class CableModelLoader {
      * model per {@link Direction}, plus a single unrotated "nothing connected"
      * model.
      */
-    public record Unbaked(Identifier none, Identifier wire, Identifier inventory,
-	    boolean ambientOcclusion) implements CustomUnbakedBlockStateModel {
+    public record Unbaked(Identifier none, Identifier wire, Identifier inventory, boolean ambientOcclusion)
+	    implements CustomUnbakedBlockStateModel {
 
 	public static final MapCodec<Unbaked> MAP_CODEC = RecordCodecBuilder
 		.mapCodec(instance -> instance
@@ -149,9 +149,9 @@ public final class CableModelLoader {
 	/**
 	 * OR of every sub model's material flags. MC 26.1 has no per-block render layer
 	 * any more; a model reports the union of its quads' flags (translucent /
-	 * animated) so level-side checks like {@code hasMaterialFlag} see the same value
-	 * the baked quads carry. Computed once because the sub models never change after
-	 * baking.
+	 * animated) so level-side checks like {@code hasMaterialFlag} see the same
+	 * value the baked quads carry. Computed once because the sub models never
+	 * change after baking.
 	 */
 	private final @BakedQuad.MaterialFlags int materialFlags;
 

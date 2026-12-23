@@ -41,7 +41,7 @@ public abstract class Item2ItemRecipe extends VoltaicRecipe {
     }
 
     @Override
-    public ItemStack assemble(VoltaicRecipe input) {
+    public ItemStack assemble(@SuppressWarnings("null")     VoltaicRecipe input) {
 	return getItemRecipeOutput();
     }
 
